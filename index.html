@@ -6977,6 +6977,800 @@
   .chs-guessres { text-align: center; font-weight: 600; padding: 6px 10px; border-radius: 10px; margin: 6px 0; }
   .chs-guessres.ok { background: rgba(34, 197, 94, 0.15); } .chs-guessres.bad { background: rgba(239, 68, 68, 0.12); }
   .chs-guessask { font-size: 0.88rem; text-align: center; margin: 6px 0; }
+  .chs-rounds { font-size: .85rem; line-height: 1.5; margin: -4px 0 12px; opacity: .85; }
+
+  /* 🎯 practice: Coach Hoot's box under the board, the red arrow, the end-of-game summary, the bot picker */
+  .chs-cbox { display: flex; gap: 8px; align-items: flex-start; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; margin: 4px 0; color: var(--fg); font-size: 0.88rem; line-height: 1.38; }
+  .chs-cbox .chs-av { width: 32px; height: 32px; font-size: 18px; --hue: #e4a64a; }
+  .chs-cbox .chs-ct { flex: 1; min-width: 0; white-space: pre-line; padding-top: 5px; }
+  .chs-tip .chs-fixgo { margin: 4px auto 6px; }
+  .chs-tip .chs-watch { white-space: nowrap; }
+  .chs-arrows .bad { color: rgba(220, 38, 38, 0.88); }
+  .chs-psum { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 12px 0 4px; }
+  .chs-card .chs-psum p { margin: 0; color: var(--fg); }
+  .chs-card .chs-psum p.chs-sub { color: var(--muted); margin-top: 6px; }
+  .chs-plog { margin: 6px 0 0; padding-left: 22px; line-height: 1.6; font-size: 0.92rem; }
+  .chs-dname select { width: 100%; min-width: 0; font: 600 0.98rem var(--font-body); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; }
+  .chs-pick { margin-top: 14px; text-align: left; }
+  .chs-friend:disabled { opacity: 0.6; cursor: default; }
+  .chs-dname.chs-pick { grid-template-columns: 100px 1fr; }
+  .chs-card .chs-psum p.chs-astat { margin-bottom: 6px; font-weight: 700; }
+  .chs-lbtn.chs-lafter { grid-column: 1 / -1; border-color: color-mix(in srgb, #39c98a 50%, var(--line)); background: color-mix(in srgb, #39c98a 10%, var(--panel)); }   /* 🗺️ What to Do After the Opening */
+  .chs-lbtn.chs-lafter:hover, .chs-lbtn.chs-lafter:focus-visible { border-color: #39c98a; }
+  .chs-lnote.chs-sysnote { margin: -4px 2px 10px; font-size: 0.86rem; }   /* 🔁 the openings for every game */
+
+  /* 🎨 more boards */
+  .chs-board.t-green { --chs-l: #eeeed2; --chs-d: #769656; }
+  .chs-board.t-marble { --chs-l: #f2f0eb; --chs-d: #8e939b; }
+  .chs-board.t-marble .chs-sq.l { background: linear-gradient(135deg, #f7f5f0 0%, #e7e3da 45%, #f5f2ec 55%, #e9e5dd 100%); }
+  .chs-board.t-marble .chs-sq.d { background: linear-gradient(135deg, #9aa0a8 0%, #7d828a 40%, #a3a8b0 52%, #80858d 100%); }
+  .chs-board.t-space { --chs-l: #6a5a9e; --chs-d: #1f1840; }
+  .chs-board.t-space .chs-sq.d { background: radial-gradient(circle at 25% 30%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 70% 72%, #cfe8ff 0 1px, transparent 1.6px), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.7) 0 0.8px, transparent 1.3px), var(--chs-d); }
+  .chs-board.t-space .chs-sq.l { background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.55) 0 0.8px, transparent 1.4px), linear-gradient(160deg, #7a69b0, #5d4e8e); }
+  .chs-board.t-alien { --chs-l: #b6f09c; --chs-d: #1f5560; }
+  .chs-board.t-alien .chs-sq.d { background: radial-gradient(circle at 70% 30%, rgba(125, 255, 106, 0.35) 0 2px, transparent 3px), var(--chs-d); }
+  .chs-board.t-lava { --chs-l: #f4c27c; --chs-d: #7a1d0c; }
+  .chs-board.t-lava .chs-sq.d { background: radial-gradient(circle at 50% 55%, #c2410c 0%, #7a1d0c 70%); }
+  .chs-board.t-ice { --chs-l: #f3fbff; --chs-d: #8cc4e8; }
+  .chs-board.t-ice .chs-sq.l { background: linear-gradient(135deg, #ffffff, #e3f4ff); }
+  .chs-board.t-ice .chs-sq.d { background: linear-gradient(135deg, #a8d6f2, #74b2dd); }
+  .chs-board.t-neon { --chs-l: #2b2552; --chs-d: #120e27; }
+  .chs-board.t-neon .chs-sq.l { box-shadow: inset 0 0 0 1px rgba(51, 240, 255, 0.35); }
+  .chs-board.t-neon .chs-sq.d { box-shadow: inset 0 0 0 1px rgba(255, 77, 243, 0.25); }
+  .chs-board.t-forest { --chs-l: #dbe9bb; --chs-d: #4b7a39; }
+  /* 🎨 the Skins & Boards picker */
+  .chs-skh { margin: 14px 0 6px; font: 700 0.95rem var(--font-display); }
+  .chs-skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chs-skin { display: grid; gap: 6px; justify-items: center; padding: 10px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel-2); color: var(--fg); font: 600 0.82rem var(--font-body); cursor: pointer; }
+  .chs-skin.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--panel-2)); }
+  .chs-skin b { font-weight: 700; }
+  .chs-skp { display: flex; gap: 2px; padding: 4px 6px; border-radius: 10px; background: linear-gradient(135deg, #e9dcc4, #b58863); }
+  .chs-skp svg { width: 34px; height: 34px; }
+  .chs-mini.chs-board { display: grid; grid-template-columns: repeat(4, 1fr); width: 88px; max-width: none; margin: 0; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.3); cursor: pointer; }
+  .chs-mini .chs-sq { position: relative; aspect-ratio: 1; display: block; }
+  .chs-mini .chs-p { position: absolute; inset: 0; }
+  .chs-mini .chs-p svg { width: 100%; height: 100%; }
+
+  .chs-tcs { flex-wrap: wrap; }   /* ⏱️ clock choices */
+  .chs-tcs button { flex: 1 1 45%; }
+
+  /* ↔️ side by side + 🔍 Game Review + 📈 What to improve */
+  .chs-sbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  .chs-sbc { min-width: 0; }
+  .chs-sbs .chs-board.chs-sbsb { max-width: none; width: 100%; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.25); }
+  .chs-sbt { font-weight: 800; font-size: 0.82rem; margin-bottom: 4px; text-align: center; }
+  .chs-sbt.bad { color: #e5484d; }
+  .chs-sbt.good { color: #22a35a; }
+  .chs-sbn { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 3px; }
+  .chs-why { text-align: left; font-size: 0.86rem; line-height: 1.38; margin: 6px 0 0; padding: 6px 9px; border-radius: 10px; }
+  .chs-why.bad { background: rgba(229, 72, 77, 0.12); }
+  .chs-why.good { background: rgba(34, 163, 90, 0.13); }
+  .chs-sbsgo { margin-top: 6px; }
+  .chs-card.chs-wide { max-width: 520px; }
+  .chs-revbar { height: 12px; border-radius: 99px; background: var(--panel-2); overflow: hidden; margin: 10px 0 14px; border: 1px solid var(--line); }
+  .chs-revbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e4a64a, #39c98a); transition: width 0.25s; }
+  .chs-revsum { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 6px; }
+  .chs-revsum span { background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 0.85rem; }
+  .chs-revsum .acc { border-color: #39c98a; }
+  .chs-card .chs-imp p.chs-imph { font-weight: 800; margin-bottom: 6px; }
+  .chs-card .chs-imp p.chs-impi { margin: 6px 0 0; font-size: 0.88rem; }
+  .chs-rvi { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; margin: 10px 0; background: var(--panel); }
+  .chs-rvh { font-weight: 800; }
+  .chs-impr { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: var(--panel); }
+  .chs-impr.top { border-color: #e4a64a; box-shadow: 0 0 0 2px rgba(228, 166, 74, 0.25); }
+  .chs-imprh { display: flex; justify-content: space-between; gap: 8px; }
+  .chs-imprh span { color: var(--muted); font-size: 0.85rem; }
+  .chs-imprb { height: 8px; border-radius: 99px; background: var(--panel-2); margin: 6px 0; overflow: hidden; }
+  .chs-imprb i { display: block; height: 100%; background: #60a5fa; border-radius: 99px; }
+  .chs-impr small { color: var(--muted); }
+  .chs-card p.chs-why { color: var(--fg); }
+
+  /* 🏷️ move ratings */
+  .chs-cls { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; font-size: 0.85em; line-height: 1; vertical-align: -0.2em; background: var(--panel-2); }
+  .chs-cls.c-brill { background: #1bb5b0; } .chs-cls.c-great { background: #5b8bd9; } .chs-cls.c-best { background: #7ab547; } .chs-cls.c-exc { background: #92c25e; }
+  .chs-cls.c-good { background: #9bbf8a; } .chs-cls.c-book { background: #b08a63; } .chs-cls.c-inacc { background: #f0c14b; } .chs-cls.c-mist { background: #f09a3e; }
+  .chs-cls.c-miss { background: #ee6b5e; } .chs-cls.c-blund { background: #d93b3b; }
+  .chs-clsn { font-weight: 800; font-size: 0.85rem; }
+  .chs-clsn.c-brill { color: #13a39e; } .chs-clsn.c-great { color: #3f74c9; } .chs-clsn.c-best, .chs-clsn.c-exc, .chs-clsn.c-good { color: #4f9a2c; } .chs-clsn.c-book { color: #9a7148; }
+  .chs-clsn.c-inacc { color: #c69410; } .chs-clsn.c-mist { color: #d97a17; } .chs-clsn.c-miss { color: #dd4f42; } .chs-clsn.c-blund { color: #d12f2f; }
+  .chs-clstab { border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; margin: 8px 0; background: var(--panel-2); text-align: left; }
+  .chs-clsrow { display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 8px; padding: 3px 0; font-size: 0.9rem; }
+  .chs-clstab.two .chs-clsrow { grid-template-columns: 1fr 64px 64px; }
+  .chs-clsrow b { text-align: center; }
+  .chs-clsrow.head b { font-size: 0.8rem; color: var(--muted); }
+  .chs-clsrow.acc { border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 3px; }
+  .chs-accn { font-size: 1.15rem; color: #22a35a; }
+  .chs-clsrow.zero { opacity: 0.45; }
+  .chs-mlist { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .chs-mchip { border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 99px; padding: 4px 8px 4px 9px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+  .chs-mchip small { color: var(--muted); }
+  .chs-mchip.on { border-color: #e4a64a; box-shadow: 0 0 0 2px rgba(228, 166, 74, 0.35); }
+  .chs-rvi.c-brill { border-color: #1bb5b0; box-shadow: 0 0 0 2px rgba(27, 181, 176, 0.25); }
+  .chs-rvi.c-great { border-color: #5b8bd9; }
+  .chs-one { width: 62%; margin: 8px auto 0; }
+
+  /* 🧭 openings for you */
+  .chs-sug { text-align: left; margin: 10px 0; }
+  .chs-card p.chs-sugwhy { color: var(--fg); font-size: 0.9rem; margin: 2px 0 6px; }
+  .chs-sugb { display: grid; gap: 2px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 12px; padding: 8px 10px; margin: 6px 0; font: inherit; cursor: pointer; }
+  .chs-sugb small { color: var(--muted); }
+  .chs-suggo { color: #22a35a; font-weight: 800; font-size: 0.85rem; }
+  .chs-keepgo { margin-top: 6px; }
+
+  .chs-botc { position: relative; }
+  .chs-fire { position: absolute; top: 4px; left: 6px; font-size: 0.85rem; }
+  .chs-card p.chs-firep { color: #e8590c; font-weight: 700; }
+
+  /* 🔗 My Online Games */
+  .chs-card p.chs-acctsafe { color: var(--fg); font-weight: 700; font-size: 0.85rem; }
+  .chs-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); margin: 8px 0; }
+  .chs-card p.chs-acctmsg { color: var(--fg); min-height: 1.2em; }
+  .chs-acctlist { display: grid; gap: 6px; margin: 8px 0; }
+  .chs-acctg { display: grid; gap: 2px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 12px; padding: 8px 10px; font: inherit; cursor: pointer; }
+  .chs-acctg small { color: var(--muted); }
+  .chs-acctok { color: #22a35a; font-weight: 800; font-size: 0.82rem; }
+  .chs-pgnbox { text-align: left; margin: 10px 0; }
+  .chs-pgnbox summary { cursor: pointer; font-weight: 700; }
+  .chs-pgn { min-height: 80px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+  .chs-card p.chs-acctvs { color: var(--fg); font-weight: 700; }
+  .chs-rvvs { font-size: 0.78rem; color: var(--muted); }
+
+  /* ⚖️ attack or defense? */
+  .chs-style { text-align: left; font-weight: 700; font-size: 0.9rem; line-height: 1.4; border-radius: 12px; padding: 8px 11px; margin: 8px 0; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .chs-style.s-attack { background: rgba(232, 89, 12, 0.13); border-color: rgba(232, 89, 12, 0.45); }
+  .chs-style.s-defend { background: rgba(59, 130, 246, 0.13); border-color: rgba(59, 130, 246, 0.45); }
+  .chs-style.s-ok { background: rgba(34, 163, 90, 0.12); border-color: rgba(34, 163, 90, 0.4); }
+
+  /* 🟫 more boards */
+  .chs-board.t-cherry { --chs-l: #f2c9a0; --chs-d: #8c3b26; }
+  .chs-board.t-cherry .chs-sq.d { background: repeating-linear-gradient(100deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 7px), var(--chs-d); }
+  .chs-board.t-cherry .chs-sq.l { background: repeating-linear-gradient(100deg, rgba(120,60,20,0.08) 0 2px, transparent 2px 8px), var(--chs-l); }
+  .chs-board.t-jungle { --chs-l: #c8e6a0; --chs-d: #3f7d2c; }
+  .chs-board.t-jungle .chs-sq.d { background: radial-gradient(ellipse at 30% 70%, rgba(20,60,10,0.45) 0 4px, transparent 5px), radial-gradient(ellipse at 75% 25%, rgba(150,220,90,0.35) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-coral { --chs-l: #ffd9c7; --chs-d: #1c8c9a; }
+  .chs-board.t-coral .chs-sq.d { background: radial-gradient(circle at 75% 25%, rgba(255,255,255,0.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 25% 75%, rgba(255,127,102,0.6) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-desert { --chs-l: #f7e1b5; --chs-d: #c98d4c; }
+  .chs-board.t-desert .chs-sq.d { background: linear-gradient(170deg, transparent 55%, rgba(120,70,20,0.18) 56% 64%, transparent 65%), var(--chs-d); }
+  .chs-board.t-sky { --chs-l: #ffffff; --chs-d: #7cc4f5; }
+  .chs-board.t-sky .chs-sq.d { background: radial-gradient(ellipse at 40% 60%, rgba(255,255,255,0.55) 0 5px, transparent 6px), var(--chs-d); }
+  .chs-board.t-galaxy { --chs-l: #8b7fd9; --chs-d: #241a4f; }
+  .chs-board.t-galaxy .chs-sq.d { background: radial-gradient(circle at 30% 30%, #fff 0 0.9px, transparent 1.5px), radial-gradient(circle at 70% 65%, #f0abfc 0 1px, transparent 1.7px), radial-gradient(circle at 50% 50%, rgba(168,85,247,0.35), transparent 70%), var(--chs-d); }
+  .chs-board.t-galaxy .chs-sq.l { background: radial-gradient(circle at 65% 35%, rgba(255,255,255,0.6) 0 0.8px, transparent 1.4px), linear-gradient(150deg, #9d92e8, #7466c8); }
+  .chs-board.t-spooky { --chs-l: #fdba74; --chs-d: #3b1f4f; }
+  .chs-board.t-spooky .chs-sq.d { background: radial-gradient(circle at 75% 25%, rgba(253,230,138,0.5) 0 1.5px, transparent 2.5px), var(--chs-d); }
+  .chs-board.t-choco { --chs-l: #e8c39e; --chs-d: #5a3220; }
+  .chs-board.t-choco .chs-sq.d { background: linear-gradient(135deg, rgba(255,255,255,0.08) 0 30%, transparent 30% 70%, rgba(0,0,0,0.15) 70%), var(--chs-d); }
+  .chs-board.t-rainbow { --chs-l: #fff7fb; --chs-d: #c084fc; }
+  .chs-board.t-rainbow .chs-sq.d { background: linear-gradient(135deg, #f9a8d4, #c4b5fd 35%, #93c5fd 65%, #86efac); }
+  .chs-board.t-royal { --chs-l: #fde9a8; --chs-d: #7f1d1d; }
+  .chs-board.t-royal .chs-sq.d { background: radial-gradient(circle at 50% 50%, rgba(253,224,71,0.25) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-royal .chs-sq.l { background: linear-gradient(145deg, #fff3c4, #f2cc5c); }
+  .chs-skins { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+
+  /* 🧙 dream opening + 🧭 */
+  .chs-dream { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chs-dchip { border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 99px; padding: 6px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .chs-dchip.on { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); border-color: var(--accent); font-weight: 700; }
+  .chs-dvs { flex-wrap: wrap; }
+  .chs-sugb small.chs-sugrs { color: #22a35a; font-weight: 700; }
+
+  /* 🧠 memory tricks · 🧑‍🏫 Professor Pawn · 🧠 My Chess Rules */
+  .chs-card p.chs-why.mem, .chs-why.mem { background: rgba(192, 132, 252, 0.14); color: var(--fg); }
+  .chs-demogo { margin-top: 6px; }
+  .chs-prof { text-align: left; border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.1); border-radius: 14px; padding: 9px 11px; margin: 8px 0; }
+  .chs-card p.chs-profh { font-weight: 800; color: var(--fg); margin: 0 0 4px; }
+  .chs-profi { font-size: 0.88rem; line-height: 1.4; color: var(--fg); margin: 7px 0 0; }
+  .chs-card p.chs-profi { color: var(--fg); }
+  .chs-proft { color: #b45309; font-weight: 700; }
+  .chs-profm { color: #9333ea; font-weight: 700; }
+  .chs-rule { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; margin: 9px 0; background: var(--panel); }
+  .chs-ruleh { display: flex; justify-content: space-between; gap: 8px; }
+  .chs-ruleh span { color: var(--muted); font-size: 0.85rem; }
+  .chs-card p.chs-rulem { color: #9333ea; font-weight: 700; margin: 6px 0; }
+  .chs-rulex { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }
+  .chs-rulex .chs-board { max-width: none; width: 120px; border-radius: 6px; }
+  .chs-card .chs-rulex p { margin: 0; color: var(--fg); font-size: 0.88rem; }
+  .chs-rulex b.g { color: #22a35a; }
+
+  /* 💡 tips · 📐 position reasons */
+  .chs-card p.chs-why.pos, .chs-why.pos { background: rgba(14, 165, 233, 0.13); color: var(--fg); }
+  .chs-tipsec { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; margin: 9px 0; background: var(--panel); }
+  .chs-tipsec summary { cursor: pointer; font-weight: 800; font-size: 1rem; }
+  .chs-tipi { font-size: 0.9rem; line-height: 1.4; margin: 9px 0 0; }
+  .chs-tiptry { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chs-tiptry .btn { width: auto; flex: 1 1 auto; }
+  /* 🚫 why can't I move there? */
+  .chs-sq.nope::after { content: ''; position: absolute; inset: 6%; border: 3px solid #ff3b3b; border-radius: 10%; box-shadow: 0 0 10px rgba(255, 59, 59, 0.7); pointer-events: none; animation: chsNope 0.9s ease-in-out 3; }
+  @keyframes chsNope { 50% { transform: scale(0.88); } }
+  .chs-cbox.chs-nope { border-color: #ff5c5c; background: rgba(255, 70, 70, 0.1); }
+  /* 🧩 puzzles */
+  .chs-pzpath { margin: 10px 0; }
+  .chs-pzstages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .chs-pzst { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; cursor: pointer; }
+  .chs-pzst b { font-size: 1.05rem; }
+  .chs-pzst small { font-size: 0.64rem; opacity: 0.8; text-align: center; line-height: 1.15; }
+  .chs-pzst.done { border-color: #e4a64a; background: rgba(228, 166, 74, 0.14); }
+  .chs-pzst.locked { opacity: 0.45; cursor: default; }
+  .chs-pzth { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .chs-pzth .chs-imph { width: 100%; }
+  .chs-pzclock { display: inline-block; font-variant-numeric: tabular-nums; font-size: 0.8rem; padding: 2px 8px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); margin-left: 4px; }
+  .chs-pzclock.over { border-color: #e4a64a; color: #e4a64a; }
+  .chs-pztags { font-size: 0.78rem; opacity: 0.8; margin: 4px 0; }
+  .chs-pzwhy { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 6px 0; font-size: 0.86rem; line-height: 1.42; }
+  .chs-pzwhy p { margin: 4px 0; }
+  .chs-pzwh, .chs-pzwh2 { font-weight: 700; }
+  .chs-pzwh2 { margin-top: 8px !important; }
+  .chs-pzstep { padding-left: 10px; border-left: 3px solid rgba(34, 163, 90, 0.6); }
+  .chs-pzstep.alt { border-left-color: rgba(124, 156, 255, 0.7); }
+  .chs-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+  /* 🔭 think ahead */
+  .chs-ahbd { max-width: 300px; margin: 8px auto; }
+  .chs-ahbd .chs-board { width: 100%; }
+  .chs-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
+  .chs-skip { margin: 6px auto 0; display: block; }
+  .chs-rpl { display: block; width: 100%; margin: 8px 0; }
+  /* 🧠 square memory + 🤔 guessing */
+  .chs-membd { max-width: 340px; margin: 8px auto; }
+  .chs-membd .chs-board { width: 100%; }
+  .chs-guessable .chs-sq { cursor: pointer; }
+  .chs-guessable .chs-sq:hover { box-shadow: inset 0 0 0 3px rgba(255, 211, 77, 0.8); }
+  .chs-sq.mk-ok { box-shadow: inset 0 0 0 4px #22c55e; background-image: linear-gradient(rgba(34, 197, 94, 0.35), rgba(34, 197, 94, 0.35)); }
+  .chs-sq.mk-bad { box-shadow: inset 0 0 0 4px #ef4444; background-image: linear-gradient(rgba(239, 68, 68, 0.35), rgba(239, 68, 68, 0.35)); }
+  .chs-sq.mk-gs { box-shadow: inset 0 0 0 3px #ffd34d; }
+  .chs-mc { position: absolute; z-index: 1; font-size: 9px; font-weight: 800; line-height: 1; opacity: 0.75; pointer-events: none; color: #1b1f2a; }
+  .chs-mc.r { top: 2px; left: 2px; } .chs-mc.f { bottom: 2px; right: 3px; }
+  .chs-memq { text-align: center; font-size: 1rem; margin: 6px 0; }
+  .chs-memq small { opacity: 0.8; }
+  .chs-memsan { display: inline-block; font-size: 1.9rem; font-family: var(--font-mono); padding: 2px 14px; border-radius: 12px; background: var(--panel-2); border: 2px solid var(--accent); margin: 4px 0; }
+  .chs-memopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .chs-memopts .btn { font-family: var(--font-mono); font-size: 1.15rem; }
+  .chs-memopts .btn.ok { background: #22c55e; color: #fff; }
+  .chs-memopts .btn.bad { background: #ef4444; color: #fff; }
+  .chs-guessres { text-align: center; font-weight: 600; padding: 6px 10px; border-radius: 10px; margin: 6px 0; }
+  .chs-guessres.ok { background: rgba(34, 197, 94, 0.15); } .chs-guessres.bad { background: rgba(239, 68, 68, 0.12); }
+  .chs-guessask { font-size: 0.88rem; text-align: center; margin: 6px 0; }
+  .chs-acchd { margin: 14px 0 6px; font-size: 1rem; text-align: left; }
+  .chs-botlist { max-height: 300px; overflow-y: auto; }
+  .chs-rounds { font-size: .85rem; line-height: 1.5; margin: -4px 0 12px; opacity: .85; }
+
+  /* 🎯 practice: Coach Hoot's box under the board, the red arrow, the end-of-game summary, the bot picker */
+  .chs-cbox { display: flex; gap: 8px; align-items: flex-start; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; margin: 4px 0; color: var(--fg); font-size: 0.88rem; line-height: 1.38; }
+  .chs-cbox .chs-av { width: 32px; height: 32px; font-size: 18px; --hue: #e4a64a; }
+  .chs-cbox .chs-ct { flex: 1; min-width: 0; white-space: pre-line; padding-top: 5px; }
+  .chs-tip .chs-fixgo { margin: 4px auto 6px; }
+  .chs-tip .chs-watch { white-space: nowrap; }
+  .chs-arrows .bad { color: rgba(220, 38, 38, 0.88); }
+  .chs-psum { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 12px 0 4px; }
+  .chs-card .chs-psum p { margin: 0; color: var(--fg); }
+  .chs-card .chs-psum p.chs-sub { color: var(--muted); margin-top: 6px; }
+  .chs-plog { margin: 6px 0 0; padding-left: 22px; line-height: 1.6; font-size: 0.92rem; }
+  .chs-dname select { width: 100%; min-width: 0; font: 600 0.98rem var(--font-body); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; }
+  .chs-pick { margin-top: 14px; text-align: left; }
+  .chs-friend:disabled { opacity: 0.6; cursor: default; }
+  .chs-dname.chs-pick { grid-template-columns: 100px 1fr; }
+  .chs-card .chs-psum p.chs-astat { margin-bottom: 6px; font-weight: 700; }
+  .chs-lbtn.chs-lafter { grid-column: 1 / -1; border-color: color-mix(in srgb, #39c98a 50%, var(--line)); background: color-mix(in srgb, #39c98a 10%, var(--panel)); }   /* 🗺️ What to Do After the Opening */
+  .chs-lbtn.chs-lafter:hover, .chs-lbtn.chs-lafter:focus-visible { border-color: #39c98a; }
+  .chs-lnote.chs-sysnote { margin: -4px 2px 10px; font-size: 0.86rem; }   /* 🔁 the openings for every game */
+
+  /* 🎨 more boards */
+  .chs-board.t-green { --chs-l: #eeeed2; --chs-d: #769656; }
+  .chs-board.t-marble { --chs-l: #f2f0eb; --chs-d: #8e939b; }
+  .chs-board.t-marble .chs-sq.l { background: linear-gradient(135deg, #f7f5f0 0%, #e7e3da 45%, #f5f2ec 55%, #e9e5dd 100%); }
+  .chs-board.t-marble .chs-sq.d { background: linear-gradient(135deg, #9aa0a8 0%, #7d828a 40%, #a3a8b0 52%, #80858d 100%); }
+  .chs-board.t-space { --chs-l: #6a5a9e; --chs-d: #1f1840; }
+  .chs-board.t-space .chs-sq.d { background: radial-gradient(circle at 25% 30%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 70% 72%, #cfe8ff 0 1px, transparent 1.6px), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.7) 0 0.8px, transparent 1.3px), var(--chs-d); }
+  .chs-board.t-space .chs-sq.l { background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.55) 0 0.8px, transparent 1.4px), linear-gradient(160deg, #7a69b0, #5d4e8e); }
+  .chs-board.t-alien { --chs-l: #b6f09c; --chs-d: #1f5560; }
+  .chs-board.t-alien .chs-sq.d { background: radial-gradient(circle at 70% 30%, rgba(125, 255, 106, 0.35) 0 2px, transparent 3px), var(--chs-d); }
+  .chs-board.t-lava { --chs-l: #f4c27c; --chs-d: #7a1d0c; }
+  .chs-board.t-lava .chs-sq.d { background: radial-gradient(circle at 50% 55%, #c2410c 0%, #7a1d0c 70%); }
+  .chs-board.t-ice { --chs-l: #f3fbff; --chs-d: #8cc4e8; }
+  .chs-board.t-ice .chs-sq.l { background: linear-gradient(135deg, #ffffff, #e3f4ff); }
+  .chs-board.t-ice .chs-sq.d { background: linear-gradient(135deg, #a8d6f2, #74b2dd); }
+  .chs-board.t-neon { --chs-l: #2b2552; --chs-d: #120e27; }
+  .chs-board.t-neon .chs-sq.l { box-shadow: inset 0 0 0 1px rgba(51, 240, 255, 0.35); }
+  .chs-board.t-neon .chs-sq.d { box-shadow: inset 0 0 0 1px rgba(255, 77, 243, 0.25); }
+  .chs-board.t-forest { --chs-l: #dbe9bb; --chs-d: #4b7a39; }
+  /* 🎨 the Skins & Boards picker */
+  .chs-skh { margin: 14px 0 6px; font: 700 0.95rem var(--font-display); }
+  .chs-skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chs-skin { display: grid; gap: 6px; justify-items: center; padding: 10px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel-2); color: var(--fg); font: 600 0.82rem var(--font-body); cursor: pointer; }
+  .chs-skin.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--panel-2)); }
+  .chs-skin b { font-weight: 700; }
+  .chs-skp { display: flex; gap: 2px; padding: 4px 6px; border-radius: 10px; background: linear-gradient(135deg, #e9dcc4, #b58863); }
+  .chs-skp svg { width: 34px; height: 34px; }
+  .chs-mini.chs-board { display: grid; grid-template-columns: repeat(4, 1fr); width: 88px; max-width: none; margin: 0; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.3); cursor: pointer; }
+  .chs-mini .chs-sq { position: relative; aspect-ratio: 1; display: block; }
+  .chs-mini .chs-p { position: absolute; inset: 0; }
+  .chs-mini .chs-p svg { width: 100%; height: 100%; }
+
+  .chs-tcs { flex-wrap: wrap; }   /* ⏱️ clock choices */
+  .chs-tcs button { flex: 1 1 45%; }
+
+  /* ↔️ side by side + 🔍 Game Review + 📈 What to improve */
+  .chs-sbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  .chs-sbc { min-width: 0; }
+  .chs-sbs .chs-board.chs-sbsb { max-width: none; width: 100%; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.25); }
+  .chs-sbt { font-weight: 800; font-size: 0.82rem; margin-bottom: 4px; text-align: center; }
+  .chs-sbt.bad { color: #e5484d; }
+  .chs-sbt.good { color: #22a35a; }
+  .chs-sbn { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 3px; }
+  .chs-why { text-align: left; font-size: 0.86rem; line-height: 1.38; margin: 6px 0 0; padding: 6px 9px; border-radius: 10px; }
+  .chs-why.bad { background: rgba(229, 72, 77, 0.12); }
+  .chs-why.good { background: rgba(34, 163, 90, 0.13); }
+  .chs-sbsgo { margin-top: 6px; }
+  .chs-card.chs-wide { max-width: 520px; }
+  .chs-revbar { height: 12px; border-radius: 99px; background: var(--panel-2); overflow: hidden; margin: 10px 0 14px; border: 1px solid var(--line); }
+  .chs-revbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e4a64a, #39c98a); transition: width 0.25s; }
+  .chs-revsum { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 6px; }
+  .chs-revsum span { background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 0.85rem; }
+  .chs-revsum .acc { border-color: #39c98a; }
+  .chs-card .chs-imp p.chs-imph { font-weight: 800; margin-bottom: 6px; }
+  .chs-card .chs-imp p.chs-impi { margin: 6px 0 0; font-size: 0.88rem; }
+  .chs-rvi { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; margin: 10px 0; background: var(--panel); }
+  .chs-rvh { font-weight: 800; }
+  .chs-impr { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: var(--panel); }
+  .chs-impr.top { border-color: #e4a64a; box-shadow: 0 0 0 2px rgba(228, 166, 74, 0.25); }
+  .chs-imprh { display: flex; justify-content: space-between; gap: 8px; }
+  .chs-imprh span { color: var(--muted); font-size: 0.85rem; }
+  .chs-imprb { height: 8px; border-radius: 99px; background: var(--panel-2); margin: 6px 0; overflow: hidden; }
+  .chs-imprb i { display: block; height: 100%; background: #60a5fa; border-radius: 99px; }
+  .chs-impr small { color: var(--muted); }
+  .chs-card p.chs-why { color: var(--fg); }
+
+  /* 🏷️ move ratings */
+  .chs-cls { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; font-size: 0.85em; line-height: 1; vertical-align: -0.2em; background: var(--panel-2); }
+  .chs-cls.c-brill { background: #1bb5b0; } .chs-cls.c-great { background: #5b8bd9; } .chs-cls.c-best { background: #7ab547; } .chs-cls.c-exc { background: #92c25e; }
+  .chs-cls.c-good { background: #9bbf8a; } .chs-cls.c-book { background: #b08a63; } .chs-cls.c-inacc { background: #f0c14b; } .chs-cls.c-mist { background: #f09a3e; }
+  .chs-cls.c-miss { background: #ee6b5e; } .chs-cls.c-blund { background: #d93b3b; }
+  .chs-clsn { font-weight: 800; font-size: 0.85rem; }
+  .chs-clsn.c-brill { color: #13a39e; } .chs-clsn.c-great { color: #3f74c9; } .chs-clsn.c-best, .chs-clsn.c-exc, .chs-clsn.c-good { color: #4f9a2c; } .chs-clsn.c-book { color: #9a7148; }
+  .chs-clsn.c-inacc { color: #c69410; } .chs-clsn.c-mist { color: #d97a17; } .chs-clsn.c-miss { color: #dd4f42; } .chs-clsn.c-blund { color: #d12f2f; }
+  .chs-clstab { border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; margin: 8px 0; background: var(--panel-2); text-align: left; }
+  .chs-clsrow { display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 8px; padding: 3px 0; font-size: 0.9rem; }
+  .chs-clstab.two .chs-clsrow { grid-template-columns: 1fr 64px 64px; }
+  .chs-clsrow b { text-align: center; }
+  .chs-clsrow.head b { font-size: 0.8rem; color: var(--muted); }
+  .chs-clsrow.acc { border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 3px; }
+  .chs-accn { font-size: 1.15rem; color: #22a35a; }
+  .chs-clsrow.zero { opacity: 0.45; }
+  .chs-mlist { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .chs-mchip { border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 99px; padding: 4px 8px 4px 9px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+  .chs-mchip small { color: var(--muted); }
+  .chs-mchip.on { border-color: #e4a64a; box-shadow: 0 0 0 2px rgba(228, 166, 74, 0.35); }
+  .chs-rvi.c-brill { border-color: #1bb5b0; box-shadow: 0 0 0 2px rgba(27, 181, 176, 0.25); }
+  .chs-rvi.c-great { border-color: #5b8bd9; }
+  .chs-one { width: 62%; margin: 8px auto 0; }
+
+  /* 🧭 openings for you */
+  .chs-sug { text-align: left; margin: 10px 0; }
+  .chs-card p.chs-sugwhy { color: var(--fg); font-size: 0.9rem; margin: 2px 0 6px; }
+  .chs-sugb { display: grid; gap: 2px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 12px; padding: 8px 10px; margin: 6px 0; font: inherit; cursor: pointer; }
+  .chs-sugb small { color: var(--muted); }
+  .chs-suggo { color: #22a35a; font-weight: 800; font-size: 0.85rem; }
+  .chs-keepgo { margin-top: 6px; }
+
+  .chs-botc { position: relative; }
+  .chs-fire { position: absolute; top: 4px; left: 6px; font-size: 0.85rem; }
+  .chs-card p.chs-firep { color: #e8590c; font-weight: 700; }
+
+  /* 🔗 My Online Games */
+  .chs-card p.chs-acctsafe { color: var(--fg); font-weight: 700; font-size: 0.85rem; }
+  .chs-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); margin: 8px 0; }
+  .chs-card p.chs-acctmsg { color: var(--fg); min-height: 1.2em; }
+  .chs-acctlist { display: grid; gap: 6px; margin: 8px 0; }
+  .chs-acctg { display: grid; gap: 2px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 12px; padding: 8px 10px; font: inherit; cursor: pointer; }
+  .chs-acctg small { color: var(--muted); }
+  .chs-acctok { color: #22a35a; font-weight: 800; font-size: 0.82rem; }
+  .chs-pgnbox { text-align: left; margin: 10px 0; }
+  .chs-pgnbox summary { cursor: pointer; font-weight: 700; }
+  .chs-pgn { min-height: 80px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+  .chs-card p.chs-acctvs { color: var(--fg); font-weight: 700; }
+  .chs-rvvs { font-size: 0.78rem; color: var(--muted); }
+
+  /* ⚖️ attack or defense? */
+  .chs-style { text-align: left; font-weight: 700; font-size: 0.9rem; line-height: 1.4; border-radius: 12px; padding: 8px 11px; margin: 8px 0; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .chs-style.s-attack { background: rgba(232, 89, 12, 0.13); border-color: rgba(232, 89, 12, 0.45); }
+  .chs-style.s-defend { background: rgba(59, 130, 246, 0.13); border-color: rgba(59, 130, 246, 0.45); }
+  .chs-style.s-ok { background: rgba(34, 163, 90, 0.12); border-color: rgba(34, 163, 90, 0.4); }
+
+  /* 🟫 more boards */
+  .chs-board.t-cherry { --chs-l: #f2c9a0; --chs-d: #8c3b26; }
+  .chs-board.t-cherry .chs-sq.d { background: repeating-linear-gradient(100deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 7px), var(--chs-d); }
+  .chs-board.t-cherry .chs-sq.l { background: repeating-linear-gradient(100deg, rgba(120,60,20,0.08) 0 2px, transparent 2px 8px), var(--chs-l); }
+  .chs-board.t-jungle { --chs-l: #c8e6a0; --chs-d: #3f7d2c; }
+  .chs-board.t-jungle .chs-sq.d { background: radial-gradient(ellipse at 30% 70%, rgba(20,60,10,0.45) 0 4px, transparent 5px), radial-gradient(ellipse at 75% 25%, rgba(150,220,90,0.35) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-coral { --chs-l: #ffd9c7; --chs-d: #1c8c9a; }
+  .chs-board.t-coral .chs-sq.d { background: radial-gradient(circle at 75% 25%, rgba(255,255,255,0.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 25% 75%, rgba(255,127,102,0.6) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-desert { --chs-l: #f7e1b5; --chs-d: #c98d4c; }
+  .chs-board.t-desert .chs-sq.d { background: linear-gradient(170deg, transparent 55%, rgba(120,70,20,0.18) 56% 64%, transparent 65%), var(--chs-d); }
+  .chs-board.t-sky { --chs-l: #ffffff; --chs-d: #7cc4f5; }
+  .chs-board.t-sky .chs-sq.d { background: radial-gradient(ellipse at 40% 60%, rgba(255,255,255,0.55) 0 5px, transparent 6px), var(--chs-d); }
+  .chs-board.t-galaxy { --chs-l: #8b7fd9; --chs-d: #241a4f; }
+  .chs-board.t-galaxy .chs-sq.d { background: radial-gradient(circle at 30% 30%, #fff 0 0.9px, transparent 1.5px), radial-gradient(circle at 70% 65%, #f0abfc 0 1px, transparent 1.7px), radial-gradient(circle at 50% 50%, rgba(168,85,247,0.35), transparent 70%), var(--chs-d); }
+  .chs-board.t-galaxy .chs-sq.l { background: radial-gradient(circle at 65% 35%, rgba(255,255,255,0.6) 0 0.8px, transparent 1.4px), linear-gradient(150deg, #9d92e8, #7466c8); }
+  .chs-board.t-spooky { --chs-l: #fdba74; --chs-d: #3b1f4f; }
+  .chs-board.t-spooky .chs-sq.d { background: radial-gradient(circle at 75% 25%, rgba(253,230,138,0.5) 0 1.5px, transparent 2.5px), var(--chs-d); }
+  .chs-board.t-choco { --chs-l: #e8c39e; --chs-d: #5a3220; }
+  .chs-board.t-choco .chs-sq.d { background: linear-gradient(135deg, rgba(255,255,255,0.08) 0 30%, transparent 30% 70%, rgba(0,0,0,0.15) 70%), var(--chs-d); }
+  .chs-board.t-rainbow { --chs-l: #fff7fb; --chs-d: #c084fc; }
+  .chs-board.t-rainbow .chs-sq.d { background: linear-gradient(135deg, #f9a8d4, #c4b5fd 35%, #93c5fd 65%, #86efac); }
+  .chs-board.t-royal { --chs-l: #fde9a8; --chs-d: #7f1d1d; }
+  .chs-board.t-royal .chs-sq.d { background: radial-gradient(circle at 50% 50%, rgba(253,224,71,0.25) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-royal .chs-sq.l { background: linear-gradient(145deg, #fff3c4, #f2cc5c); }
+  .chs-skins { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+
+  /* 🧙 dream opening + 🧭 */
+  .chs-dream { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chs-dchip { border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 99px; padding: 6px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .chs-dchip.on { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); border-color: var(--accent); font-weight: 700; }
+  .chs-dvs { flex-wrap: wrap; }
+  .chs-sugb small.chs-sugrs { color: #22a35a; font-weight: 700; }
+
+  /* 🧠 memory tricks · 🧑‍🏫 Professor Pawn · 🧠 My Chess Rules */
+  .chs-card p.chs-why.mem, .chs-why.mem { background: rgba(192, 132, 252, 0.14); color: var(--fg); }
+  .chs-demogo { margin-top: 6px; }
+  .chs-prof { text-align: left; border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.1); border-radius: 14px; padding: 9px 11px; margin: 8px 0; }
+  .chs-card p.chs-profh { font-weight: 800; color: var(--fg); margin: 0 0 4px; }
+  .chs-profi { font-size: 0.88rem; line-height: 1.4; color: var(--fg); margin: 7px 0 0; }
+  .chs-card p.chs-profi { color: var(--fg); }
+  .chs-proft { color: #b45309; font-weight: 700; }
+  .chs-profm { color: #9333ea; font-weight: 700; }
+  .chs-rule { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; margin: 9px 0; background: var(--panel); }
+  .chs-ruleh { display: flex; justify-content: space-between; gap: 8px; }
+  .chs-ruleh span { color: var(--muted); font-size: 0.85rem; }
+  .chs-card p.chs-rulem { color: #9333ea; font-weight: 700; margin: 6px 0; }
+  .chs-rulex { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }
+  .chs-rulex .chs-board { max-width: none; width: 120px; border-radius: 6px; }
+  .chs-card .chs-rulex p { margin: 0; color: var(--fg); font-size: 0.88rem; }
+  .chs-rulex b.g { color: #22a35a; }
+
+  /* 💡 tips · 📐 position reasons */
+  .chs-card p.chs-why.pos, .chs-why.pos { background: rgba(14, 165, 233, 0.13); color: var(--fg); }
+  .chs-tipsec { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; margin: 9px 0; background: var(--panel); }
+  .chs-tipsec summary { cursor: pointer; font-weight: 800; font-size: 1rem; }
+  .chs-tipi { font-size: 0.9rem; line-height: 1.4; margin: 9px 0 0; }
+  .chs-tiptry { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chs-tiptry .btn { width: auto; flex: 1 1 auto; }
+  /* 🚫 why can't I move there? */
+  .chs-sq.nope::after { content: ''; position: absolute; inset: 6%; border: 3px solid #ff3b3b; border-radius: 10%; box-shadow: 0 0 10px rgba(255, 59, 59, 0.7); pointer-events: none; animation: chsNope 0.9s ease-in-out 3; }
+  @keyframes chsNope { 50% { transform: scale(0.88); } }
+  .chs-cbox.chs-nope { border-color: #ff5c5c; background: rgba(255, 70, 70, 0.1); }
+  /* 🧩 puzzles */
+  .chs-pzpath { margin: 10px 0; }
+  .chs-pzstages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .chs-pzst { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; cursor: pointer; }
+  .chs-pzst b { font-size: 1.05rem; }
+  .chs-pzst small { font-size: 0.64rem; opacity: 0.8; text-align: center; line-height: 1.15; }
+  .chs-pzst.done { border-color: #e4a64a; background: rgba(228, 166, 74, 0.14); }
+  .chs-pzst.locked { opacity: 0.45; cursor: default; }
+  .chs-pzth { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .chs-pzth .chs-imph { width: 100%; }
+  .chs-pzclock { display: inline-block; font-variant-numeric: tabular-nums; font-size: 0.8rem; padding: 2px 8px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); margin-left: 4px; }
+  .chs-pzclock.over { border-color: #e4a64a; color: #e4a64a; }
+  .chs-pztags { font-size: 0.78rem; opacity: 0.8; margin: 4px 0; }
+  .chs-pzwhy { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 6px 0; font-size: 0.86rem; line-height: 1.42; }
+  .chs-pzwhy p { margin: 4px 0; }
+  .chs-pzwh, .chs-pzwh2 { font-weight: 700; }
+  .chs-pzwh2 { margin-top: 8px !important; }
+  .chs-pzstep { padding-left: 10px; border-left: 3px solid rgba(34, 163, 90, 0.6); }
+  .chs-pzstep.alt { border-left-color: rgba(124, 156, 255, 0.7); }
+  .chs-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+  /* 🔭 think ahead */
+  .chs-ahbd { max-width: 300px; margin: 8px auto; }
+  .chs-ahbd .chs-board { width: 100%; }
+  .chs-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
+  .chs-skip { margin: 6px auto 0; display: block; }
+  .chs-rpl { display: block; width: 100%; margin: 8px 0; }
+  /* 🧠 square memory + 🤔 guessing */
+  .chs-membd { max-width: 340px; margin: 8px auto; }
+  .chs-membd .chs-board { width: 100%; }
+  .chs-guessable .chs-sq { cursor: pointer; }
+  .chs-guessable .chs-sq:hover { box-shadow: inset 0 0 0 3px rgba(255, 211, 77, 0.8); }
+  .chs-sq.mk-ok { box-shadow: inset 0 0 0 4px #22c55e; background-image: linear-gradient(rgba(34, 197, 94, 0.35), rgba(34, 197, 94, 0.35)); }
+  .chs-sq.mk-bad { box-shadow: inset 0 0 0 4px #ef4444; background-image: linear-gradient(rgba(239, 68, 68, 0.35), rgba(239, 68, 68, 0.35)); }
+  .chs-sq.mk-gs { box-shadow: inset 0 0 0 3px #ffd34d; }
+  .chs-mc { position: absolute; z-index: 1; font-size: 9px; font-weight: 800; line-height: 1; opacity: 0.75; pointer-events: none; color: #1b1f2a; }
+  .chs-mc.r { top: 2px; left: 2px; } .chs-mc.f { bottom: 2px; right: 3px; }
+  .chs-memq { text-align: center; font-size: 1rem; margin: 6px 0; }
+  .chs-memq small { opacity: 0.8; }
+  .chs-memsan { display: inline-block; font-size: 1.9rem; font-family: var(--font-mono); padding: 2px 14px; border-radius: 12px; background: var(--panel-2); border: 2px solid var(--accent); margin: 4px 0; }
+  .chs-memopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .chs-memopts .btn { font-family: var(--font-mono); font-size: 1.15rem; }
+  .chs-memopts .btn.ok { background: #22c55e; color: #fff; }
+  .chs-memopts .btn.bad { background: #ef4444; color: #fff; }
+  .chs-guessres { text-align: center; font-weight: 600; padding: 6px 10px; border-radius: 10px; margin: 6px 0; }
+  .chs-guessres.ok { background: rgba(34, 197, 94, 0.15); } .chs-guessres.bad { background: rgba(239, 68, 68, 0.12); }
+  .chs-guessask { font-size: 0.88rem; text-align: center; margin: 6px 0; }
+  .chs-acchd { margin: 14px 0 6px; font-size: 1rem; text-align: left; }
+  .chs-botlist { max-height: 300px; overflow-y: auto; }
+  /* 🎲 game modes */
+  .chs-sq.fog { background: #3b4252 !important; background-image: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12), transparent 60%) !important; }
+  .chs-sq.fog.d { background: #343a48 !important; }
+  .chs-sq.hill::before { content: '⭐'; position: absolute; top: 1px; right: 2px; font-size: 10px; opacity: 0.85; pointer-events: none; }
+  .chs-sq.secretq::before { content: '👑'; position: absolute; top: 0; left: 1px; font-size: 12px; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5)); }
+  .chs-vrbar { font-size: 0.85rem; font-weight: 700; padding: 4px 10px; margin-bottom: 4px; border-radius: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); }
+  .chs-varrow { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-weight: 600; }
+  .chs-varrow select { flex: 1; }
+  .chs-files { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 6px 0 12px; }
+  .chs-files button { font: inherit; font-weight: 700; padding: 8px 0; border-radius: 9px; border: 2px solid var(--line); background: var(--panel-2); color: var(--fg); cursor: pointer; }
+  .chs-files button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel-2)); }
+  .chs-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+  .chs-palb { aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--line); background: var(--panel-2); cursor: pointer; font-size: 1.3rem; display: grid; place-items: center; padding: 3px; }
+  .chs-palb .chs-p { width: 100%; height: 100%; position: static; }
+  .chs-palb .chs-p svg { width: 100%; height: 100%; }
+  .chs-palb.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .chs-rounds { font-size: .85rem; line-height: 1.5; margin: -4px 0 12px; opacity: .85; }
+
+  /* 🎯 practice: Coach Hoot's box under the board, the red arrow, the end-of-game summary, the bot picker */
+  .chs-cbox { display: flex; gap: 8px; align-items: flex-start; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; margin: 4px 0; color: var(--fg); font-size: 0.88rem; line-height: 1.38; }
+  .chs-cbox .chs-av { width: 32px; height: 32px; font-size: 18px; --hue: #e4a64a; }
+  .chs-cbox .chs-ct { flex: 1; min-width: 0; white-space: pre-line; padding-top: 5px; }
+  .chs-tip .chs-fixgo { margin: 4px auto 6px; }
+  .chs-tip .chs-watch { white-space: nowrap; }
+  .chs-arrows .bad { color: rgba(220, 38, 38, 0.88); }
+  .chs-psum { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 12px 0 4px; }
+  .chs-card .chs-psum p { margin: 0; color: var(--fg); }
+  .chs-card .chs-psum p.chs-sub { color: var(--muted); margin-top: 6px; }
+  .chs-plog { margin: 6px 0 0; padding-left: 22px; line-height: 1.6; font-size: 0.92rem; }
+  .chs-dname select { width: 100%; min-width: 0; font: 600 0.98rem var(--font-body); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; }
+  .chs-pick { margin-top: 14px; text-align: left; }
+  .chs-friend:disabled { opacity: 0.6; cursor: default; }
+  .chs-dname.chs-pick { grid-template-columns: 100px 1fr; }
+  .chs-card .chs-psum p.chs-astat { margin-bottom: 6px; font-weight: 700; }
+  .chs-lbtn.chs-lafter { grid-column: 1 / -1; border-color: color-mix(in srgb, #39c98a 50%, var(--line)); background: color-mix(in srgb, #39c98a 10%, var(--panel)); }   /* 🗺️ What to Do After the Opening */
+  .chs-lbtn.chs-lafter:hover, .chs-lbtn.chs-lafter:focus-visible { border-color: #39c98a; }
+  .chs-lnote.chs-sysnote { margin: -4px 2px 10px; font-size: 0.86rem; }   /* 🔁 the openings for every game */
+
+  /* 🎨 more boards */
+  .chs-board.t-green { --chs-l: #eeeed2; --chs-d: #769656; }
+  .chs-board.t-marble { --chs-l: #f2f0eb; --chs-d: #8e939b; }
+  .chs-board.t-marble .chs-sq.l { background: linear-gradient(135deg, #f7f5f0 0%, #e7e3da 45%, #f5f2ec 55%, #e9e5dd 100%); }
+  .chs-board.t-marble .chs-sq.d { background: linear-gradient(135deg, #9aa0a8 0%, #7d828a 40%, #a3a8b0 52%, #80858d 100%); }
+  .chs-board.t-space { --chs-l: #6a5a9e; --chs-d: #1f1840; }
+  .chs-board.t-space .chs-sq.d { background: radial-gradient(circle at 25% 30%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 70% 72%, #cfe8ff 0 1px, transparent 1.6px), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.7) 0 0.8px, transparent 1.3px), var(--chs-d); }
+  .chs-board.t-space .chs-sq.l { background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.55) 0 0.8px, transparent 1.4px), linear-gradient(160deg, #7a69b0, #5d4e8e); }
+  .chs-board.t-alien { --chs-l: #b6f09c; --chs-d: #1f5560; }
+  .chs-board.t-alien .chs-sq.d { background: radial-gradient(circle at 70% 30%, rgba(125, 255, 106, 0.35) 0 2px, transparent 3px), var(--chs-d); }
+  .chs-board.t-lava { --chs-l: #f4c27c; --chs-d: #7a1d0c; }
+  .chs-board.t-lava .chs-sq.d { background: radial-gradient(circle at 50% 55%, #c2410c 0%, #7a1d0c 70%); }
+  .chs-board.t-ice { --chs-l: #f3fbff; --chs-d: #8cc4e8; }
+  .chs-board.t-ice .chs-sq.l { background: linear-gradient(135deg, #ffffff, #e3f4ff); }
+  .chs-board.t-ice .chs-sq.d { background: linear-gradient(135deg, #a8d6f2, #74b2dd); }
+  .chs-board.t-neon { --chs-l: #2b2552; --chs-d: #120e27; }
+  .chs-board.t-neon .chs-sq.l { box-shadow: inset 0 0 0 1px rgba(51, 240, 255, 0.35); }
+  .chs-board.t-neon .chs-sq.d { box-shadow: inset 0 0 0 1px rgba(255, 77, 243, 0.25); }
+  .chs-board.t-forest { --chs-l: #dbe9bb; --chs-d: #4b7a39; }
+  /* 🎨 the Skins & Boards picker */
+  .chs-skh { margin: 14px 0 6px; font: 700 0.95rem var(--font-display); }
+  .chs-skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chs-skin { display: grid; gap: 6px; justify-items: center; padding: 10px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel-2); color: var(--fg); font: 600 0.82rem var(--font-body); cursor: pointer; }
+  .chs-skin.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--panel-2)); }
+  .chs-skin b { font-weight: 700; }
+  .chs-skp { display: flex; gap: 2px; padding: 4px 6px; border-radius: 10px; background: linear-gradient(135deg, #e9dcc4, #b58863); }
+  .chs-skp svg { width: 34px; height: 34px; }
+  .chs-mini.chs-board { display: grid; grid-template-columns: repeat(4, 1fr); width: 88px; max-width: none; margin: 0; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.3); cursor: pointer; }
+  .chs-mini .chs-sq { position: relative; aspect-ratio: 1; display: block; }
+  .chs-mini .chs-p { position: absolute; inset: 0; }
+  .chs-mini .chs-p svg { width: 100%; height: 100%; }
+
+  .chs-tcs { flex-wrap: wrap; }   /* ⏱️ clock choices */
+  .chs-tcs button { flex: 1 1 45%; }
+
+  /* ↔️ side by side + 🔍 Game Review + 📈 What to improve */
+  .chs-sbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  .chs-sbc { min-width: 0; }
+  .chs-sbs .chs-board.chs-sbsb { max-width: none; width: 100%; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.25); }
+  .chs-sbt { font-weight: 800; font-size: 0.82rem; margin-bottom: 4px; text-align: center; }
+  .chs-sbt.bad { color: #e5484d; }
+  .chs-sbt.good { color: #22a35a; }
+  .chs-sbn { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 3px; }
+  .chs-why { text-align: left; font-size: 0.86rem; line-height: 1.38; margin: 6px 0 0; padding: 6px 9px; border-radius: 10px; }
+  .chs-why.bad { background: rgba(229, 72, 77, 0.12); }
+  .chs-why.good { background: rgba(34, 163, 90, 0.13); }
+  .chs-sbsgo { margin-top: 6px; }
+  .chs-card.chs-wide { max-width: 520px; }
+  .chs-revbar { height: 12px; border-radius: 99px; background: var(--panel-2); overflow: hidden; margin: 10px 0 14px; border: 1px solid var(--line); }
+  .chs-revbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e4a64a, #39c98a); transition: width 0.25s; }
+  .chs-revsum { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 6px; }
+  .chs-revsum span { background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 0.85rem; }
+  .chs-revsum .acc { border-color: #39c98a; }
+  .chs-card .chs-imp p.chs-imph { font-weight: 800; margin-bottom: 6px; }
+  .chs-card .chs-imp p.chs-impi { margin: 6px 0 0; font-size: 0.88rem; }
+  .chs-rvi { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; margin: 10px 0; background: var(--panel); }
+  .chs-rvh { font-weight: 800; }
+  .chs-impr { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: var(--panel); }
+  .chs-impr.top { border-color: #e4a64a; box-shadow: 0 0 0 2px rgba(228, 166, 74, 0.25); }
+  .chs-imprh { display: flex; justify-content: space-between; gap: 8px; }
+  .chs-imprh span { color: var(--muted); font-size: 0.85rem; }
+  .chs-imprb { height: 8px; border-radius: 99px; background: var(--panel-2); margin: 6px 0; overflow: hidden; }
+  .chs-imprb i { display: block; height: 100%; background: #60a5fa; border-radius: 99px; }
+  .chs-impr small { color: var(--muted); }
+  .chs-card p.chs-why { color: var(--fg); }
+
+  /* 🏷️ move ratings */
+  .chs-cls { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; font-size: 0.85em; line-height: 1; vertical-align: -0.2em; background: var(--panel-2); }
+  .chs-cls.c-brill { background: #1bb5b0; } .chs-cls.c-great { background: #5b8bd9; } .chs-cls.c-best { background: #7ab547; } .chs-cls.c-exc { background: #92c25e; }
+  .chs-cls.c-good { background: #9bbf8a; } .chs-cls.c-book { background: #b08a63; } .chs-cls.c-inacc { background: #f0c14b; } .chs-cls.c-mist { background: #f09a3e; }
+  .chs-cls.c-miss { background: #ee6b5e; } .chs-cls.c-blund { background: #d93b3b; }
+  .chs-clsn { font-weight: 800; font-size: 0.85rem; }
+  .chs-clsn.c-brill { color: #13a39e; } .chs-clsn.c-great { color: #3f74c9; } .chs-clsn.c-best, .chs-clsn.c-exc, .chs-clsn.c-good { color: #4f9a2c; } .chs-clsn.c-book { color: #9a7148; }
+  .chs-clsn.c-inacc { color: #c69410; } .chs-clsn.c-mist { color: #d97a17; } .chs-clsn.c-miss { color: #dd4f42; } .chs-clsn.c-blund { color: #d12f2f; }
+  .chs-clstab { border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; margin: 8px 0; background: var(--panel-2); text-align: left; }
+  .chs-clsrow { display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 8px; padding: 3px 0; font-size: 0.9rem; }
+  .chs-clstab.two .chs-clsrow { grid-template-columns: 1fr 64px 64px; }
+  .chs-clsrow b { text-align: center; }
+  .chs-clsrow.head b { font-size: 0.8rem; color: var(--muted); }
+  .chs-clsrow.acc { border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 3px; }
+  .chs-accn { font-size: 1.15rem; color: #22a35a; }
+  .chs-clsrow.zero { opacity: 0.45; }
+  .chs-mlist { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .chs-mchip { border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 99px; padding: 4px 8px 4px 9px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+  .chs-mchip small { color: var(--muted); }
+  .chs-mchip.on { border-color: #e4a64a; box-shadow: 0 0 0 2px rgba(228, 166, 74, 0.35); }
+  .chs-rvi.c-brill { border-color: #1bb5b0; box-shadow: 0 0 0 2px rgba(27, 181, 176, 0.25); }
+  .chs-rvi.c-great { border-color: #5b8bd9; }
+  .chs-one { width: 62%; margin: 8px auto 0; }
+
+  /* 🧭 openings for you */
+  .chs-sug { text-align: left; margin: 10px 0; }
+  .chs-card p.chs-sugwhy { color: var(--fg); font-size: 0.9rem; margin: 2px 0 6px; }
+  .chs-sugb { display: grid; gap: 2px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 12px; padding: 8px 10px; margin: 6px 0; font: inherit; cursor: pointer; }
+  .chs-sugb small { color: var(--muted); }
+  .chs-suggo { color: #22a35a; font-weight: 800; font-size: 0.85rem; }
+  .chs-keepgo { margin-top: 6px; }
+
+  .chs-botc { position: relative; }
+  .chs-fire { position: absolute; top: 4px; left: 6px; font-size: 0.85rem; }
+  .chs-card p.chs-firep { color: #e8590c; font-weight: 700; }
+
+  /* 🔗 My Online Games */
+  .chs-card p.chs-acctsafe { color: var(--fg); font-weight: 700; font-size: 0.85rem; }
+  .chs-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); margin: 8px 0; }
+  .chs-card p.chs-acctmsg { color: var(--fg); min-height: 1.2em; }
+  .chs-acctlist { display: grid; gap: 6px; margin: 8px 0; }
+  .chs-acctg { display: grid; gap: 2px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 12px; padding: 8px 10px; font: inherit; cursor: pointer; }
+  .chs-acctg small { color: var(--muted); }
+  .chs-acctok { color: #22a35a; font-weight: 800; font-size: 0.82rem; }
+  .chs-pgnbox { text-align: left; margin: 10px 0; }
+  .chs-pgnbox summary { cursor: pointer; font-weight: 700; }
+  .chs-pgn { min-height: 80px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+  .chs-card p.chs-acctvs { color: var(--fg); font-weight: 700; }
+  .chs-rvvs { font-size: 0.78rem; color: var(--muted); }
+
+  /* ⚖️ attack or defense? */
+  .chs-style { text-align: left; font-weight: 700; font-size: 0.9rem; line-height: 1.4; border-radius: 12px; padding: 8px 11px; margin: 8px 0; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .chs-style.s-attack { background: rgba(232, 89, 12, 0.13); border-color: rgba(232, 89, 12, 0.45); }
+  .chs-style.s-defend { background: rgba(59, 130, 246, 0.13); border-color: rgba(59, 130, 246, 0.45); }
+  .chs-style.s-ok { background: rgba(34, 163, 90, 0.12); border-color: rgba(34, 163, 90, 0.4); }
+
+  /* 🟫 more boards */
+  .chs-board.t-cherry { --chs-l: #f2c9a0; --chs-d: #8c3b26; }
+  .chs-board.t-cherry .chs-sq.d { background: repeating-linear-gradient(100deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 7px), var(--chs-d); }
+  .chs-board.t-cherry .chs-sq.l { background: repeating-linear-gradient(100deg, rgba(120,60,20,0.08) 0 2px, transparent 2px 8px), var(--chs-l); }
+  .chs-board.t-jungle { --chs-l: #c8e6a0; --chs-d: #3f7d2c; }
+  .chs-board.t-jungle .chs-sq.d { background: radial-gradient(ellipse at 30% 70%, rgba(20,60,10,0.45) 0 4px, transparent 5px), radial-gradient(ellipse at 75% 25%, rgba(150,220,90,0.35) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-coral { --chs-l: #ffd9c7; --chs-d: #1c8c9a; }
+  .chs-board.t-coral .chs-sq.d { background: radial-gradient(circle at 75% 25%, rgba(255,255,255,0.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 25% 75%, rgba(255,127,102,0.6) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-desert { --chs-l: #f7e1b5; --chs-d: #c98d4c; }
+  .chs-board.t-desert .chs-sq.d { background: linear-gradient(170deg, transparent 55%, rgba(120,70,20,0.18) 56% 64%, transparent 65%), var(--chs-d); }
+  .chs-board.t-sky { --chs-l: #ffffff; --chs-d: #7cc4f5; }
+  .chs-board.t-sky .chs-sq.d { background: radial-gradient(ellipse at 40% 60%, rgba(255,255,255,0.55) 0 5px, transparent 6px), var(--chs-d); }
+  .chs-board.t-galaxy { --chs-l: #8b7fd9; --chs-d: #241a4f; }
+  .chs-board.t-galaxy .chs-sq.d { background: radial-gradient(circle at 30% 30%, #fff 0 0.9px, transparent 1.5px), radial-gradient(circle at 70% 65%, #f0abfc 0 1px, transparent 1.7px), radial-gradient(circle at 50% 50%, rgba(168,85,247,0.35), transparent 70%), var(--chs-d); }
+  .chs-board.t-galaxy .chs-sq.l { background: radial-gradient(circle at 65% 35%, rgba(255,255,255,0.6) 0 0.8px, transparent 1.4px), linear-gradient(150deg, #9d92e8, #7466c8); }
+  .chs-board.t-spooky { --chs-l: #fdba74; --chs-d: #3b1f4f; }
+  .chs-board.t-spooky .chs-sq.d { background: radial-gradient(circle at 75% 25%, rgba(253,230,138,0.5) 0 1.5px, transparent 2.5px), var(--chs-d); }
+  .chs-board.t-choco { --chs-l: #e8c39e; --chs-d: #5a3220; }
+  .chs-board.t-choco .chs-sq.d { background: linear-gradient(135deg, rgba(255,255,255,0.08) 0 30%, transparent 30% 70%, rgba(0,0,0,0.15) 70%), var(--chs-d); }
+  .chs-board.t-rainbow { --chs-l: #fff7fb; --chs-d: #c084fc; }
+  .chs-board.t-rainbow .chs-sq.d { background: linear-gradient(135deg, #f9a8d4, #c4b5fd 35%, #93c5fd 65%, #86efac); }
+  .chs-board.t-royal { --chs-l: #fde9a8; --chs-d: #7f1d1d; }
+  .chs-board.t-royal .chs-sq.d { background: radial-gradient(circle at 50% 50%, rgba(253,224,71,0.25) 0 3px, transparent 4px), var(--chs-d); }
+  .chs-board.t-royal .chs-sq.l { background: linear-gradient(145deg, #fff3c4, #f2cc5c); }
+  .chs-skins { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+
+  /* 🧙 dream opening + 🧭 */
+  .chs-dream { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chs-dchip { border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 99px; padding: 6px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .chs-dchip.on { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); border-color: var(--accent); font-weight: 700; }
+  .chs-dvs { flex-wrap: wrap; }
+  .chs-sugb small.chs-sugrs { color: #22a35a; font-weight: 700; }
+
+  /* 🧠 memory tricks · 🧑‍🏫 Professor Pawn · 🧠 My Chess Rules */
+  .chs-card p.chs-why.mem, .chs-why.mem { background: rgba(192, 132, 252, 0.14); color: var(--fg); }
+  .chs-demogo { margin-top: 6px; }
+  .chs-prof { text-align: left; border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.1); border-radius: 14px; padding: 9px 11px; margin: 8px 0; }
+  .chs-card p.chs-profh { font-weight: 800; color: var(--fg); margin: 0 0 4px; }
+  .chs-profi { font-size: 0.88rem; line-height: 1.4; color: var(--fg); margin: 7px 0 0; }
+  .chs-card p.chs-profi { color: var(--fg); }
+  .chs-proft { color: #b45309; font-weight: 700; }
+  .chs-profm { color: #9333ea; font-weight: 700; }
+  .chs-rule { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; margin: 9px 0; background: var(--panel); }
+  .chs-ruleh { display: flex; justify-content: space-between; gap: 8px; }
+  .chs-ruleh span { color: var(--muted); font-size: 0.85rem; }
+  .chs-card p.chs-rulem { color: #9333ea; font-weight: 700; margin: 6px 0; }
+  .chs-rulex { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }
+  .chs-rulex .chs-board { max-width: none; width: 120px; border-radius: 6px; }
+  .chs-card .chs-rulex p { margin: 0; color: var(--fg); font-size: 0.88rem; }
+  .chs-rulex b.g { color: #22a35a; }
+
+  /* 💡 tips · 📐 position reasons */
+  .chs-card p.chs-why.pos, .chs-why.pos { background: rgba(14, 165, 233, 0.13); color: var(--fg); }
+  .chs-tipsec { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; margin: 9px 0; background: var(--panel); }
+  .chs-tipsec summary { cursor: pointer; font-weight: 800; font-size: 1rem; }
+  .chs-tipi { font-size: 0.9rem; line-height: 1.4; margin: 9px 0 0; }
+  .chs-tiptry { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chs-tiptry .btn { width: auto; flex: 1 1 auto; }
+  /* 🚫 why can't I move there? */
+  .chs-sq.nope::after { content: ''; position: absolute; inset: 6%; border: 3px solid #ff3b3b; border-radius: 10%; box-shadow: 0 0 10px rgba(255, 59, 59, 0.7); pointer-events: none; animation: chsNope 0.9s ease-in-out 3; }
+  @keyframes chsNope { 50% { transform: scale(0.88); } }
+  .chs-cbox.chs-nope { border-color: #ff5c5c; background: rgba(255, 70, 70, 0.1); }
+  /* 🧩 puzzles */
+  .chs-pzpath { margin: 10px 0; }
+  .chs-pzstages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .chs-pzst { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; cursor: pointer; }
+  .chs-pzst b { font-size: 1.05rem; }
+  .chs-pzst small { font-size: 0.64rem; opacity: 0.8; text-align: center; line-height: 1.15; }
+  .chs-pzst.done { border-color: #e4a64a; background: rgba(228, 166, 74, 0.14); }
+  .chs-pzst.locked { opacity: 0.45; cursor: default; }
+  .chs-pzth { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .chs-pzth .chs-imph { width: 100%; }
+  .chs-pzclock { display: inline-block; font-variant-numeric: tabular-nums; font-size: 0.8rem; padding: 2px 8px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); margin-left: 4px; }
+  .chs-pzclock.over { border-color: #e4a64a; color: #e4a64a; }
+  .chs-pztags { font-size: 0.78rem; opacity: 0.8; margin: 4px 0; }
+  .chs-pzwhy { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 6px 0; font-size: 0.86rem; line-height: 1.42; }
+  .chs-pzwhy p { margin: 4px 0; }
+  .chs-pzwh, .chs-pzwh2 { font-weight: 700; }
+  .chs-pzwh2 { margin-top: 8px !important; }
+  .chs-pzstep { padding-left: 10px; border-left: 3px solid rgba(34, 163, 90, 0.6); }
+  .chs-pzstep.alt { border-left-color: rgba(124, 156, 255, 0.7); }
+  .chs-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+  /* 🔭 think ahead */
+  .chs-ahbd { max-width: 300px; margin: 8px auto; }
+  .chs-ahbd .chs-board { width: 100%; }
+  .chs-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
+  .chs-skip { margin: 6px auto 0; display: block; }
+  .chs-rpl { display: block; width: 100%; margin: 8px 0; }
+  /* 🧠 square memory + 🤔 guessing */
+  .chs-membd { max-width: 340px; margin: 8px auto; }
+  .chs-membd .chs-board { width: 100%; }
+  .chs-guessable .chs-sq { cursor: pointer; }
+  .chs-guessable .chs-sq:hover { box-shadow: inset 0 0 0 3px rgba(255, 211, 77, 0.8); }
+  .chs-sq.mk-ok { box-shadow: inset 0 0 0 4px #22c55e; background-image: linear-gradient(rgba(34, 197, 94, 0.35), rgba(34, 197, 94, 0.35)); }
+  .chs-sq.mk-bad { box-shadow: inset 0 0 0 4px #ef4444; background-image: linear-gradient(rgba(239, 68, 68, 0.35), rgba(239, 68, 68, 0.35)); }
+  .chs-sq.mk-gs { box-shadow: inset 0 0 0 3px #ffd34d; }
+  .chs-mc { position: absolute; z-index: 1; font-size: 9px; font-weight: 800; line-height: 1; opacity: 0.75; pointer-events: none; color: #1b1f2a; }
+  .chs-mc.r { top: 2px; left: 2px; } .chs-mc.f { bottom: 2px; right: 3px; }
+  .chs-memq { text-align: center; font-size: 1rem; margin: 6px 0; }
+  .chs-memq small { opacity: 0.8; }
+  .chs-memsan { display: inline-block; font-size: 1.9rem; font-family: var(--font-mono); padding: 2px 14px; border-radius: 12px; background: var(--panel-2); border: 2px solid var(--accent); margin: 4px 0; }
+  .chs-memopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .chs-memopts .btn { font-family: var(--font-mono); font-size: 1.15rem; }
+  .chs-memopts .btn.ok { background: #22c55e; color: #fff; }
+  .chs-memopts .btn.bad { background: #ef4444; color: #fff; }
+  .chs-guessres { text-align: center; font-weight: 600; padding: 6px 10px; border-radius: 10px; margin: 6px 0; }
+  .chs-guessres.ok { background: rgba(34, 197, 94, 0.15); } .chs-guessres.bad { background: rgba(239, 68, 68, 0.12); }
+  .chs-guessask { font-size: 0.88rem; text-align: center; margin: 6px 0; }
+  .chs-acchd { margin: 14px 0 6px; font-size: 1rem; text-align: left; }
+  .chs-botlist { max-height: 300px; overflow-y: auto; }
+  /* 🎲 game modes */
+  .chs-sq.fog { background: #3b4252 !important; background-image: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12), transparent 60%) !important; }
+  .chs-sq.fog.d { background: #343a48 !important; }
+  .chs-sq.hill::before { content: '⭐'; position: absolute; top: 1px; right: 2px; font-size: 10px; opacity: 0.85; pointer-events: none; }
+  .chs-sq.secretq::before { content: '👑'; position: absolute; top: 0; left: 1px; font-size: 12px; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5)); }
+  .chs-vrbar { font-size: 0.85rem; font-weight: 700; padding: 4px 10px; margin-bottom: 4px; border-radius: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); }
+  .chs-varrow { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-weight: 600; }
+  .chs-varrow select { flex: 1; }
+  .chs-files { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 6px 0 12px; }
+  .chs-files button { font: inherit; font-weight: 700; padding: 8px 0; border-radius: 9px; border: 2px solid var(--line); background: var(--panel-2); color: var(--fg); cursor: pointer; }
+  .chs-files button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel-2)); }
+  .chs-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+  .chs-palb { aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--line); background: var(--panel-2); cursor: pointer; font-size: 1.3rem; display: grid; place-items: center; padding: 3px; }
+  .chs-palb .chs-p { width: 100%; height: 100%; position: static; }
+  .chs-palb .chs-p svg { width: 100%; height: 100%; }
+  .chs-palb.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
   /* ---- Chess ---- */
   .chs [hidden] { display: none !important; }   /* the offline file has no global [hidden] rule */
   .chs-head { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; padding: 18px; }
@@ -7399,6 +8193,22 @@
   .chs-guessask { font-size: 0.88rem; text-align: center; margin: 6px 0; }
   .chs-acchd { margin: 14px 0 6px; font-size: 1rem; text-align: left; }
   .chs-botlist { max-height: 300px; overflow-y: auto; }
+  /* 🎲 game modes */
+  .chs-sq.fog { background: #3b4252 !important; background-image: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12), transparent 60%) !important; }
+  .chs-sq.fog.d { background: #343a48 !important; }
+  .chs-sq.hill::before { content: '⭐'; position: absolute; top: 1px; right: 2px; font-size: 10px; opacity: 0.85; pointer-events: none; }
+  .chs-sq.secretq::before { content: '👑'; position: absolute; top: 0; left: 1px; font-size: 12px; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5)); }
+  .chs-vrbar { font-size: 0.85rem; font-weight: 700; padding: 4px 10px; margin-bottom: 4px; border-radius: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); }
+  .chs-varrow { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-weight: 600; }
+  .chs-varrow select { flex: 1; }
+  .chs-files { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 6px 0 12px; }
+  .chs-files button { font: inherit; font-weight: 700; padding: 8px 0; border-radius: 9px; border: 2px solid var(--line); background: var(--panel-2); color: var(--fg); cursor: pointer; }
+  .chs-files button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel-2)); }
+  .chs-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+  .chs-palb { aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--line); background: var(--panel-2); cursor: pointer; font-size: 1.3rem; display: grid; place-items: center; padding: 3px; }
+  .chs-palb .chs-p { width: 100%; height: 100%; position: static; }
+  .chs-palb .chs-p svg { width: 100%; height: 100%; }
+  .chs-palb.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
   .fv-load { display: none; }
   .fv-loading .fv-load { display: block; position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 999px; background: rgba(20, 24, 34, 0.96); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; font-weight: 600; font-size: 0.95rem; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4); }   /* ⏳ */
   .fv-err { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 9999; padding: 12px 14px; border-radius: 14px; background: #8b1d1d; color: #fff; font-size: 0.9rem; line-height: 1.35; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); cursor: pointer; }   /* 🐛 */
@@ -16883,7 +17693,34 @@
       { id: 'chromedoc', e: '🦾', t: 'Chrome Doctor', pay: 130000, need: { major: 'med', smarts: 60 } },
       { id: 'exec', e: '💼', t: 'Corp Executive', pay: 260000, flat: 1, need: { major: 'biz', smarts: 60, style: 50 } },
       { id: 'mayor', e: '🏛️', t: 'Mayor of Neon Harbor', pay: 180000, fame: 500, flat: 1, need: { age: 35, fame: 40, smarts: 55 } },
-      { id: 'pilot', e: '🚀', t: 'Starship Pilot', pay: 150000, flat: 1, prem: 1, need: { smarts: 60, health: 60 }, alt: { major: 'space', smarts: 40, health: 40 } }
+      { id: 'pilot', e: '🚀', t: 'Starship Pilot', pay: 150000, flat: 1, prem: 1, need: { smarts: 60, health: 60 }, alt: { major: 'space', smarts: 40, health: 40 } },
+      // 🎓 more jobs for every degree (so each one is useful)
+      { id: 'botfix', e: '🔧', t: 'Robot Repair Tech', pay: 46000, need: { major: 'robo' } },
+      { id: 'droneboss', e: '🛸', t: 'Drone Fleet Commander', pay: 112000, need: { major: 'robo', smarts: 55 } },
+      { id: 'mechdesign', e: '🦿', t: 'Mech-Suit Designer', pay: 150000, need: { major: 'robo', smarts: 65 } },
+      { id: 'nurse', e: '💉', t: 'Med-Bay Nurse', pay: 58000, need: { major: 'med' } },
+      { id: 'trauma', e: '🚑', t: 'Trauma Team Medic', pay: 78000, need: { major: 'med', health: 50 } },
+      { id: 'neurosurg', e: '🧠', t: 'Neuro-Surgeon', pay: 220000, need: { major: 'med', smarts: 75 } },
+      { id: 'gamedev', e: '🎮', t: 'Game Developer', pay: 70000, need: { major: 'code' } },
+      { id: 'appdev', e: '📱', t: 'Holo-App Developer', pay: 84000, need: { major: 'code' } },
+      { id: 'aitrainer', e: '🤖', t: 'AI Trainer', pay: 125000, need: { major: 'code', smarts: 60 } },
+      { id: 'tattoo', e: '✨', t: 'Glow-Tattoo Artist', pay: 40000, need: { major: 'art' } },
+      { id: 'animator', e: '🎞️', t: 'Holo-Animator', pay: 68000, need: { major: 'art' } },
+      { id: 'artdir', e: '🖼️', t: 'Art Director', pay: 128000, need: { major: 'art', style: 55 } },
+      { id: 'storemgr', e: '🏬', t: 'Mega-Mall Store Manager', pay: 56000, need: { major: 'biz' } },
+      { id: 'marketer', e: '📣', t: 'Marketing Manager', pay: 74000, need: { major: 'biz', style: 35 } },
+      { id: 'banker', e: '🏦', t: 'Crypto Banker', pay: 105000, need: { major: 'biz', smarts: 50 } },
+      { id: 'clubdj', e: '🎧', t: 'Club DJ', pay: 30000, fame: 1200, flat: 1, need: { major: 'music' } },
+      { id: 'composer', e: '🎼', t: 'Game Music Composer', pay: 72000, need: { major: 'music' } },
+      { id: 'producer', e: '🎚️', t: 'Music Producer', pay: 118000, need: { major: 'music', style: 45 } },
+      { id: 'mission', e: '🛰️', t: 'Mission Control Operator', pay: 86000, need: { major: 'space' } },
+      { id: 'orbital', e: '🌐', t: 'Orbital Station Engineer', pay: 108000, need: { major: 'space', smarts: 50 } },
+      { id: 'astronaut', e: '👩‍🚀', t: 'Astronaut', pay: 145000, fame: 300, flat: 1, need: { major: 'space', health: 55 } },
+      { id: 'biolab', e: '🧪', t: 'Bio-Lab Tech', pay: 52000, need: { major: 'bio' } },
+      { id: 'clonevet', e: '🐾', t: 'Pet Cloning Vet', pay: 80000, need: { major: 'bio' } },
+      { id: 'geneticist', e: '🧬', t: 'Geneticist', pay: 118000, need: { major: 'bio', smarts: 60 } },
+      { id: 'biomod', e: '🦎', t: 'Bio-Mod Designer', pay: 140000, need: { major: 'bio', smarts: 55, style: 40 } },
+      { id: 'professor', e: '👩‍🏫', t: 'University Professor', pay: 96000, need: { degree: 1, smarts: 70 } }
     ];
     var JOB = byId(JOBS), LV = [0.85, 1, 1.3, 1.7], LV_NAME = ['Junior ', '', 'Senior ', 'Head '];
     var MAJORS = { robo: ['🤖', 'Cyber-Engineering'], med: ['🦾', 'Medicine'], code: ['💻', 'Netcode'], art: ['🎨', 'Holo-Arts'], biz: ['📊', 'Business'], music: ['🎵', 'Holo-Music'], space: ['🚀', 'Space Flight'], bio: ['🧬', 'Bio-Hacking'] };
@@ -17455,6 +18292,7 @@
       if (L && L.world === 'rezero' && !L.fs) L.fs = fsStart();   // 🥊 lives from before get fighting stats too
       if (L && L.world === 'rezero' && L.spirit) { L.spirits = (L.spirits || []).concat([{ n: L.spirit, el: pick(['fire', 'water', 'earth', 'air']) }]); delete L.spirit; }
       if (L && L.world === 'rezero') degrees().forEach(function (d) { L.mastered = L.mastered || []; if (TUT[d.major] && L.mastered.indexOf(d.major) < 0) L.mastered.push(d.major); });
+      if (L && L.world === 'rezero') (L.mastered || []).forEach(function (id) { var T = TUT[id]; if (T && T.major && !hasDegree(T.major)) degrees().push({ major: T.major, school: 'tutor' }); });   // 🎓 subjects you mastered before now unlock their new jobs
       if (L && L.world === 'rezero' && L.st && L.st.magic == null) { L.st.magic = clampM((R(10, 30) + (L.magic || 0) * 10 + ((L.mastered || []).indexOf('magic') >= 0 ? 15 : 0) + (hasDP('mana') || hasDP('sorcery') ? 15 : 0)) * 1000 + R(0, 999)); L.mk = 1; }   // 🔮 lives from before get a Magic stat too
       if (L && L.world === 'rezero' && L.st && L.st.magic != null && !L.mk) { L.st.magic = clampM(L.st.magic * 1000 + (L.st.magic > 0 && L.st.magic < 100 ? R(0, 999) : 0)); L.mk = 1; }   // 🔮 Magic used to go up to 100; now it goes up to 100,000
     }
@@ -17995,14 +18833,40 @@
       { id: 'rzadvisor', e: '💼', t: 'Royal Advisor', pay: 200000, flat: 1, need: { major: 'biz', smarts: 60, style: 50 } },
       { id: 'rzlord', e: '🏰', t: 'Lord of a Territory', pay: 180000, fame: 500, flat: 1, need: { age: 35, fame: 40, smarts: 55 } },
       { id: 'rzswordsaint', e: '⚔️', t: 'Sword Saint of the Kingdom', pay: 300000, fame: 1000, flat: 1, need: { saint: 1 } },
-      { id: 'rzking', e: '👑', t: 'Ruler of Lugunica', pay: 500000, fame: 2000, flat: 1, need: { age: 25, fame: 100, smarts: 60, style: 80 } }
+      { id: 'rzking', e: '👑', t: 'Ruler of Lugunica', pay: 500000, fame: 2000, flat: 1, need: { age: 25, fame: 100, smarts: 60, style: 80 } },
+      // 🎓 more jobs for every subject you can master (so each one is useful)
+      { id: 'rzscribe', e: '✒️', t: 'Royal Scribe', pay: 32000, need: { major: 'read' } },
+      { id: 'rzlibrary', e: '📚', t: 'Library Keeper', pay: 40000, need: { major: 'read' } },
+      { id: 'rzauthor', e: '📕', t: 'Storybook Author', pay: 26000, fame: 1500, flat: 1, need: { major: 'read', style: 30 } },
+      { id: 'rztax', e: '🪙', t: 'Tax Collector', pay: 46000, need: { major: 'math' } },
+      { id: 'rztreasurer', e: '💰', t: 'Guild Treasurer', pay: 72000, need: { major: 'math', smarts: 50 } },
+      { id: 'rzarchitect', e: '🏯', t: 'Castle Architect', pay: 98000, need: { major: 'math', smarts: 60 } },
+      { id: 'rzbutler', e: '🤵', t: 'Head Butler of a Noble House', pay: 50000, need: { major: 'manners' } },
+      { id: 'rzhost', e: '💃', t: 'Royal Ball Host', pay: 38000, fame: 1500, flat: 1, need: { major: 'manners', style: 50 } },
+      { id: 'rzdiplomat', e: '🕊️', t: 'Royal Diplomat', pay: 115000, need: { major: 'manners', smarts: 50 } },
+      { id: 'rzmagteach', e: '🪄', t: 'Magic Teacher', pay: 52000, need: { major: 'magic' } },
+      { id: 'rzbarrier', e: '🛡️', t: 'Barrier Mage', pay: 70000, need: { major: 'magic', magic: 20000 } },
+      { id: 'rzarchmage', e: '🌟', t: 'Archmage of the Tower', pay: 230000, flat: 1, need: { major: 'magic', magic: 90000, smarts: 60 } },
+      { id: 'rzcaravan', e: '🐎', t: 'Caravan Guard', pay: 38000, need: { major: 'sword', health: 50 } },
+      { id: 'rzswordteach', e: '🗡️', t: 'Sword Instructor', pay: 48000, need: { major: 'sword' } },
+      { id: 'rzcaptain', e: '🎖️', t: 'Knight Captain', pay: 145000, need: { major: 'sword', power: 90 } },
+      { id: 'rzminstrel', e: '🪕', t: 'Court Minstrel', pay: 42000, need: { major: 'bard' } },
+      { id: 'rzmusteach', e: '🎶', t: 'Music Teacher', pay: 36000, need: { major: 'bard' } },
+      { id: 'rzopera', e: '🎭', t: 'Opera Star', pay: 35000, fame: 2500, flat: 1, need: { major: 'bard', style: 55 } },
+      { id: 'rzherbal', e: '🌿', t: 'Herbalist', pay: 34000, need: { major: 'heal' } },
+      { id: 'rzcleric', e: '⛪', t: 'Temple Cleric', pay: 50000, need: { major: 'heal' } },
+      { id: 'rzphysician', e: '👑', t: 'Royal Physician', pay: 155000, need: { major: 'heal', magic: 40000 } },
+      { id: 'rzinn', e: '🍺', t: 'Innkeeper', pay: 40000, need: { major: 'biz' } },
+      { id: 'rzguildmaster', e: '🏪', t: 'Merchant Guild Master', pay: 125000, need: { major: 'biz', smarts: 50 } },
+      { id: 'rzroyaltreas', e: '🏦', t: 'Royal Treasurer', pay: 165000, need: { major: 'biz', smarts: 65 } }
     ];
     RZ_JOBS.forEach(function (j) { JOB[j.id] = j; });
     MAJORS.magic = ['🔮', 'Magic']; MAJORS.sword = ['⚔️', 'Swordsmanship']; MAJORS.heal = ['🩺', 'Healing Magic']; MAJORS.bard = ['🎵', 'Music'];
+    MAJORS.read = ['📖', 'Reading & Writing']; MAJORS.math = ['🧮', 'Math']; MAJORS.manners = ['🎩', 'Noble Manners'];   // (these used to unlock nothing: now they have jobs!)
     var RZ_TUTORS = [   // 📚 no schools in the kingdom: you learn from tutors (one at a time, and you keep your progress if you switch)
-      { id: 'read', e: '📖', t: 'Reading & Writing', min: 5, years: 1, fee: 1000, stat: 'smarts', who: 'a patient old scholar', d: 'learn the kingdom’s letters', done: 'Now you can read every sign in the Royal Capital!' },
-      { id: 'math', e: '🧮', t: 'Math', min: 6, years: 1, fee: 1000, stat: 'smarts', who: 'a merchant who counts REALLY fast', d: 'get smarter', done: 'Nobody can cheat you at the market now.' },
-      { id: 'manners', e: '🎩', t: 'Noble Manners', min: 6, years: 1, fee: 3000, stat: 'style', who: 'a very strict noble lady', d: 'get classier', done: 'You can bow, curtsy, and use all nine forks at a noble’s dinner.' },
+      { id: 'read', e: '📖', t: 'Reading & Writing', min: 5, years: 1, fee: 1000, stat: 'smarts', major: 'read', who: 'a patient old scholar', d: 'learn the kingdom’s letters · for Scribe, Library Keeper and Author jobs', done: 'Now you can read every sign in the Royal Capital! New jobs: ✒️ Royal Scribe, 📚 Library Keeper, 📕 Storybook Author.' },
+      { id: 'math', e: '🧮', t: 'Math', min: 6, years: 1, fee: 1000, stat: 'smarts', major: 'math', who: 'a merchant who counts REALLY fast', d: 'get smarter · for Tax Collector, Treasurer and Architect jobs', done: 'Nobody can cheat you at the market now. New jobs: 🪙 Tax Collector, 💰 Guild Treasurer, 🏯 Castle Architect.' },
+      { id: 'manners', e: '🎩', t: 'Noble Manners', min: 6, years: 1, fee: 3000, stat: 'style', major: 'manners', who: 'a very strict noble lady', d: 'get classier · for Butler, Ball Host and Diplomat jobs', done: 'You can bow, curtsy, and use all nine forks at a noble’s dinner. New jobs: 🤵 Head Butler, 💃 Royal Ball Host, 🕊️ Royal Diplomat.' },
       { id: 'magic', e: '🔮', t: 'Magic', min: 8, years: 2, fee: 6000, stat: 'magic', major: 'magic', who: 'a grumpy court mage with a very tall hat', d: '+🔮 Magic and spells · for Court Mage jobs', done: 'Now you can be a 🔮 Court Mage, and your spells hit harder. (+10,000 🔮 Magic)' },
       { id: 'sword', e: '⚔️', t: 'Swordsmanship', min: 8, years: 2, fee: 8000, stat: 'health', major: 'sword', who: 'a retired knight with a huge gray mustache', d: '+fight power · for Royal Knight jobs', done: 'Now your sword hits harder, and the Royal Knights want you!' },
       { id: 'bard', e: '🎵', t: 'Music', min: 6, years: 2, fee: 5000, stat: 'style', major: 'bard', who: 'a famous bard from Watergate City', d: 'for Bard jobs', done: 'Now you can sing your way to fame as a 🎵 Bard.' },
@@ -18776,12 +19640,16 @@
     function degrees() { if (!L.degrees) L.degrees = L.edu === 'uni' && L.major ? [{ major: L.major, school: 'harbor' }] : []; return L.degrees; }
     function hasDegree(m) { return degrees().some(function (d) { return d.major === m; }); }
     function uniOf(id) { return UNI[id] || UNIS[0]; }
+    function jobsFor(m) {   // 💼 the jobs a degree unlocks (shown when you pick a major)
+      var js = JOBS.filter(function (j) { return (j.need && j.need.major === m) || (j.alt && j.alt.major === m); });
+      return js.length ? ' · 💼 ' + js.length + ' jobs: ' + js.map(function (j) { return j.e + ' ' + j.t; }).join(', ') : '';
+    }
     function majorSheet(U) {
       sheet(U.e + ' ' + U.t, function (c) {
         note(c, 'Pick your major. ' + (tuition(U) <= 0 ? 'Your 🏅 scholarship pays for all 4 years!' : 'It costs ' + cr(tuition(U)) + ' a year for 4 years' + (schPct() ? ' (your 🏅 scholarship pays the other half).' : '.')));
         U.majors.forEach(function (m) {
           if (hasDegree(m)) return;
-          opt(c, MAJORS[m][0], MAJORS[m][1], { robo: 'Unlocks the 🛠️ Cyberware Workshop: make your own cyberware!', med: 'Become a Chrome Doctor, and brew 💊 neuro-blockers that fight chrome overload', code: 'Great for hacker jobs', art: 'Great for design jobs', biz: 'Become a Corp Executive', music: 'Helps you become a pop idol', space: 'Helps you become a starship pilot', bio: 'Raises your cyberware tolerance by 5' }[m] || '', function () { L.done['uni-' + U.id] = L.age; doThing(U.e, enroll(m, U)); });
+          opt(c, MAJORS[m][0], MAJORS[m][1], { robo: 'Unlocks the 🛠️ Cyberware Workshop: make your own cyberware!', med: 'Become a Chrome Doctor, and brew 💊 neuro-blockers that fight chrome overload', code: 'Great for hacker jobs', art: 'Great for design jobs', biz: 'Become a Corp Executive', music: 'Helps you become a pop idol', space: 'Helps you become a starship pilot', bio: 'Raises your cyberware tolerance by 5' }[m] + jobsFor(m), function () { L.done['uni-' + U.id] = L.age; doThing(U.e, enroll(m, U)); });
         });
         opt(c, '←', 'Back to school & work', '', jobSheet);
       });
@@ -26651,6 +27519,7 @@
     function renderBoard(anim) {
       var b = $('board'), pcs = G.pieces(), chk = !game.over || game.over.reason === 'checkmate' ? (G.inCheck() ? G.kingSquare(G.turn()) : null) : null, h = '';
       b.className = 'chs-board t-' + S.theme;
+      var fogS = game && game.vr && game.vr.id === 'fog' && !game.over ? fogSet() : null, hill = game && game.vr && game.vr.id === 'koth';   // 🌫️ ⛰️
       for (var i = 0; i < 64; i++) {
         var c = i & 7, r = i >> 3, n = nameAt(c, r), f = n.charCodeAt(0) - 97, rk = +n.charAt(1) - 1, pc = pcs[(7 - rk) * 8 + f];
         var cls = 'chs-sq ' + ((f + rk) % 2 ? 'l' : 'd');
@@ -26660,6 +27529,10 @@
         if (chk === n) cls += ' chk';
         if (nope && nope.sq === n && Date.now() < nope.until) cls += ' nope';
         if (targets.indexOf(n) >= 0) cls += pc ? ' cap' : ' dot';
+        if (fogS && !fogS[n]) { cls = cls.replace(/ last| chk/g, '') + ' fog'; pc = null; }
+        if (hill && /^[de][45]$/.test(n)) cls += ' hill';
+        pc = shownPiece(n, pc);
+        if (game && game.vr && game.vr.sq && game.vr.sq[game.you] === n && !game.vr.rev[game.you] && !game.over) cls += ' secretq';   // 🤫 (only YOU see the crown)
         h += '<div class="' + cls + '" data-sq="' + n + '" role="gridcell" aria-label="' + n + (pc ? ' ' + (pc.charAt(0) === 'w' ? 'white ' : 'black ') + NAMES[pc.charAt(1)] : '') + '">' +
           (S.coords && r === 7 ? '<span class="chs-co f">' + n.charAt(0) + '</span>' : '') + (S.coords && c === 0 ? '<span class="chs-co r">' + n.charAt(1) + '</span>' : '') +   // 🔤 only if you turned them on
           (pc ? '<div class="chs-p' + (down && down.moved && down.s === n ? ' lift' : '') + '">' + pieceSvg(pc) + '</div>' : '') + '</div>';
@@ -26731,6 +27604,7 @@
       if (o.reason === 'time') return bot ? (o.res === game.you ? '⏰ ' + bot.n + ' ran out of time!' : '⏰ You ran out of time!') : '⏰ ' + (o.res === 'w' ? '⚫ ' + duelName('b') : '⚪ ' + duelName('w')) + ' ran out of time!';
       if (o.reason === 'timedraw') return '⏰ Time ran out, but there aren’t enough pieces left to checkmate.';
       if (o.reason === 'botresign') return bot.n + ' resigned!';
+      if (o.reason === 'variant') return game.vtext || 'The game mode’s goal was reached!';
       return { stalemate: 'Stalemate: no legal moves, but not in check.', material: 'Not enough pieces left to checkmate.', fifty: '50 moves in a row with no captures or pawn moves.', repetition: 'The same position happened 3 times.', agreed: 'Draw agreed.' }[o.reason] || '';
     }
     function renderStatus() {
@@ -26805,11 +27679,13 @@
       var el = $('tip');
       if (game && game.show) { el.innerHTML = cbox(game.show.t) + '<button type="button" class="btn slim ghost chs-skip" id="chs-skipShow" data-skipshow="1">⏭️ Skip</button>'; return; }   // 🤖🆚🤖 (⏭️ skippable)
       renderTip0();
+      if (game && game.vr && !game.over) el.insertAdjacentHTML('afterbegin', '<div class="chs-vrbar" id="chs-vrbar">' + esc(varBar()) + '</div>');   // 🎲
       if (nope && Date.now() < nope.until && game && !game.over) el.insertAdjacentHTML('afterbegin', '<span class="chs-cbox chs-nope" id="chs-nope"><span class="chs-av" aria-hidden="true">🚫</span><span class="chs-ct"><b>Why not?</b> ' + esc(nope.t) + (nope.arrows.length ? ' (See the red arrow.)' : nope.sq ? ' (See the red square.)' : '') + '</span></span>');
     }
     function renderTip0() {   // tap a piece: it says what it is and how it moves
       var el = $('tip'), pc = sel ? pieceAt(sel) : null, ps = game && game.pr ? game.pr.state : null;
       if (game && game.practice && !game.over && ((ps && ps !== 'check') || game.after)) el.innerHTML = practiceTip();   // (🗺️ the plan's box stays up while you pick a piece)   // 🦉 Coach Hoot's box stays up while you fix a mistake
+      else if (pc && game && !game.over && game.vr && game.vr.sq && game.vr.sq[pc.charAt(0)] === sel && !game.vr.rev[pc.charAt(0)] && pc.charAt(1) === 'Q') el.innerHTML = '<b>🤫 Your SECRET QUEEN:</b> it looks like a pawn, but moves like a queen. Moving it like a queen shows everyone!';
       else if (pc && game && !game.over) el.innerHTML = '<b>' + (pc.charAt(0) === 'w' ? 'White ' : 'Black ') + HOW[pc.charAt(1)][0].toLowerCase() + ':</b> ' + HOW[pc.charAt(1)][1];
       else if (game && game.tour) {   // 🗺️ step 2 of 4 · 👉 Your move! (a step with nothing to play: Next ▶)
         var ns = planOf(OPEN[game.lesson]).length;
@@ -26933,7 +27809,9 @@
       game.moves.push(x.uci); game.sans.push(x.san);
       last = { from: x.from, to: x.to }; sel = null; targets = []; hint = null; hintBusy = false;
       var st = G.status(), chk = G.inCheck(), watch = !!game.practice && !byBot && st !== 'checkmate';   // 🎯 Coach Hoot checks your move before the bot answers
-      if (st && !watch) finish(st);
+      var vw = game.vr && st !== 'checkmate' ? varAfter(x, mover) : '';   // 🎲 did the twist win it?
+      if (vw) { finish('variant', vw); sound(vw === game.you ? 'win' : 'move'); }
+      else if (st && !watch) finish(st);
       else { sound(x.capture ? 'cap' : chk ? 'check' : x.castle ? 'castle' : 'move'); react(x, byBot, chk); }
       save();
       render(dragged ? null : x);
@@ -26997,6 +27875,8 @@
           if (!playMove(uci, true)) render();
         }, Math.max(0, wait0 - (Date.now() - t0)));
       };
+      var vm = game.vr ? varBotMove() : null;   // 🎲
+      if (vm) { done(vm, null); return; }
       var bk = bk0;
       if (bk) { done(bk, null); return; }
       ask(bs, function (r) {
@@ -27015,11 +27895,11 @@
       game.delta = S.rating - old; game.rated = true; game.firstWin = score === 1 && rec.w === 1;
     }
     function finish(reason, winner) {
-      var res = reason === 'checkmate' ? (G.turn() === 'w' ? 'b' : 'w') : (reason === 'resign' || reason === 'botresign' || reason === 'time') ? winner : 'd';
+      var res = reason === 'checkmate' ? (G.turn() === 'w' ? 'b' : 'w') : (reason === 'resign' || reason === 'botresign' || reason === 'time' || reason === 'variant') ? (winner || 'd') : 'd';
       game.over = { res: res, reason: reason };
       token++; thinking = false; hintBusy = false; sel = null; targets = []; hint = null;
       if (game.pr) { game.pr.state = null; game.arrows = null; }
-      if (game.mode === 'bot' && !game.rated && !game.practice) rate(res === 'd' ? 0.5 : res === game.you ? 1 : 0);   // (🎯 practice games don't change your rating)
+      if (game.mode === 'bot' && !game.rated && !game.practice && !game.vr) rate(res === 'd' ? 0.5 : res === game.you ? 1 : 0);   // (🎯 practice games don't change your rating)
       if (game.mode === 'bot' && !game.noted) { game.noted = true; noteGame(game); keepBotGame(game); }   // 🧭 + 📂
       if (game.mode === 'friend') {
         if (game.clock && game.clock.at) { var tc = G.turn(); game.clock[tc] = Math.max(0, game.clock[tc] - (Date.now() - game.clock.at)); game.clock.at = null; }
@@ -27063,6 +27943,7 @@
     function rematch() {
       if (game && game.mode === 'friend') { var nm = game.names || ['Player 1', 'Player 2']; newDuel([nm[1], nm[0]], game.clock ? game.clock.base / 60000 : 0, !!game.flip); return; }   // 1v1: switch colors
       if (game && game.after && OPEN[game.after.id]) { startAfter(game.after.id, game.bot, game.after.r); return; }   // 🗺️ the same opening again
+      if (game && game.vr) { var V0 = game.vr; startVariant(V0.id, game.bot, game.pick, V0.opt); return; }   // 🎲 the same mode again
       if (game) newGame(game.mode, game.bot, game.pick, game.practice, null, null, game.tc);   // (⏱️ the same clock)
     }
 
@@ -28326,7 +29207,7 @@
       var o = g.over || {}, d = new Date(), pad = function (x) { return (x < 10 ? '0' : '') + x; };
       S.botGames = (S.botGames || []).slice(-39);
       S.botGames.push({ bot: g.bot, you: g.you, moves: g.moves.slice(), sans: g.sans.slice(), fen: g.fen || null, res: o.res === 'd' ? 'd' : o.res === g.you ? 'win' : o.res ? 'loss' : '',
-        why: o.reason || '', date: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), elo: S.rating, delta: g.delta || 0, prac: !!g.practice, tc: g.clock && g.clock.base ? Math.round(g.clock.base / 60000) + ' min' : '' });
+        why: o.reason || '', date: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), elo: S.rating, delta: g.delta || 0, prac: !!g.practice, vr: g.vr ? g.vr.e + ' ' + g.vr.n : '', tc: g.clock && g.clock.base ? Math.round(g.clock.base / 60000) + ' min' : '' });
       save();
     }
     var botRevCache = {};
@@ -28335,7 +29216,7 @@
       if (botRevCache[key]) return botRevCache[key];
       var b = BOT[h.bot] || { n: 'Bot', elo: '' };
       return (botRevCache[key] = { mode: 'import', moves: h.moves.slice(), sans: h.sans.slice(), fen: h.fen, you: h.you, botGame: true,
-        imp: { opp: (b.e ? b.e + ' ' : '🤖 ') + b.n, oppR: b.elo, res: h.res, date: h.date, tc: h.tc, opening: '' } });
+        imp: { opp: (b.e ? b.e + ' ' : '🤖 ') + b.n, oppR: b.elo, res: h.res, date: h.date, tc: h.tc, opening: h.vr || '' } });
     }
     function acctCard(msg) {
       var acc = S.acct || {}, site = ACCT.site || acc.site || 'chesscom';
@@ -28350,7 +29231,7 @@
           var bl = mk('div', 'chs-acctlist chs-botlist');
           BG.forEach(function (h, i) {
             var g2 = botGameObj(h, BG.length - 1 - i), b = mk('button', 'chs-acctg chs-botg'); b.type = 'button'; b.setAttribute('data-bg', i);
-            b.innerHTML = '<b>' + esc(acctLine(g2)) + '</b><small>' + esc(h.date + ' · ' + Math.ceil(h.moves.length / 2) + ' moves' + (h.why ? ' · ' + ({ checkmate: 'checkmate', resign: 'resigned', botresign: 'bot resigned', time: 'on time', stalemate: 'stalemate' }[h.why] || h.why) : '') + (h.prac ? ' · 🎯 practice' : h.delta ? ' · Elo ' + (h.delta > 0 ? '+' : '') + h.delta : '')) + '</small>' + (g2.rev && g2.rev.done ? '<span class="chs-acctok">✅ reviewed</span>' : '');
+            b.innerHTML = '<b>' + esc(acctLine(g2)) + '</b><small>' + esc(h.date + ' · ' + Math.ceil(h.moves.length / 2) + ' moves' + (h.why ? ' · ' + ({ checkmate: 'checkmate', resign: 'resigned', botresign: 'bot resigned', time: 'on time', stalemate: 'stalemate' }[h.why] || h.why) : '') + (h.vr ? ' · ' + h.vr : '') + (h.prac ? ' · 🎯 practice' : h.delta ? ' · Elo ' + (h.delta > 0 ? '+' : '') + h.delta : '')) + '</small>' + (g2.rev && g2.rev.done ? '<span class="chs-acctok">✅ reviewed</span>' : '');
             b.addEventListener('click', function () { openReview(g2); });
             bl.appendChild(b);
           });
@@ -28686,7 +29567,7 @@
 
     // ---- 🧭 openings for you: from your rating, your games, your results and your style ----
     function noteGame(g) {   // remember how you started (how wild you played, and how it ended) for 🧭 suggestions
-      if (!g || g.mode !== 'bot' || g.fen || g.after || g.moves.length < 4) return;
+      if (!g || g.mode !== 'bot' || g.fen || g.after || g.vr || g.moves.length < 4) return;
       var a = 0, o = g.over;
       g.sans.slice(0, 40).forEach(function (s, i) { if ((i % 2 === 0) === (g.you === 'w') && /[x+#]/.test(s)) a++; });
       S.hist = (S.hist || []).slice(-39); S.hist.push({ y: g.you, m: g.moves.slice(0, 10), a: a, r: !o ? '' : o.res === 'd' ? 'draw' : o.res === g.you ? 'win' : 'loss' });
@@ -29741,6 +30622,235 @@
       });
     }
 
+    // ---- 🎲 Game Modes: chess with a twist (5 from online chess sites + 5 brand-new ones) and 🛠️ Custom Setup ----
+    var START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    var VARIANTS = [
+      { id: 'secret', e: '🤫', n: 'Secret Queen', src: 'online', d: 'One of your pawns is secretly a queen! It looks like a pawn until it moves like a queen. The bot has one too… which pawn is it?' },
+      { id: 'c960', e: '🎲', n: 'Chess960', src: 'online', d: 'The pieces behind the pawns are shuffled (960 ways!). No memorized openings: just think! (No castling in this version.)' },
+      { id: 'koth', e: '⛰️', n: 'King of the Hill', src: 'online', d: 'Get your king to the middle (d4, e4, d5 or e5) and you win right away! Checkmate still wins too.' },
+      { id: 'check3', e: '✔️', n: 'Three-Check', src: 'online', d: 'Put the other king in check 3 times and you win! Checkmate still wins too.' },
+      { id: 'fog', e: '🌫️', n: 'Fog of War', src: 'online', d: 'You can only see the squares your pieces can reach. The rest is fog! (You still have to get out of check.)' },
+      { id: 'knights', e: '🐴', n: 'Knight Riders', src: 'new', d: 'Every piece behind the pawns is a KNIGHT (except the king). Hop hop hop!' },
+      { id: 'pawnarmy', e: '♟️', n: 'Pawn Army', src: 'new', d: 'Just a king and 16 pawns each! Break through and make new queens.' },
+      { id: 'queens', e: '👑', n: 'Queen Party', src: 'new', d: 'Every piece behind the pawns is a QUEEN (except the king). Total chaos!' },
+      { id: 'race', e: '🏁', n: 'Pawn Race', src: 'new', d: 'The first player to get a pawn to the other end of the board wins! (Checkmate still wins too.)' },
+      { id: 'count', e: '⏳', n: 'Countdown 20', src: 'new', d: 'After 20 moves each, whoever has more points wins (♟️1 ♞3 ♝3 ♜5 ♛9). Grab stuff, but stay safe!' }
+    ];
+    var VAR = {}; VARIANTS.forEach(function (v) { VAR[v.id] = v; });
+    function rand960() {   // bishops on different colors, the king between the rooks
+      var r = [null, null, null, null, null, null, null, null], free = function () { var o = []; r.forEach(function (x, i) { if (!x) o.push(i); }); return o; }, put = function (p, list) { var i = list[Math.floor(Math.random() * list.length)]; r[i] = p; };
+      put('b', [0, 2, 4, 6]); put('b', [1, 3, 5, 7]); put('q', free()); put('n', free()); put('n', free());
+      var f = free(); r[f[0]] = 'r'; r[f[1]] = 'k'; r[f[2]] = 'r';
+      var s = r.join(''); return s + '/pppppppp/8/8/8/8/PPPPPPPP/' + s.toUpperCase() + ' w - - 0 1';
+    }
+    function varFen(id, opt) {
+      if (id === 'c960') return rand960();
+      if (id === 'knights') return 'nnnnknnn/pppppppp/8/8/8/8/PPPPPPPP/NNNNKNNN w - - 0 1';
+      if (id === 'queens') return 'qqqqkqqq/pppppppp/8/8/8/8/PPPPPPPP/QQQQKQQQ w - - 0 1';
+      if (id === 'pawnarmy') return '4k3/pppppppp/pppppppp/8/8/PPPPPPPP/PPPPPPPP/4K3 w - - 0 1';
+      if (id === 'secret') {   // your secret queen (opt.file) and the bot's (random): a real queen that LOOKS like a pawn
+        var wf = opt.wf, bf = opt.bf, rows = START.split(' ')[0].split('/');
+        rows[6] = rows[6].split('').map(function (c, i) { return i === wf ? 'Q' : c; }).join('');
+        rows[1] = rows[1].split('').map(function (c, i) { return i === bf ? 'q' : c; }).join('');
+        return rows.join('/') + ' w KQkq - 0 1';
+      }
+      if (id === 'custom') return opt.fen;
+      return null;   // the normal start
+    }
+    var pendingVr = null;
+    function startVariant(id, botId, side, opt) {
+      var v = VAR[id] || { id: 'custom', e: '🛠️', n: 'Custom Setup' };
+      opt = opt || {};
+      if (id === 'secret') { if (opt.wf == null) opt.wf = Math.floor(Math.random() * 8); opt.bf = Math.floor(Math.random() * 8); }
+      pendingVr = { id: v.id, e: v.e, n: v.n, opt: opt, checks: { w: 0, b: 0 }, sq: id === 'secret' ? { w: 'abcdefgh'[opt.wf] + '2', b: 'abcdefgh'[opt.bf] + '7' } : null, rev: { w: false, b: false } };
+      closeCard();
+      newGame('bot', botId, side, false, varFen(id, opt), null, null);
+    }
+    function vrName() { return game && game.vr ? game.vr.e + ' ' + game.vr.n : ''; }
+    function varAfter(x, mover) {   // the twist: did this move win? (returns the winner, or '')
+      var V = game.vr, other = mover === 'w' ? 'b' : 'w', who = function (c) { return game.mode === 'bot' ? (c === game.you ? 'You' : BOT[game.bot].n) : duelName(c); };
+      if (V.sq) {   // 🤫 secret queens move around, get revealed, or get captured
+        ['w', 'b'].forEach(function (c) { if (V.sq[c] === x.to && c !== mover) V.sq[c] = null; });
+        if (V.sq[mover] === x.from) {
+          var fx = x.from.charCodeAt(0), tx = x.to.charCodeAt(0), dy = (+x.to[1] - +x.from[1]) * (mover === 'w' ? 1 : -1), start = mover === 'w' ? '2' : '7';
+          var pawnish = (fx === tx && !x.capture && (dy === 1 || (dy === 2 && x.from[1] === start))) || (Math.abs(fx - tx) === 1 && dy === 1 && x.capture);
+          V.sq[mover] = x.to;
+          if (!pawnish && !V.rev[mover]) { V.rev[mover] = true; game.flash = '😱 SECRET QUEEN! ' + (mover === game.you ? 'Your' : (who(mover) + '’s')) + ' “pawn” was a queen!'; game.flashT = Date.now() + 2600; }
+          if (!V.rev[mover] && x.to[1] === (mover === 'w' ? '8' : '1')) V.rev[mover] = true;
+        }
+      }
+      if (V.id === 'koth' && (pieceAt(x.to) || '').charAt(1) === 'K' && /^[de][45]$/.test(x.to)) { game.vtext = '⛰️ ' + who(mover) + ' got the king to the top of the hill (' + x.to + ')!'; return mover; }
+      if (V.id === 'check3' && G.inCheck()) { V.checks[mover]++; if (V.checks[mover] >= 3) { game.vtext = '✔️✔️✔️ ' + who(mover) + ' gave 3 checks!'; return mover; } }
+      if (V.id === 'race' && x.promo) { game.vtext = '🏁 ' + who(mover) + ' got a pawn to the end first!'; return mover; }
+      if (V.id === 'count' && game.moves.length >= 40) {
+        var m = G.material(), d = m.w - m.b;
+        game.vtext = '⏳ Time’s up after 20 moves each! Points: ⚪ ' + m.w + ' · ⚫ ' + m.b + '.';
+        return d > 0 ? 'w' : d < 0 ? 'b' : 'd';
+      }
+      return '';
+    }
+    function varBar() {   // the little line that shows the twist while you play
+      var V = game.vr, me = game.you || 'w', op = me === 'w' ? 'b' : 'w', m;
+      if (V.id === 'check3') return '✔️ Checks: You ' + V.checks[me] + '/3 · ' + BOT[game.bot].n + ' ' + V.checks[op] + '/3';
+      if (V.id === 'count') { m = G.material(); return '⏳ ' + Math.max(0, 20 - Math.floor(game.moves.length / 2)) + ' moves left · Points: You ' + (me === 'w' ? m.w : m.b) + ' · ' + BOT[game.bot].n + ' ' + (me === 'w' ? m.b : m.w); }
+      if (V.id === 'koth') return '⛰️ Get your king to a ⭐ middle square to win!';
+      if (V.id === 'race') return '🏁 First pawn to the end wins!';
+      if (V.id === 'secret') return '🤫 Your secret queen: ' + (V.sq[me] ? 'the 👑 pawn on ' + V.sq[me] + (V.rev[me] ? ' (revealed!)' : '') : 'captured 😢') + ' · Theirs: ' + (V.sq[op] ? (V.rev[op] ? 'revealed on ' + V.sq[op] : 'hidden…') : 'captured!');
+      if (V.id === 'fog') return '🌫️ You only see what your pieces can reach.';
+      return V.e + ' ' + V.n;
+    }
+    function varBotMove() {   // a few modes need the bot to know the twist
+      var V = game.vr, me = G.turn(), op = me === 'w' ? 'b' : 'w', lm = G.moves(), pcs = G.pieces(), out = null;
+      if (V.id === 'koth') lm.forEach(function (m) { var p = pcAt(pcs, m.from); if (p && p.charAt(1) === 'K' && /^[de][45]$/.test(m.to)) out = m.uci; });
+      if (V.id === 'race') lm.forEach(function (m) { if (m.promo || /[qrbn]$/.test(m.uci)) out = m.uci; });
+      if (V.id === 'check3' && Math.random() < 0.7) {
+        var safe = lm.filter(function (m) {
+          G.move(m.uci); var chk = G.inCheck(), aft = G.pieces(); G.undo();
+          return chk && !hitters(aft, m.to, op).length;
+        });
+        if (safe.length) out = safe[Math.floor(Math.random() * safe.length)].uci;
+      }
+      return out;
+    }
+    function fogSet() {   // 🌫️ the squares you can see: your pieces, and every square they can reach
+      var me = game.you || 'w', pcs = G.pieces(), see = {};
+      pcs.forEach(function (p, i) {
+        if (!p || p.charAt(0) !== me) return;
+        var s = 'abcdefgh'[i & 7] + (8 - (i >> 3)); see[s] = 1;
+        for (var j = 0; j < 64; j++) { var t = 'abcdefgh'[j & 7] + (8 - (j >> 3)); if (canHit(pcs, s, t)) see[t] = 1; }
+        if (p.charAt(1) === 'P') { var f = s.charCodeAt(0) - 97, r = +s[1] - 1, dy = me === 'w' ? 1 : -1, a = xySq(f, r + dy); if (r + dy >= 0 && r + dy < 8) { see[a] = 1; if (!pcAt(pcs, a) && (r === (me === 'w' ? 1 : 6))) see[xySq(f, r + 2 * dy)] = 1; } }
+      });
+      return see;
+    }
+    function shownPiece(n, pc) {   // what a square SHOWS (secret queens look like pawns, fog hides things)
+      if (!game || !game.vr || !pc) return pc;
+      var V = game.vr;
+      if (V.sq && !game.over) { var c = pc.charAt(0); if (V.sq[c] === n && !V.rev[c] && pc.charAt(1) === 'Q') return c + 'P'; }
+      return pc;
+    }
+    function varMenu() {
+      openCard(function (c) {
+        c.classList.add('chs-wide');
+        c.appendChild(mk('div', 'chs-big', '🎲'));
+        c.appendChild(mk('h3', null, 'Game Modes'));
+        c.appendChild(mk('p', null, 'Chess with a twist! Games in these modes don’t change your rating.'));
+        [['online', '🌍 Popular on chess sites'], ['new', '✨ Brand-new modes (only in the Fun Vault!)']].forEach(function (g) {
+          c.appendChild(mk('h4', 'chs-acchd', g[1]));
+          VARIANTS.filter(function (v) { return v.src === g[0]; }).forEach(function (v) {
+            var b = mk('button', 'chs-sugb'); b.type = 'button'; b.setAttribute('data-var', v.id);
+            b.innerHTML = '<span class="chs-sugn">' + v.e + ' <b>' + esc(v.n) + '</b></span><small>' + esc(v.d) + '</small>';
+            b.addEventListener('click', function () { varSetup(v.id); }); c.appendChild(b);
+          });
+        });
+        c.appendChild(mk('h4', 'chs-acchd', '🛠️ Make your own'));
+        var cs = mk('button', 'chs-sugb'); cs.type = 'button'; cs.id = 'chs-customBtn';
+        cs.innerHTML = '<span class="chs-sugn">🛠️ <b>Custom Setup</b></span><small>Give yourself extra pieces, take some away, or build any position you want. Then play a bot!</small>';
+        cs.addEventListener('click', function () { editorCard(); }); c.appendChild(cs);
+        var no = mk('button', 'btn ghost', 'Back'); no.type = 'button'; no.addEventListener('click', closeCard); c.appendChild(no);
+      });
+    }
+    function botSelect(c) {   // pick a bot (default: the last one you played)
+      var sel2 = mk('select', 'chs-in chs-botsel'); sel2.id = 'chs-varBot';
+      CHESS_BOTS.forEach(function (b) { var o = document.createElement('option'); o.value = b.id; o.textContent = b.e + ' ' + b.n + ' (' + b.elo + ')'; sel2.appendChild(o); });
+      sel2.value = S.varBot && BOT[S.varBot] ? S.varBot : 'rusty';
+      var lb = mk('label', 'chs-varrow'); lb.appendChild(mk('span', null, '🤖 Play against')); lb.appendChild(sel2); c.appendChild(lb);
+      return sel2;
+    }
+    function sidePick(c) {
+      var seg = mk('div', 'chs-seg'), side = { v: 'w' }; seg.id = 'chs-varSide';
+      [['w', '⚪ White'], ['r', '🎲 Random'], ['b', '⚫ Black']].forEach(function (o) {
+        var bt = mk('button', o[0] === 'w' ? 'on' : '', o[1]); bt.type = 'button'; bt.setAttribute('data-vside', o[0]);
+        bt.addEventListener('click', function () { side.v = o[0]; [].forEach.call(seg.children, function (x) { x.className = x === bt ? 'on' : ''; }); });
+        seg.appendChild(bt);
+      });
+      c.appendChild(seg); return side;
+    }
+    function varSetup(id) {
+      var v = VAR[id];
+      openCard(function (c) {
+        c.classList.add('chs-wide');
+        c.appendChild(mk('div', 'chs-big', v.e));
+        c.appendChild(mk('h3', null, v.n));
+        c.appendChild(mk('p', null, v.d));
+        var bs = botSelect(c), side = sidePick(c), file = { v: null };
+        if (id === 'secret') {
+          c.appendChild(mk('p', 'chs-lnote', '🤫 Which pawn is your secret queen? (Count from the left, as White: a to h.)'));
+          var fr = mk('div', 'chs-files');
+          ['🎲', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].forEach(function (f, i) {
+            var b = mk('button', i === 0 ? 'on' : '', f); b.type = 'button'; b.setAttribute('data-sfile', i ? f : 'r');
+            b.addEventListener('click', function () { file.v = i ? i - 1 : null; [].forEach.call(fr.children, function (x) { x.className = x === b ? 'on' : ''; }); });
+            fr.appendChild(b);
+          });
+          c.appendChild(fr);
+        }
+        var go = mk('button', 'btn', '▶ Play ' + v.n); go.type = 'button'; go.id = 'chs-varGo';
+        go.addEventListener('click', function () { S.varBot = bs.value; save(); startVariant(id, bs.value, side.v, { wf: file.v }); });
+        c.appendChild(go);
+        var bk = mk('button', 'btn ghost', '↩️ All modes'); bk.type = 'button'; bk.addEventListener('click', varMenu); c.appendChild(bk);
+      });
+    }
+    // ---- 🛠️ Custom Setup: tap a piece, then tap squares to put it there (🧽 to remove) ----
+    var ED = null;
+    function edFen() {
+      var rows = [];
+      for (var r = 0; r < 8; r++) { var row = '', e = 0; for (var f = 0; f < 8; f++) { var p = ED.pcs[r * 8 + f]; if (!p) e++; else { if (e) { row += e; e = 0; } row += p.charAt(0) === 'w' ? p.charAt(1) : p.charAt(1).toLowerCase(); } } if (e) row += e; rows.push(row); }
+      var at = function (s) { return ED.pcs[(8 - +s[1]) * 8 + s.charCodeAt(0) - 97]; }, cr = '';
+      if (at('e1') === 'wK') { if (at('h1') === 'wR') cr += 'K'; if (at('a1') === 'wR') cr += 'Q'; }
+      if (at('e8') === 'bK') { if (at('h8') === 'bR') cr += 'k'; if (at('a8') === 'bR') cr += 'q'; }
+      return rows.join('/') + ' ' + ED.turn + ' ' + (cr || '-') + ' - 0 1';
+    }
+    function edProblem() {
+      var wk = 0, bk = 0, bad = '';
+      ED.pcs.forEach(function (p, i) { if (p === 'wK') wk++; if (p === 'bK') bk++; if (p && p.charAt(1) === 'P' && (i < 8 || i >= 56)) bad = 'Pawns can’t stand on the first or last row.'; });
+      if (wk !== 1 || bk !== 1) return 'Each side needs exactly ONE king (⚪ ' + wk + ', ⚫ ' + bk + ').';
+      if (bad) return bad;
+      var other = ED.turn === 'w' ? 'b' : 'w', ks = ''; ED.pcs.forEach(function (p, i) { if (p === other + 'K') ks = 'abcdefgh'[i & 7] + (8 - (i >> 3)); });
+      if (hitters(ED.pcs, ks, ED.turn).length) return 'The ' + (other === 'w' ? 'white' : 'black') + ' king is already in check, but it’s not their move. Move something!';
+      var V = viewAt([], edFen()); if (V.status()) return 'That position is already over (' + V.status() + '). Change something!';
+      return '';
+    }
+    function editorCard() {
+      if (!ED) { var V0 = viewAt([], START); ED = { pcs: V0.pieces().slice(), tool: 'wQ', turn: 'w' }; }
+      openCard(function (c) {
+        c.classList.add('chs-wide'); c.setAttribute('data-editor', '1');
+        c.appendChild(mk('h3', null, '🛠️ Custom Setup'));
+        c.appendChild(mk('p', 'chs-lnote', 'Pick a piece below, then tap squares to put it there. Pick 🧽 to remove pieces. Give yourself 3 queens, take away the bot’s rooks… anything!'));
+        var bw = mk('div', 'chs-membd chs-guessable chs-editbd'); bw.innerHTML = miniBoard(ED.pcs, [], 'w', [], { coords: !!S.coords });
+        bw.addEventListener('click', function (e) {
+          var q = e.target.closest('[data-sq]'); if (!q) return;
+          var s = q.getAttribute('data-sq'), i = (8 - +s[1]) * 8 + s.charCodeAt(0) - 97;
+          if (ED.tool === 'x') ED.pcs[i] = null;
+          else if (ED.pcs[i] === ED.tool) ED.pcs[i] = null;   // (tap it again to take it off)
+          else { if (ED.tool.charAt(1) === 'K') ED.pcs.forEach(function (p, j) { if (p === ED.tool) ED.pcs[j] = null; }); ED.pcs[i] = ED.tool; }   // (only one king each)
+          editorCard();
+        });
+        c.appendChild(bw);
+        var pal = mk('div', 'chs-palette');
+        ['w', 'b'].forEach(function (col) {
+          ['K', 'Q', 'R', 'B', 'N', 'P'].forEach(function (t) {
+            var b = mk('button', 'chs-palb' + (ED.tool === col + t ? ' on' : '')); b.type = 'button'; b.setAttribute('data-tool', col + t); b.title = (col === 'w' ? 'White ' : 'Black ') + PNM[t];
+            b.innerHTML = ('<span class="chs-p">' + pieceSvg(col + t) + '</span>').replace(/fvp-/g, 'fvp' + (++miniN) + '-'); b.addEventListener('click', function () { ED.tool = col + t; editorCard(); }); pal.appendChild(b);
+          });
+        });
+        var er = mk('button', 'chs-palb' + (ED.tool === 'x' ? ' on' : ''), '🧽'); er.type = 'button'; er.setAttribute('data-tool', 'x'); er.title = 'Remove'; er.addEventListener('click', function () { ED.tool = 'x'; editorCard(); }); pal.appendChild(er);
+        c.appendChild(pal);
+        var row = mk('div', 'chs-row');
+        [['♟️ Normal start', function () { ED.pcs = viewAt([], START).pieces().slice(); }], ['👑 Kings only', function () { ED.pcs = ED.pcs.map(function (p) { return p && p.charAt(1) === 'K' ? p : null; }); }], ['🗑️ Clear all', function () { ED.pcs = ED.pcs.map(function () { return null; }); }]].forEach(function (q) {
+          var b = mk('button', 'btn slim ghost', q[0]); b.type = 'button'; b.addEventListener('click', function () { q[1](); editorCard(); }); row.appendChild(b);
+        });
+        c.appendChild(row);
+        var tb = mk('button', 'btn slim ghost', (ED.turn === 'w' ? '⚪ White' : '⚫ Black') + ' moves first (tap to change)'); tb.type = 'button'; tb.id = 'chs-edTurn'; tb.addEventListener('click', function () { ED.turn = ED.turn === 'w' ? 'b' : 'w'; editorCard(); }); c.appendChild(tb);
+        var bs = botSelect(c);
+        c.appendChild(mk('p', 'chs-lnote', 'Which side are YOU?'));
+        var side = sidePick(c);
+        var pr = edProblem(), msg = mk('p', 'chs-acctmsg', pr ? '⚠️ ' + pr : '✅ Ready to play!'); msg.id = 'chs-edMsg'; c.appendChild(msg);
+        var go = mk('button', 'btn', '▶ Play this position'); go.type = 'button'; go.id = 'chs-edGo'; go.disabled = !!pr;
+        go.addEventListener('click', function () { if (edProblem()) return; S.varBot = bs.value; save(); startVariant('custom', bs.value, side.v, { fen: edFen() }); });
+        c.appendChild(go);
+        var bk = mk('button', 'btn ghost', '↩️ All modes'); bk.type = 'button'; bk.addEventListener('click', varMenu); c.appendChild(bk);
+      });
+    }
+
     // ---- 🧑‍🏫 Professor Pawn: spots bad HABITS (over-sacrificing, queen out too early, no castling…) ----
     var HAB = {
       oversac: ['💸', 'Too many sacrifices', 'You gave up material and never got it back.', 'Only sacrifice if you can see checkmate, or exactly how you win the piece back. If you’re not sure, keep your pieces!', 'oversac'],
@@ -30362,6 +31472,9 @@
       ac.innerHTML = '<span class="chs-av" style="--hue:#81b64c">🔗</span><span><b>My Games</b><small>Your games vs the bots + your chess.com or Lichess games: look back, and see what to do better</small></span>';
       ac.addEventListener('click', function () { acctCard(); }); m.appendChild(ac);
       var ph = mk('div', 'chs-tier'); ph.innerHTML = '<h3>♟️ Play</h3><small>1v1 a friend, or play a bot</small>'; m.appendChild(ph);
+      var vb = mk('button', 'chs-friend chs-varb'); vb.type = 'button'; vb.id = 'chs-varBtn';
+      vb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🎲</span><span><b>Game Modes</b><small>Secret Queen, King of the Hill, Fog of War, Queen Party… and 🛠️ Custom Setup: give yourself any pieces!</small></span>';
+      vb.addEventListener('click', varMenu); m.appendChild(vb);
       var fr = mk('button', 'chs-friend'); fr.type = 'button'; fr.id = 'chs-friendBtn';
       fr.innerHTML = '<span class="chs-av" style="--hue:var(--c4)">⚔️</span><span><b>1v1 on one phone</b><small>Play a friend: take turns on the same phone. Pick your names and a clock!</small></span>';
       fr.addEventListener('click', openDuel);
@@ -30418,6 +31531,7 @@
       var you = side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side === 'b' ? 'b' : 'w';
       game = { mode: mode, bot: botId || null, pick: side || 'w', you: mode === 'bot' ? you : null, orient: mode === 'bot' ? you : 'w', moves: [], sans: [], hints: 0, undos: 0, over: null, rated: false };
       if (practice) { game.practice = true; game.pr = { state: null, fix: null, log: [], mist: [], note: '', open: '' }; }
+      if (pendingVr) { game.vr = pendingVr; pendingVr = null; }   // 🎲 a game mode
       var T = null; TCS.forEach(function (o) { if (o[0] === tc && o[2]) T = o; });
       if (mode === 'bot' && T && !practice && !fen && !(moves && moves.length)) { game.tc = T[0]; game.clock = { base: T[2], inc: T[3], w: T[2], b: T[2], at: null }; }   // ⏱️
       if (fen) { game.fen = fen; G.load(fen); } else G.reset();
@@ -30460,7 +31574,7 @@
       state: function () { return game; }, saved: function () { return S; }, fen: function () { return G && G.fen(); },
       load: function (fen, you, botId) { cancelThinking(); closeCard(); game = { mode: botId ? 'bot' : 'friend', bot: botId || null, pick: you || 'w', you: botId ? you || 'w' : null, orient: you || 'w', moves: [], sans: [], hints: 0, undos: 0, over: null, rated: false, fen: fen }; G.load(fen); orient = game.orient; last = null; sel = null; targets = []; hint = null; save(); showGame(); },
       bots: CHESS_BOTS, book: CHESS_BOOK, engine: function () { return G; }, worker: function () { return worker; },
-      puz: function () { return CHESS_PUZ; }, pzStart: function (q) { pzStart(q); }, pzData: function () { return pzData(); }, whyNot: function (a, b) { return whyNot(a, b); }, memRound: function () { return memRound(); }, ahead: function () { return CHESS_AHEAD; }, nope: function () { return nope; },
+      puz: function () { return CHESS_PUZ; }, pzStart: function (q) { pzStart(q); }, pzData: function () { return pzData(); }, whyNot: function (a, b) { return whyNot(a, b); }, variant: function (id, bot, side, opt) { startVariant(id, bot, side, opt); }, vfen: function (id, opt) { return varFen(id, opt || {}); }, memRound: function () { return memRound(); }, ahead: function () { return CHESS_AHEAD; }, nope: function () { return nope; },
       openings: CHESS_OPENINGS, mates: CHESS_MATES, lesson: function (kind, id) { startLesson(kind, id); },
       test: function (kind, id, attempt, ver, rounds) { startTest(kind, id, attempt || 1, ver, rounds); }, rounds: function (id, ver) { return pickRounds(OPEN[id], ver); }, alts: function (id) { practiceAlts(id); }, route: function (id, r) { return routeOf(OPEN[id], r); }, flipFEN: flipFEN, pin: function (v) { testPin = v; }, plan: function (id) { viewPlan(id); }, planWant: function () { return planWant(); },
       duel: function (names, mins, flip) { newDuel(names, mins || 0, flip !== false); }, clock: function () { return game && game.clock; },
