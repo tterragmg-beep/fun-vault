@@ -15872,9 +15872,10 @@
     <div class="panel" id="sqr-menu">
       <div class="bs-kicker">The game from the ads · but real</div>
       <div class="dd-big">Squad Rush</div>
-      <p class="sqr-how">Your squad shoots by itself. <b>Slide left and right</b> to aim.<br>🟦 <b>Shoot the gates</b> to pump up the number (+1, +2, +3…), then walk through to get more troops.<br>📦 <b>Shoot the crates</b> open to upgrade your troops.<br>👹 Don’t let the bad guys touch your squad, and beat the boss at the end!</p>
+      <p class="sqr-how">Your squad shoots by itself. <b>Slide left and right</b> to aim.<br>🚧 <b>Shoot the barricades</b> down. The <b>+1 troops</b> waiting behind them run over and join your squad!<br>📦 <b>Shoot the crates</b> open to upgrade your troops.<br>👹 Don’t let the bad guys touch your squad, and beat the boss at the end!</p>
       <div class="sqr-hud" style="margin-top:12px"><span id="sqr-lvTxt">Level 1</span><span id="sqr-coinTxt">🪙 0</span><span id="sqr-bestTxt">🏆 Best: 1</span></div>
-      <button class="btn" type="button" id="sqr-go">▶ Play level 1</button>
+      <div class="sqr-row"><button class="btn" type="button" id="sqr-go">▶ Play level 1</button><button class="btn ghost" type="button" id="sqr-endless">♾️ Endless</button></div>
+      <p class="sqr-how" id="sqr-endTxt"></p>
       <div class="bs-kicker" style="margin-top:16px">🛒 Upgrades that stay forever</div>
       <div class="sqr-shop" id="sqr-shop"></div>
     </div>
@@ -15916,21 +15917,17 @@
     function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
     // ---- build a level: a list of things placed along the road ----
-    function build(n) {
-      var R = rng(n * 7919 + 13), ev = [], d = 420, hp = 1 + (n - 1) * 0.35, segs = 9 + Math.min(n, 9);
-      function gate() {
-        var a = { op: '+', v: 1 + Math.floor(R() * 2) }, b;
-        var r = R();
-        if (r < 0.35) b = { op: '+', v: 1 + Math.floor(R() * 3) };
-        else if (r < 0.75 || n < 2) b = { op: '-', v: 1 + Math.floor(R() * (2 + Math.min(n, 4))) };
-        else b = { op: 'x', v: 2 };
-        if (b.op === '-') b = { op: '+', v: -b.v };
-        var L = R() < 0.5 ? a : b, Rt = L === a ? b : a;
-        ev.push({ d: d, t: 'gate', L: L, R: Rt });
+    function build(n, endless) {
+      var R = rng(n * 7919 + 13 + (endless ? 555 : 0)), ev = [], d = endless ? 0 : 420, EM = endless ? Math.pow(1.8, n - 1) : 1, hp = (1 + (n - 1) * 0.35) * EM, segs = 9 + Math.min(n, 9);
+      function gate() {   // 🚧 barricades with +troops waiting behind them (one easy, one tough)
+        var big = 4 + Math.floor(R() * (2 + Math.min(4, n / 2))), left = R() < 0.5, base = (6 + n * 3) * EM;
+        if (!endless && n >= 3 && R() < 0.2) big = 'x2';
+        ev.push({ d: d, t: 'barr', x: left ? 90 : 270, hp: Math.round(base), v: 2 });
+        ev.push({ d: d + (R() < 0.5 ? 0 : 150), t: 'barr', x: left ? 270 : 90, hp: Math.round(base * (big === 'x2' ? 6 : big * 0.9)), v: big });
       }
       function horde(k) { var c = Math.min(34, Math.round((5 + n * 1.2) * k)), x0 = 60 + R() * 240; for (var i = 0; i < c; i++) ev.push({ d: d + R() * 150, t: 'foe', x: Math.max(20, Math.min(W - 20, x0 + (R() - 0.5) * 190)), hp: hp, r: 9 }); }
       function brute() { ev.push({ d: d, t: 'foe', x: 70 + R() * 220, hp: hp * (10 + n * 2), r: 19, big: 1 }); }
-      function crate(i) { var kinds = ['rate', 'dmg', 'multi', 'tier']; ev.push({ d: d, t: 'crate', x: R() < 0.5 ? 90 : 270, hp: Math.round((14 + n * 9) * (1 + i * 0.25)), kind: kinds[Math.floor(R() * kinds.length)] }); }
+      function crate(i) { var kinds = ['rate', 'dmg', 'multi', 'tier']; ev.push({ d: d, t: 'crate', x: R() < 0.5 ? 90 : 270, hp: Math.round((14 + n * 9) * (1 + i * 0.25) * EM), kind: kinds[Math.floor(R() * kinds.length)] }); }
       var nc = 0;
       for (var s = 0; s < segs; s++) {
         var m = s % 4;
@@ -15940,15 +15937,14 @@
         else { if (R() < 0.6) brute(); horde(0.9); }
         d += 300;
       }
-      gate(); d += 320;
-      ev.push({ d: d, t: 'boss', hp: Math.round(260 * Math.pow(1.3, n - 1)) });
+      if (!endless) { gate(); d += 320; ev.push({ d: d, t: 'boss', hp: Math.round(260 * Math.pow(1.3, n - 1)) }); }
       ev.sort(function (a, b) { return a.d - b.d; });
       return { ev: ev, len: d };
     }
 
-    function start(n) {
-      var L = build(n);
-      g = { n: n, ev: L.ev, len: L.len, ei: 0, dist: 0, x: W / 2, tx: W / 2, N: 3 + S.up.troops, foes: [], gates: [], crates: [], shots: [], fx: [], txt: [], boss: null,
+    function start(n, endless) {
+      var L = endless ? { ev: [], len: 420 } : build(n);
+      g = { n: n, endless: !!endless, stage: 0, barrs: [], picks: [], ev: L.ev, len: L.len, ei: 0, dist: 0, x: W / 2, tx: W / 2, N: 3 + S.up.troops, foes: [], gates: [], crates: [], shots: [], fx: [], txt: [], boss: null,
         fire: 0, up: { rate: 0, dmg: 0, multi: 0, tier: 0 }, coins: 0, kills: 0, over: '', shake: 0, t: 0, bossOn: false };
       $('sqr-menu').hidden = true; $('sqr-play').hidden = false; $('sqr-over').hidden = true;
       hud(); loop(true);
@@ -15983,10 +15979,13 @@
       var earned = Math.round((g.coins + (how === 'win' ? 20 + g.n * 8 : 0)) * (1 + S.up.coin * 0.2));
       S.coins += earned;
       if (how === 'win') { S.level = g.n + 1; S.best = Math.max(S.best, S.level); }
+      var m = Math.floor(g.dist / 10), rec = false;
+      if (g.endless) { if (m > (S.endBest || 0)) { S.endBest = m; rec = true; } }
       save();
       $('sqr-oT').textContent = how === 'win' ? '🏆 Level ' + g.n + ' cleared!' : '💀 Squad wiped out!';
       $('sqr-oP').textContent = (how === 'win' ? 'You beat the boss with ' + g.N + ' troops left. ' : 'You got ' + Math.min(99, Math.floor(100 * g.dist / g.len)) + '% of the way. Buy upgrades and try again! ') + 'You earned 🪙 ' + earned + '.';
       $('sqr-oGo').textContent = how === 'win' ? '▶ Level ' + (g.n + 1) : '🔁 Try again';
+      if (g.endless) { $('sqr-oT').textContent = rec ? '🏆 NEW RECORD: ' + m + ' m!' : '♾️ You made it ' + m + ' m!'; $('sqr-oP').textContent = 'Wave ' + g.stage + ' · ' + g.kills + ' bad guys beaten · best ever: ' + S.endBest + ' m. You earned 🪙 ' + earned + '.'; }
       setTimeout(function () { if (g && g.over) $('sqr-over').hidden = false; }, 700);
     }
 
@@ -15996,11 +15995,17 @@
       g.t += dt;
       if (g.over) { fxStep(dt); return; }
       if (!g.bossOn) g.dist += SCROLL * dt;
+      if (g.endless && g.ei >= g.ev.length && g.dist + SY + 80 > g.len) {   // ♾️ keep the road coming, a bit harder each time
+        g.stage++; g.n = g.stage; var C = build(g.stage, true), base = g.len;
+        C.ev.forEach(function (e) { e.d += base; g.ev.push(e); }); g.len = base + C.len;
+        if (g.stage > 1) say(W / 2, 220, '🔥 WAVE ' + g.stage + '!', '#ffb020');
+      }
       // new things appear at the top
       while (g.ei < g.ev.length && g.ev[g.ei].d <= g.dist + SY + 60) {
         o = g.ev[g.ei++]; var y = SY - (o.d - g.dist);
         if (o.t === 'foe') g.foes.push({ x: o.x, y: y, hp: o.hp, max: o.hp, r: o.r, big: o.big || 0, w: Math.random() * 6 });
         else if (o.t === 'gate') g.gates.push({ y: y, L: { op: o.L.op, v: o.L.v, p: 0 }, R: { op: o.R.op, v: o.R.v, p: 0 } });
+        else if (o.t === 'barr') g.barrs.push({ x: o.x, y: y, hp: o.hp, max: o.hp, v: o.v });
         else if (o.t === 'crate') g.crates.push({ x: o.x, y: y, hp: o.hp, max: o.hp, kind: o.kind });
         else if (o.t === 'boss') { g.boss = { x: W / 2, y: y, hp: o.hp, max: o.hp, r: 46, sp: 0 }; }
       }
@@ -16022,6 +16027,13 @@
         o = g.gates[i]; o.y += sv * dt;
         if (o.y >= SY - 8) { var side = g.x < W / 2 ? o.L : o.R; applyGate(side); puff(g.x, SY - 20, side.op === 'x' || side.v >= 0 ? '#59b8ff' : '#ff6b6b', 12); g.gates.splice(i, 1); if (g.over) return; }
       }
+      // 🚧 barricades (they just roll past if you don't break them) + the troops running over to you
+      for (i = g.barrs.length - 1; i >= 0; i--) { o = g.barrs[i]; o.y += sv * dt; if (o.y > H + 60) g.barrs.splice(i, 1); }
+      for (i = g.picks.length - 1; i >= 0; i--) {
+        o = g.picks[i]; var px = g.x - o.x, py = SY - 10 - o.y, pd = Math.sqrt(px * px + py * py) || 1, pv = 330 * dt;
+        if (pd <= pv + sr) { g.picks.splice(i, 1); if (o.v === 'x2') setN(g.N * 2); else setN(g.N + o.v); puff(g.x, SY - 20, '#59b8ff', 12); }
+        else { o.x += px / pd * pv; o.y += py / pd * pv; o.w += dt * 14; }
+      }
       // crates
       for (i = g.crates.length - 1; i >= 0; i--) {
         o = g.crates[i]; o.y += sv * dt;
@@ -16033,7 +16045,7 @@
         f = g.foes[i]; f.y += (sv + (f.big ? 14 : 26)) * dt; f.w += dt * 9;
         if (f.y > 120) f.x += Math.max(-1, Math.min(1, (g.x - f.x) / 40)) * (f.big ? 16 : 30) * dt;
         var dx = f.x - g.x, dy = f.y - SY;
-        if (dx * dx + dy * dy < (sr + f.r) * (sr + f.r)) { puff(f.x, f.y, '#ff5d5d', 8); g.foes.splice(i, 1); setN(g.N - (f.big ? 3 : 1)); if (g.over) return; }
+        if (dx * dx + dy * dy < (sr + f.r) * (sr + f.r)) { puff(f.x, f.y, '#ff5d5d', 8); g.foes.splice(i, 1); setN(g.N - (f.big ? 3 : 1) * (g.endless ? 1 + Math.floor((g.stage - 1) / 2) : 1)); if (g.over) return; }
         else if (f.y > H + 30) g.foes.splice(i, 1);
       }
       // boss
@@ -16049,6 +16061,7 @@
         var hit = false;
         if (g.boss && Math.abs(s.x - g.boss.x) < g.boss.r && Math.abs(s.y - g.boss.y) < g.boss.r) { g.boss.hp -= s.d; hit = true; if (g.boss.hp <= 0) { puff(g.boss.x, g.boss.y, '#ff5d5d', 40); puff(g.boss.x, g.boss.y, '#ffe066', 30); g.coins += 15 + g.n * 5; g.boss = null; g.foes.forEach(function (q) { puff(q.x, q.y, '#ff5d5d', 4); }); g.foes = []; end('win'); return; } }
         if (!hit) for (j = 0; j < g.foes.length; j++) { f = g.foes[j]; if (Math.abs(s.x - f.x) < f.r + 3 && Math.abs(s.y - f.y) < f.r + 5) { f.hp -= s.d; hit = true; if (f.hp <= 0) { puff(f.x, f.y, '#ff5d5d', f.big ? 14 : 5); g.coins += f.big ? 4 : 1; g.kills++; g.foes.splice(j, 1); } break; } }
+        if (!hit) for (j = 0; j < g.barrs.length; j++) { o = g.barrs[j]; if (Math.abs(s.x - o.x) < 62 && Math.abs(s.y - o.y) < 14) { o.hp -= s.d; hit = true; if (o.hp <= 0) { g.barrs.splice(j, 1); puff(o.x, o.y, '#ffb020', 14); puff(o.x, o.y, '#e5e7eb', 8); g.picks.push({ x: o.x, y: o.y - 34, v: o.v, w: 0 }); say(o.x, o.y - 30, (o.v === 'x2' ? '×2' : '+' + o.v) + ' coming!', '#7dffb0'); } break; } }
         if (!hit) for (j = 0; j < g.crates.length; j++) { o = g.crates[j]; if (Math.abs(s.x - o.x) < 26 && Math.abs(s.y - o.y) < 24) { o.hp -= s.d; hit = true; if (o.hp <= 0) { g.crates.splice(j, 1); upgrade(o.kind, o.x, o.y); } break; } }
         if (!hit) for (j = 0; j < g.gates.length; j++) { o = g.gates[j]; if (Math.abs(s.y - o.y) < 10) { var sd = s.x < W / 2 ? o.L : o.R; hit = true; if (sd.op !== 'x') { sd.p++; var need = 5 + Math.max(0, sd.v) * 2; if (sd.p >= need) { sd.p -= need; sd.v++; sd.pop = 0.18; } } break; } }
         if (hit) g.shots.splice(i, 1);
@@ -16098,6 +16111,16 @@
           cx.fillStyle = '#fff'; cx.font = '800 ' + (s.pop > 0 ? 34 : 28) + 'px system-ui, sans-serif'; cx.fillText(gateText(s), a[1] + a[2] / 2, q.y + 1);
         });
       });
+      // 🚧 barricades with the troops waiting behind them
+      function waiting(x, y, v, w) { var k = v === 'x2' ? 3 : Math.min(v, 5); for (var q = 0; q < k; q++) guy(x + (q - (k - 1) / 2) * 13, y + Math.sin(w + q) * 1.5, '#7cc4ff', 1.15, ''); cx.fillStyle = 'rgba(20,90,200,0.9)'; cx.beginPath(); cx.roundRect(x - 20, y - 32, 40, 19, 9); cx.fill(); cx.fillStyle = '#fff'; cx.font = '800 14px system-ui, sans-serif'; cx.fillText(v === 'x2' ? '×2' : '+' + v, x, y - 22); }
+      g.barrs.forEach(function (q) {
+        waiting(q.x, q.y - 34, q.v, g.t * 3);
+        cx.fillStyle = '#e5e7eb'; cx.beginPath(); cx.roundRect(q.x - 60, q.y - 12, 120, 24, 5); cx.fill();
+        cx.save(); cx.beginPath(); cx.roundRect(q.x - 60, q.y - 12, 120, 24, 5); cx.clip(); cx.fillStyle = '#ff8a1f'; for (var z = -70; z < 70; z += 24) { cx.beginPath(); cx.moveTo(q.x + z, q.y + 12); cx.lineTo(q.x + z + 12, q.y + 12); cx.lineTo(q.x + z + 24, q.y - 12); cx.lineTo(q.x + z + 12, q.y - 12); cx.fill(); } cx.restore();
+        cx.fillStyle = '#6b7280'; cx.fillRect(q.x - 54, q.y + 12, 6, 8); cx.fillRect(q.x + 48, q.y + 12, 6, 8);
+        cx.fillStyle = 'rgba(0,0,0,0.65)'; cx.beginPath(); cx.roundRect(q.x - 19, q.y - 9, 38, 18, 8); cx.fill(); cx.fillStyle = '#fff'; cx.font = '800 13px system-ui, sans-serif'; cx.fillText(Math.ceil(q.hp), q.x, q.y + 1);
+      });
+      g.picks.forEach(function (q) { waiting(q.x, q.y, q.v, q.w); });
       // crates
       g.crates.forEach(function (c) {
         cx.fillStyle = '#b98148'; cx.beginPath(); cx.roundRect(c.x - 24, c.y - 22, 48, 44, 6); cx.fill();
@@ -16133,8 +16156,8 @@
       cx.restore();
     }
     function hud() {
-      $('sqr-hLv').textContent = 'Lv ' + g.n; $('sqr-hN').textContent = '🪖 ' + g.N; $('sqr-hCoin').textContent = '🪙 ' + g.coins;
-      $('sqr-hProg').textContent = g.bossOn ? '👹 Boss' : Math.min(99, Math.floor(100 * g.dist / g.len)) + '%';
+      $('sqr-hLv').textContent = g.endless ? '♾️ Wave ' + Math.max(1, g.stage) : 'Lv ' + g.n; $('sqr-hN').textContent = '🪖 ' + g.N; $('sqr-hCoin').textContent = '🪙 ' + g.coins;
+      $('sqr-hProg').textContent = g.endless ? Math.floor(g.dist / 10) + ' m' : g.bossOn ? '👹 Boss' : Math.min(99, Math.floor(100 * g.dist / g.len)) + '%';
     }
     function ups() {
       var U = g.up, h = '<i>' + ['🪖', '⭐', '⭐⭐', '⭐⭐⭐'][U.tier] + ' ' + TIERS[U.tier].n + '</i>';
@@ -16168,6 +16191,7 @@
       $('sqr-menu').hidden = false; $('sqr-play').hidden = true;
       $('sqr-lvTxt').textContent = 'Level ' + S.level; $('sqr-coinTxt').textContent = '🪙 ' + S.coins; $('sqr-bestTxt').textContent = '🏆 Best: ' + S.best;
       $('sqr-go').textContent = '▶ Play level ' + S.level;
+      $('sqr-endTxt').textContent = '♾️ Endless: no boss, no finish line. The waves get harder and harder. How far can you go?' + (S.endBest ? ' Your record: ' + S.endBest + ' m.' : '');
       var box = $('sqr-shop'); box.innerHTML = '';
       SHOP.forEach(function (it) {
         var lv = S.up[it.id], full = lv >= it.max, c = cost(it), b = document.createElement('button');
@@ -16178,7 +16202,8 @@
       });
     }
     $('sqr-go').addEventListener('click', function () { start(S.level); });
-    $('sqr-oGo').addEventListener('click', function () { start(S.level); });
+    $('sqr-oGo').addEventListener('click', function () { if (g && g.endless) start(1, true); else start(S.level); });
+    $('sqr-endless').addEventListener('click', function () { start(1, true); });
     $('sqr-oMenu').addEventListener('click', menu);
     function hook() {
       if (window.registerHook) window.registerHook('squad', function () { active = true; if (g) loop(false); else menu(); }, function () { active = false; cancelAnimationFrame(raf); if (g && g.over) menu(); });
