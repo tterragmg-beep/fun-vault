@@ -15872,7 +15872,7 @@
     <div class="panel" id="sqr-menu">
       <div class="bs-kicker">The game from the ads · but real</div>
       <div class="dd-big">Squad Rush</div>
-      <p class="sqr-how">Your squad shoots by itself. <b>Slide left and right</b> to aim.<br>🚧 <b>Shoot the barricades</b> down. The <b>+1 troops</b> waiting behind them run over and join your squad!<br>📦 <b>Shoot the crates</b> open to upgrade your troops.<br>👹 Don’t let the bad guys touch your squad, and beat the boss at the end!</p>
+      <p class="sqr-how">Your squad shoots by itself. <b>Slide left and right</b> to aim.<br>🟦 <b>Shoot the gates</b> to pump up the number (+1, +2, +3…), then walk through to get more troops.<br>📦 <b>Shoot the crates</b> open to upgrade your troops.<br>👹 Don’t let the bad guys touch your squad, and beat the boss at the end!</p>
       <div class="sqr-hud" style="margin-top:12px"><span id="sqr-lvTxt">Level 1</span><span id="sqr-coinTxt">🪙 0</span><span id="sqr-bestTxt">🏆 Best: 1</span></div>
       <div class="sqr-row"><button class="btn" type="button" id="sqr-go">▶ Play level 1</button><button class="btn ghost" type="button" id="sqr-endless">♾️ Endless</button></div>
       <p class="sqr-how" id="sqr-endTxt"></p>
@@ -15893,6 +15893,7 @@
         </div>
       </div>
       <div class="sqr-ups" id="sqr-ups"></div>
+      <div style="max-width:420px;margin:10px auto 0"><button class="btn ghost" type="button" id="sqr-quit" style="width:100%">✖ Quit</button></div>
     </div>
   </section>
   <script>
@@ -15918,8 +15919,18 @@
 
     // ---- build a level: a list of things placed along the road ----
     function build(n, endless) {
-      var R = rng(n * 7919 + 13 + (endless ? 555 : 0)), ev = [], d = endless ? 0 : 420, EM = endless ? Math.pow(1.8, n - 1) : 1, hp = (1 + (n - 1) * 0.35) * EM, segs = 9 + Math.min(n, 9);
-      function gate() {   // 🚧 barricades with +troops waiting behind them (one easy, one tough)
+      var R = rng(n * 7919 + 13 + (endless ? 555 : 0)), ev = [], d = endless ? 0 : 420, EM = endless ? Math.pow(2.2, n - 1) : 1, hp = (1 + (n - 1) * 0.35) * EM, segs = 9 + Math.min(n, 9);
+      function gate() {
+        if (!endless) {   // 🟦 levels: a pair of gates you shoot to pump up, then walk through
+          var a = { op: '+', v: 1 + Math.floor(R() * 2) }, b, r = R();
+          if (r < 0.35) b = { op: '+', v: 1 + Math.floor(R() * 3) };
+          else if (r < 0.75 || n < 2) b = { op: '+', v: -(1 + Math.floor(R() * (2 + Math.min(n, 4)))) };
+          else b = { op: 'x', v: 2 };
+          var L = R() < 0.5 ? a : b;
+          ev.push({ d: d, t: 'gate', L: L, R: L === a ? b : a });
+          return;
+        }
+        // ♾️ endless: barricades with +troops waiting behind them (one easy, one tough)
         var big = 4 + Math.floor(R() * (2 + Math.min(4, n / 2))), left = R() < 0.5, base = (6 + n * 3) * EM;
         if (!endless && n >= 3 && R() < 0.2) big = 'x2';
         ev.push({ d: d, t: 'barr', x: left ? 90 : 270, hp: Math.round(base), v: 2 });
@@ -15937,6 +15948,7 @@
         else { if (R() < 0.6) brute(); horde(0.9); }
         d += 300;
       }
+      if (endless) for (var q = 90; q < d - 60; q += 150) ev.push({ d: q, t: 'barr', x: R() < 0.5 ? 90 : 270, hp: Math.max(3, Math.round((3 + n) * EM)), v: 1 });   // ♾️ a never-ending stream of +1s
       if (!endless) { gate(); d += 320; ev.push({ d: d, t: 'boss', hp: Math.round(260 * Math.pow(1.3, n - 1)) }); }
       ev.sort(function (a, b) { return a.d - b.d; });
       return { ev: ev, len: d };
@@ -16191,7 +16203,7 @@
       $('sqr-menu').hidden = false; $('sqr-play').hidden = true;
       $('sqr-lvTxt').textContent = 'Level ' + S.level; $('sqr-coinTxt').textContent = '🪙 ' + S.coins; $('sqr-bestTxt').textContent = '🏆 Best: ' + S.best;
       $('sqr-go').textContent = '▶ Play level ' + S.level;
-      $('sqr-endTxt').textContent = '♾️ Endless: no boss, no finish line. The waves get harder and harder. How far can you go?' + (S.endBest ? ' Your record: ' + S.endBest + ' m.' : '');
+      $('sqr-endTxt').textContent = '♾️ Endless: no boss, no finish line. A never-ending stream of 🚧 barricades comes down the road: shoot one down and the +1 troop behind it runs over to join you. The waves get harder and harder. How far can you go?' + (S.endBest ? ' Your record: ' + S.endBest + ' m.' : '');
       var box = $('sqr-shop'); box.innerHTML = '';
       SHOP.forEach(function (it) {
         var lv = S.up[it.id], full = lv >= it.max, c = cost(it), b = document.createElement('button');
@@ -16204,6 +16216,11 @@
     $('sqr-go').addEventListener('click', function () { start(S.level); });
     $('sqr-oGo').addEventListener('click', function () { if (g && g.endless) start(1, true); else start(S.level); });
     $('sqr-endless').addEventListener('click', function () { start(1, true); });
+    $('sqr-quit').addEventListener('click', function () {
+      if (!g || g.over) { menu(); return; }
+      if (g.endless) { end('quit'); $('sqr-over').hidden = false; return; }   // (endless: your distance still counts)
+      S.coins += Math.round(g.coins * (1 + S.up.coin * 0.2)); save(); menu();   // (levels: keep the coins you picked up)
+    });
     $('sqr-oMenu').addEventListener('click', menu);
     function hook() {
       if (window.registerHook) window.registerHook('squad', function () { active = true; if (g) loop(false); else menu(); }, function () { active = false; cancelAnimationFrame(raf); if (g && g.over) menu(); });
