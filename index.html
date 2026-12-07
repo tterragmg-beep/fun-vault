@@ -16295,10 +16295,39 @@
       var x = mk('button', 'btn ghost', 'Close'); x.type = 'button'; x.addEventListener('click', close); c.appendChild(x);
     });
   }
+  // 🧠 after an opening test: “what is this opening FOR?” (you have to get it right to finish)
+  function idea(L) { var d = String(L.d || ''), m = /^(.*?[.!?…])(\s|$)/.exec(d); return (m ? m[1] : d).trim(); }
+  function purpose(L, ALL, openCard, mk, nameOf, done) {
+    var right = idea(L); if (!right) { done(); return; }
+    var pool = [], seen = {}; seen[right] = 1;
+    ALL.forEach(function (o) { var t = idea(o); if (o.id !== L.id && t && !seen[t] && !!o.counter === !!L.counter && o.side === L.side) { seen[t] = 1; pool.push(t); } });
+    if (pool.length < 3) ALL.forEach(function (o) { var t = idea(o); if (o.id !== L.id && t && !seen[t]) { seen[t] = 1; pool.push(t); } });
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
+    var opts = pool.slice(0, 3).map(function (t) { return { t: t, ok: 0 }; }); opts.splice(Math.floor(Math.random() * (opts.length + 1)), 0, { t: right, ok: 1 });
+    var tries = 0;
+    openCard(function (c) {
+      c.appendChild(mk('div', 'chs-big', '🧠'));
+      c.appendChild(mk('h3', null, 'One last question!'));
+      var q = mk('p', null, 'What is the big idea of ' + nameOf(L) + '? What are your moves trying to do?'); q.id = 'chs-purQ'; c.appendChild(q);
+      var msg = mk('p', 'fvx-purmsg', ''); msg.id = 'chs-purMsg';
+      opts.forEach(function (o) {
+        var b = mk('button', 'fvx-pur', o.t); b.type = 'button'; b.setAttribute('data-purpose', o.ok ? '1' : '0');
+        b.addEventListener('click', function () {
+          if (c.getAttribute('data-done')) return;
+          if (!o.ok) { tries++; b.disabled = true; b.classList.add('no'); msg.textContent = '❌ Not that one. Think about what your moves were doing, and try again!'; return; }
+          c.setAttribute('data-done', '1'); b.classList.add('yes');
+          msg.textContent = (tries ? '✅ That’s it! ' : '🌟 Yes, first try! ') + 'Now you know the moves AND why you play them.';
+          setTimeout(done, 1500);
+        });
+        c.appendChild(b);
+      });
+      c.appendChild(msg);
+    });
+  }
   var st = document.createElement('style');
-  st.textContent = '.fvx-rep{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;background:var(--panel-2)}.fvx-rep>b{font-family:var(--font-display)}.fvx-line{font-size:.92rem;font-variant-numeric:tabular-nums}.fvx-line b{color:var(--accent)}.fvx-rep small{color:var(--muted)}';
+  st.textContent = '.fvx-rep{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;background:var(--panel-2)}.fvx-rep>b{font-family:var(--font-display)}.fvx-line{font-size:.92rem;font-variant-numeric:tabular-nums}.fvx-line b{color:var(--accent)}.fvx-rep small{color:var(--muted)}.fvx-pur{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 8px;cursor:pointer}.fvx-pur.no{opacity:.45;text-decoration:line-through;cursor:default}.fvx-pur.yes{border-color:#35d07f;background:rgba(53,208,127,.18);font-weight:700}.fvx-purmsg{min-height:1.4em;font-weight:700;margin:4px 0 0}';
   document.head.appendChild(st);
-  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book };
+  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book, purpose: purpose };
 
   // ---- Lifetimes: taxes, and food + water, every year ----
   window.fvLifeYear = function (L, o) {
@@ -35944,7 +35973,7 @@
       var my = token;
       lessonTm = setTimeout(function () {
         if (my !== token || !isTest() || !$('ov').hidden) return;
-        showPass();
+        if (op && window.fvRep && window.fvRep.purpose) window.fvRep.purpose(L, CHESS_OPENINGS, openCard, mk, nameOf, showPass); else showPass();   // 🧠 what is this opening for?
       }, 1400);
       function showPass() {
         openCard(function (c) {
