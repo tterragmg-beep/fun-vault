@@ -16244,9 +16244,10 @@
     if (cache[bot.id]) return cache[bot.id];
     var R = rng('rep:' + bot.id), tier = bot.elo < 700 ? 'A' : bot.elo < 1600 ? 'B' : 'C';
     function take(f, k) { var pool = REPS.filter(function (r) { return f(r) && r.t.indexOf(tier) >= 0; }).map(function (r) { return r.id; }); for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; } return pool.slice(0, k); }
-    return (cache[bot.id] = { w: take(function (r) { return r.side === 'w'; }, 3), e4: take(function (r) { return r.side === 'b' && r.vs === 'e4'; }, 3), d4: take(function (r) { return r.side === 'b' && r.vs === 'd4'; }, 3) });
+    var k = bot.elo < 400 ? 1 : bot.elo < 700 ? 2 : bot.elo < 1000 ? 3 : bot.elo < 1300 ? 4 : bot.elo < 1600 ? 5 : bot.elo < 2000 ? 6 : bot.elo < 2500 ? 7 : 8;   // 🎓 the higher the bot, the more openings it knows
+    return (cache[bot.id] = { w: take(function (r) { return r.side === 'w'; }, k), e4: take(function (r) { return r.side === 'b' && r.vs === 'e4'; }, k), d4: take(function (r) { return r.side === 'b' && r.vs === 'd4'; }, k) });
   }
-  function choose(list) { if (!list || !list.length) return '-'; var p = Math.random(), w = [0.65, 0.9, 1]; for (var i = 0; i < list.length; i++) if (p < w[i] || i === list.length - 1) return list[i]; return list[0]; }
+  function choose(list) { if (!list || !list.length) return '-'; var p = Math.random(), acc = 0, share = 0.55; for (var i = 0; i < list.length - 1; i++) { acc += share; if (p < acc) return list[i]; share *= 0.5; } return list[list.length - 1]; }   // its main one most games, each next one about half as often
   function move(bot, game, G) {
     if (!bot || bot.sf || game.fen || game.mode !== 'bot') return null;
     var n = game.moves.length, side = game.you === 'w' ? 'b' : 'w';
@@ -16282,7 +16283,7 @@
       c.classList.add('chs-wide');
       c.appendChild(mk('div', 'chs-big', '📖'));
       c.appendChild(mk('h3', null, 'Opening Counters'));
-      c.appendChild(mk('p', null, 'Every bot has favourite openings. It plays one of them most games, and a couple of others only sometimes. Nobody tells you which bot plays what, so scout them! Then find the opening here and play the counter (your moves are in bold). Get the whole counter right and the bot gets confused and plays worse for a while.'));
+      c.appendChild(mk('p', null, 'Every bot has favourite openings. It plays its main one most games and the others only sometimes. The higher a bot’s rating, the more openings it knows: the weakest bots know just 1, the strongest know up to 8. Nobody tells you which bot plays what, so scout them! Then find the opening here and play the counter (your moves are in bold). Get the whole counter right and the bot gets confused and plays worse for a while.'));
       [['w', '⬜ When the bot is White (you are Black)'], ['b', '⬛ When the bot is Black (you are White)']].forEach(function (g) {
         c.appendChild(mk('h4', 'chs-acchd', g[1]));
         REPS.filter(function (r) { return r.side === g[0]; }).forEach(function (r) {
