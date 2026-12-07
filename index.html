@@ -37223,58 +37223,109 @@
       return (planFor(L, r) || []).map(function (st) { return { t: st[0], u: st[1].split(' ').filter(function (a) { return a && a[0] !== '~'; }), k: 0 }; })
         .filter(function (p) { return p.u.length; });
     }
-    function planNow() {   // the plan moves you could play right now
+    function planLegal() {   // the plan moves you could play right now (if the position allowed them)
       return (game.planQ || []).filter(function (p) { return p.k < p.u.length && G.moves().some(function (m) { return m.uci.slice(0, 4) === p.u[p.k]; }); });
     }
-    function lineDone() {   // the opening is done… now: what's the PLAN?
-      var L = OPEN[game.lesson];
-      if (L.mate || G.status() || game.kind !== 'op') { roundEnd(true); return; }
-      game.planQ = planPool(L, game.route); game.planN = 0;
-      var ask0 = function (x) {
-        if (!planNow().length) { game.planQ = null; roundEnd(true); return; }
+    function planNow() {   // …and that are SAFE: the plan never asks you to hang a piece (planSafe is set by planLook; null = not checked)
+      return planLegal().filter(function (p) { return !game.planSafe || game.planSafe.indexOf(p.u[p.k]) >= 0; });
+    }
+    function planLook(x, cap, done) {   // 🔎 before the next plan question: what did Test Bot just do? Is the plan move safe, or must you deal with something first?
+      var cand = planLegal().map(function (p) { return p.u[p.k]; }), my = token, who = 'Test Bot';
+      game.planSafe = null; game.planNeed = null;
+      if (!cand.length) { done(); return; }
+      ask({ review: cand, threat: true, time: 450 }, function (r) {
+        if (my !== token || !isTest()) return;
+        if (r && r.scores && r.best) {
+          var safe = cand.filter(function (u, i) { return r.scores[i] != null && cp(r.bestScore) - cp(r.scores[i]) < 120; });
+          if (safe.length) game.planSafe = safe;
+          else {   // every plan move would lose something right now: you have to answer what Test Bot did first
+            var th = r.threat, big = th && cp(r.bestScore) - cp(-th.score) >= 150;
+            var why = r.inCheck ? 'Check! ' + who + ' is attacking your king. Get it to safety!' :
+              x && cap && cap !== 'P' && r.bestTo === x.to ? who + ' took your ' + PNAME[cap] + ' on ' + x.to + '! Take it back!' :
+              big && th.mate ? 'Watch out! ' + who + ' wants to checkmate you with ' + th.san + '! Stop it!' :
+              big && th.cap && th.cap !== 'P' ? who + ' is attacking your ' + PNAME[th.cap] + ' on ' + th.to + '! Move it, protect it, or take the attacker.' :
+              x && cap && cap !== 'P' ? who + ' took your ' + PNAME[cap] + ' on ' + x.to + '!' :
+              r.bestCap && r.bestCap !== 'P' ? who + ' left its ' + PNAME[r.bestCap] + ' on ' + r.bestTo + ' unprotected! Take it!' :
+              'Look carefully! There’s something more urgent than the plan right now.';
+            game.planSafe = []; game.planNeed = { best: r.best, bestSan: r.bestSan, text: '😮 ' + why + ' Do that first, then back to the plan.' };
+          }
+        }
+        done();
+      });
+    }
+    function planAskNext(x, first) {   // Test Bot just moved (x): look at the position, then ask for the next plan move (or for the safe move that must come first)
+      var cap = x && x.capture ? (x.__cap || (x.ep ? 'P' : '')) : '', my = token;
+      planLook(x, cap, function () {
+        if (my !== token || !isTest()) return;
+        game.busy = false;
+        if (!game.planNeed && !planNow().length) { game.planQ = null; roundEnd(true); return; }   // (nothing left to ask)
         sound('right');
-        coachSays('✅ You know the opening!' + (x ? ' I play ' + x.san + '.' : '') + ' 🗺️ Now the hard part: what’s the PLAN? Play your next move from the plan (no hints this time)!');
-        game.busy = false; render();
-      };
-      if (G.turn() === game.you) { ask0(null); return; }
-      game.busy = true; render();   // (the opening ended with YOUR move: Test Bot answers first)
+        var hi = first ? '✅ You know the opening!' + (x ? ' I play ' + x.san + '.' : '') + ' ' : (x ? 'I play ' + x.san + '. ' : '');
+        coachSays(game.planNeed ? hi + game.planNeed.text : hi + (first ? '🗺️ Now the hard part: what’s the PLAN? Play your next move from the plan (no hints this time)!' : '🗺️ What’s the next move in your plan?'));
+        render();
+      });
+    }
+    function planBotMove(after) {   // Test Bot answers like a real player would, then we look at the position again
+      game.busy = true; render();
       var my = token;
       ask({ depth: 3, time: 350 }, function (r) {
         if (my !== token || !isTest()) return;
         lessonTm = setTimeout(function () {
           if (my !== token || !isTest()) return;
-          var x = r && r.uci ? applyMove(r.uci) : null;
+          var cb = r && r.uci ? pieceAt(r.uci.slice(2, 4)) : '', x = r && r.uci ? applyMove(r.uci) : null;
+          if (x && cb) x.__cap = cb.charAt(1);
           if (!x || G.status()) { game.planQ = null; game.busy = false; roundEnd(true); return; }
-          ask0(x);
+          after(x);
         }, 700);
       });
     }
+    function lineDone() {   // the opening is done… now: what's the PLAN?
+      var L = OPEN[game.lesson];
+      if (L.mate || G.status() || game.kind !== 'op') { roundEnd(true); return; }
+      game.planQ = planPool(L, game.route); game.planN = 0; game.planTac = 0; game.planSafe = null; game.planNeed = null;
+      if (G.turn() === game.you) { game.busy = true; render(); planAskNext(null, true); return; }
+      planBotMove(function (x) { planAskNext(x, true); });   // (the opening ended with YOUR move: Test Bot answers first)
+    }
     function planTestMove(uci, dragged) {
+      var need = game.planNeed;
+      if (need) {   // 😮 something has to be dealt with first (not a plan move): any good answer is fine, not just the engine's favorite
+        var good = function () {
+          applyMove(uci, dragged); game.planTac++; game.planNeed = null; game.planSafe = null;
+          flash('✅ ' + pick(['Good answer!', 'Smart!', 'Yes, that was urgent!']));
+          if (G.status() || game.planTac >= 3) { game.planQ = null; roundEnd(true); return; }
+          planBotMove(function (x) { planAskNext(x, false); });
+        };
+        if (uci === need.best) { good(); return; }
+        game.busy = true; sel = null; targets = []; render();
+        var my = token;
+        askAt(game.moves.slice(), { review: [uci], time: 450 }, function (r) {
+          if (my !== token || !isTest()) return;
+          game.busy = false;
+          var ok = !r || r.scores == null || r.scores[0] == null || (cp(r.bestScore) - cp(r.scores[0]) < 150 && !(r.mate < 0));
+          if (ok) { good(); return; }
+          game.planQ = null;
+          roundEnd(false, '❌ That doesn’t deal with it! 😮 ' + need.text.replace(/^😮 /, '').replace(/ Do that first.*$/, ''), need.best);
+        });
+        return;
+      }
       var nx = planNow(), hit = null;
       nx.forEach(function (p) { if (!hit && p.u[p.k] === uci) hit = p; });
       if (!hit) {
+        if (planLegal().some(function (p) { return p.u[p.k] === uci; })) {   // it IS in the plan, but not safe right now: don't fail, just look again
+          sel = null; targets = []; sound('wrong'); render();
+          coachSays('🤔 That’s a plan move, but it isn’t safe right now! Look at what 🤖 Test Bot can do after it, then pick a move that works.');
+          return;
+        }
         var p0 = nx[0], L = OPEN[game.lesson];
         sel = null; targets = []; game.planQ = null;
         roundEnd(false, '❌ That’s not the plan! 🗺️ ' + (p0 ? p0.t : ''), p0 ? p0.u[p0.k] : null);
         if (p0) openingWhy(uci, p0.u[p0.k], { n: L.n + ' plan' }, function (w) { if (isTest() && game.coach) coachSays(game.coach + '\n' + w.text); });
         return;
       }
-      applyMove(uci, dragged); hit.k++; game.planN++;
+      applyMove(uci, dragged); hit.k++; game.planN++; game.planSafe = null;
       flash('✅ ' + pick(['That’s the plan!', 'Great plan move!', 'You remembered!']));
       if (game.planN >= 2 || G.status()) { game.planQ = null; roundEnd(true); return; }
-      game.busy = true; render();
-      var my = token;
-      ask({ depth: 3, time: 350 }, function (r) {   // Test Bot answers like a real player would
-        if (my !== token || !isTest()) return;
-        lessonTm = setTimeout(function () {
-          if (my !== token || !isTest()) return;
-          var x = r && r.uci ? applyMove(r.uci) : null; game.busy = false;
-          if (!x || G.status() || !planNow().length) { game.planQ = null; roundEnd(true); return; }
-          sound('right');
-          coachSays('I play ' + x.san + '. 🗺️ What’s the next move in your plan?');
-          render();
-        }, 700);
-      });
+      planBotMove(function (x) { planAskNext(x, false); });
     }
     // ---- ⚖️ attack or defense? From your mistakes: did you miss attacks, or forget to defend? ----
     function styleOf(items) {
@@ -39562,7 +39613,7 @@
       test: function (kind, id, attempt, ver, rounds) { startTest(kind, id, attempt || 1, ver, rounds); }, rounds: function (id, ver) { return pickRounds(OPEN[id], ver); }, alts: function (id) { practiceAlts(id); }, route: function (id, r) { return routeOf(OPEN[id], r); }, flipFEN: flipFEN, pin: function (v) { testPin = v; }, plan: function (id) { viewPlan(id); }, planWant: function () { return planWant(); },
       duel: function (names, mins, flip) { newDuel(names, mins || 0, flip !== false); }, clock: function () { return game && game.clock; },
       think: function (opts) { return new Promise(function (res) { ask(opts, res); }); },
-      after: function (id, botId, r) { startAfter(id, botId, r); }, afterList: function () { showAfterList(); }, posWhy: function (b, m, x, y) { return posWhy(b, null, m, x, y); }, habits: function (moves, you, fen) { var V = viewAt([], fen || null), sans = []; moves.forEach(function (u) { sans.push(V.sanOf(u)); V.move(u); }); return habitsOf({ moves: moves, sans: sans, fen: fen || null, over: null }, you).map(function (h) { return h.k; }); }, pos: CHESS_POS, posStart: function (id) { CHESS_POS.forEach(function (L) { if (L.id === id) startPos(L); }); }, suggest: function () { return suggestOpenings(); }, dream: function (t) { var r = dreamRead(t); return dreamFind(r.want, r.vs, r.first, r.words).map(function (x) { return x.L.id; }); }, openAfter: function () { openAfter(); }, planMoves: function () { return game && game.planQ ? planNow().map(function (p) { return p.u[p.k]; }) : null; }, want: function () { var st = game && game.mode === 'lesson' ? lineNow()[game.step] : null; return st ? st[0] : null; }, botPlays: function (u) { cancelThinking(); playMove(u, true); }, practice: function (botId, you, moves, fen) { newGame('bot', botId, you || 'w', true, fen || null, moves || []); }, drill: function (ids) { startDrill(ids); },
+      after: function (id, botId, r) { startAfter(id, botId, r); }, afterList: function () { showAfterList(); }, posWhy: function (b, m, x, y) { return posWhy(b, null, m, x, y); }, habits: function (moves, you, fen) { var V = viewAt([], fen || null), sans = []; moves.forEach(function (u) { sans.push(V.sanOf(u)); V.move(u); }); return habitsOf({ moves: moves, sans: sans, fen: fen || null, over: null }, you).map(function (h) { return h.k; }); }, pos: CHESS_POS, posStart: function (id) { CHESS_POS.forEach(function (L) { if (L.id === id) startPos(L); }); }, suggest: function () { return suggestOpenings(); }, dream: function (t) { var r = dreamRead(t); return dreamFind(r.want, r.vs, r.first, r.words).map(function (x) { return x.L.id; }); }, openAfter: function () { openAfter(); }, planMoves: function () { return game && game.planQ ? (game.planNeed ? [game.planNeed.best] : planNow().map(function (p) { return p.u[p.k]; })) : null; }, planInfo: function () { return game && game.planQ ? { need: game.planNeed || null, safe: game.planSafe || null, n: game.planN, tac: game.planTac } : null; }, want: function () { var st = game && game.mode === 'lesson' ? lineNow()[game.step] : null; return st ? st[0] : null; }, botPlays: function (u) { cancelThinking(); playMove(u, true); }, practice: function (botId, you, moves, fen) { newGame('bot', botId, you || 'w', true, fen || null, moves || []); }, drill: function (ids) { startDrill(ids); },
       review: function (list) { return new Promise(function (res) { askAt(game.moves.slice(), { review: list, time: 700 }, res); }); }
     };
   })();
