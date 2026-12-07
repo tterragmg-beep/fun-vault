@@ -16231,6 +16231,95 @@
   })();
   </script>
 
+  <!-- ================= EXTRAS ================= -->
+  <script>
+// Fun Vault extras: chess opening repertoires + counters, and Lifetimes yearly bills
+(function () {
+  var REPS = [{"id": "wayward", "n": "Wayward Queen Attack", "side": "w", "t": "AB", "m": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6", "u": "e2e4 e7e5 d1h5 b8c6 f1c4 g7g6 h5f3 g8f6", "tip": "Guard e5 with the knight, block the queen with g6, then bring your other knight out. Their queen came out too early!"}, {"id": "bongcloud", "n": "Bongcloud", "side": "w", "t": "A", "m": "e4 e5 Ke2 Nf6 d3 d5", "u": "e2e4 e7e5 e1e2 g8f6 d2d3 d7d5", "tip": "Their king walked out! Just develop and grab the middle."}, {"id": "grob", "n": "Grob Attack", "side": "w", "t": "AB", "m": "g4 d5 Bg2 c6 h3 e5", "u": "g2g4 d7d5 f1g2 c7c6 h2h3 e7e5", "tip": "Take the middle with pawns and DON’T grab the g4 pawn too fast. c6 keeps your b7 pawn safe."}, {"id": "bird", "n": "Bird’s Opening", "side": "w", "t": "AB", "m": "f4 e5 fxe5 d6 exd6 Bxd6 Nf3 g5", "u": "f2f4 e7e5 f4e5 d7d6 e5d6 f8d6 g1f3 g7g5", "tip": "From’s Gambit: give a pawn, and your bishop and g-pawn rush at their open king."}, {"id": "larsen", "n": "Nimzo-Larsen Attack", "side": "w", "t": "ABC", "m": "b3 e5 Bb2 Nc6 e3 d5", "u": "b2b3 e7e5 c1b2 b8c6 e2e3 d7d5", "tip": "Build a big pawn middle. It blocks their sneaky bishop."}, {"id": "kgambit", "n": "King’s Gambit", "side": "w", "t": "BC", "m": "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6", "u": "e2e4 e7e5 f2f4 e5f4 g1f3 d7d5 e4d5 g8f6", "tip": "Take the pawn, then hit back in the middle with d5 right away."}, {"id": "danish", "n": "Danish Gambit", "side": "w", "t": "B", "m": "e4 e5 d4 exd4 c3 d5 exd5 Qxd5 cxd4 Nc6", "u": "e2e4 e7e5 d2d4 e5d4 c2c3 d7d5 e4d5 d8d5 c3d4 b8c6", "tip": "Don’t get greedy! Answer c3 with d5 and you get an easy game."}, {"id": "friedliver", "n": "Fried Liver Attack", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5", "u": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 c6a5", "tip": "After exd5, DON’T take back with the knight. Play Na5 and chase their bishop instead."}, {"id": "london", "n": "London System", "side": "w", "t": "BC", "m": "d4 d5 Bf4 c5 e3 Nc6 c3 Qb6", "u": "d2d4 d7d5 c1f4 c7c5 e2e3 b8c6 c2c3 d8b6", "tip": "Hit the middle with c5, then point your queen at b2. Their bishop left it alone!"}, {"id": "bdg", "n": "Blackmar-Diemer Gambit", "side": "w", "t": "B", "m": "d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bf5", "u": "d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3 c8f5", "tip": "Take the pawns, then get your bishop out to f5 before you play e6."}, {"id": "vienna", "n": "Vienna Gambit", "side": "w", "t": "BC", "m": "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4", "u": "e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5 f6e4", "tip": "Never take on f4. Smash the middle with d5!"}, {"id": "ponziani", "n": "Ponziani Opening", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 c3 Nf6 d4 Nxe4 d5 Ne7", "u": "e2e4 e7e5 g1f3 b8c6 c2c3 g8f6 d2d4 f6e4 d4d5 c6e7", "tip": "c3 is slow, so attack e4 with your knight at once."}, {"id": "scotch", "n": "Scotch Game", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6", "u": "e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 b7c6", "tip": "Trade in the middle, then attack e4 with your knight."}, {"id": "qgambit", "n": "Queen’s Gambit", "side": "w", "t": "C", "m": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7", "u": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7", "tip": "Stay solid: hold d5 with e6 and un-pin your knight with Be7."}, {"id": "ruy", "n": "Ruy Lopez", "side": "w", "t": "C", "m": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4", "u": "e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4", "tip": "The Berlin Wall: attack e4 with your knight and take it."}, {"id": "english", "n": "English Opening", "side": "w", "t": "C", "m": "c4 e5 Nc3 Nf6 Nf3 Nc6", "u": "c2c4 e7e5 b1c3 g8f6 g1f3 b8c6", "tip": "Grab the middle with e5 and bring both knights out."}, {"id": "damiano", "n": "Damiano Defense", "side": "b", "vs": "e4", "t": "A", "m": "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+ Ke7 Qxe5+ Kf7 Bc4+", "u": "e2e4 e7e5 g1f3 f7f6 f3e5 f6e5 d1h5 e8e7 h5e5 e7f7 f1c4", "tip": "f6 is a mistake! Take on e5 with your knight. If they take it, your queen checks on h5 and wins."}, {"id": "borg", "n": "Borg Defense", "side": "b", "vs": "e4", "t": "A", "m": "e4 g5 d4 h6 h4", "u": "e2e4 g7g5 d2d4 h7h6 h2h4", "tip": "Take the whole middle, then poke the g-pawn with h4."}, {"id": "owen", "n": "Owen’s Defense", "side": "b", "vs": "e4", "t": "AB", "m": "e4 b6 d4 Bb7 Bd3 e6 Nf3", "u": "e2e4 b7b6 d2d4 c8b7 f1d3 e7e6 g1f3", "tip": "Two pawns in the middle, and guard e4 with your bishop."}, {"id": "elephant", "n": "Elephant Gambit", "side": "b", "vs": "e4", "t": "AB", "m": "e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6 d3", "u": "e2e4 e7e5 g1f3 d7d5 e4d5 e5e4 d1e2 g8f6 d2d3", "tip": "Take on d5. When their pawn pushes, pin it with Qe2 and break it with d3."}, {"id": "latvian", "n": "Latvian Gambit", "side": "b", "vs": "e4", "t": "AB", "m": "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Nc3", "u": "e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 d2d4 d7d6 e5c4 f5e4 b1c3", "tip": "Take e5 with your knight, play d4, then drop the knight back to c4."}, {"id": "stafford", "n": "Stafford Gambit", "side": "b", "vs": "e4", "t": "B", "m": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2", "u": "e2e4 e7e5 g1f3 g8f6 f3e5 b8c6 e5c6 d7c6 d2d3 f8c5 f1e2", "tip": "Take the pawn, then play it SAFE: d3 and Be2. No fancy moves, and their tricks don’t work."}, {"id": "scandi", "n": "Scandinavian Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3", "u": "e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 g8f6 g1f3", "tip": "Take, then kick their queen with Nc3. You get your pieces out for free."}, {"id": "alekhine", "n": "Alekhine’s Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 Nf6 e5 Nd5 d4 d6 Nf3", "u": "e2e4 g8f6 e4e5 f6d5 d2d4 d7d6 g1f3", "tip": "Chase the knight with e5, then build the middle with d4."}, {"id": "petrov", "n": "Petrov’s Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4", "u": "e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4", "tip": "Take e5, hop back when d6 comes, then own the middle with d4."}, {"id": "french", "n": "French Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3", "u": "e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3", "tip": "Push past with e5 to squeeze them, and hold your chain with c3."}, {"id": "caro", "n": "Caro-Kann Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2", "u": "e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2", "tip": "Push e5 for space and develop calmly."}, {"id": "sicilian", "n": "Sicilian Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3", "u": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3", "tip": "Open the middle with d4. Your pieces come out faster."}, {"id": "pirc", "n": "Pirc Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3", "u": "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 f2f4 f8g7 g1f3", "tip": "They gave you the middle, so take ALL of it: e4, d4 and f4!"}, {"id": "englund", "n": "Englund Gambit", "side": "b", "vs": "d4", "t": "AB", "m": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3", "u": "d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 b1c3", "tip": "Block the check with Bd2 (not the knight!), let them take b2, then Nc3. Their queen is in big trouble."}, {"id": "albin", "n": "Albin Countergambit", "side": "b", "vs": "d4", "t": "AB", "m": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3", "u": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 g2g3", "tip": "Take e5 but NEVER play e3 (it’s a trap). Use Nf3 and g3."}, {"id": "dutch", "n": "Dutch Defense", "side": "b", "vs": "d4", "t": "ABC", "m": "d4 f5 e4 fxe4 Nc3 Nf6 Bg5", "u": "d2d4 f7f5 e2e4 f5e4 b1c3 g8f6 c1g5", "tip": "Staunton Gambit: give the e-pawn and aim everything at their open king."}, {"id": "budapest", "n": "Budapest Gambit", "side": "b", "vs": "d4", "t": "BC", "m": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2", "u": "d2d4 g8f6 c2c4 e7e5 d4e5 f6g4 c1f4 b8c6 g1f3 f8b4 b1d2", "tip": "Hold the extra pawn with Bf4 and Nf3, and block the check with your knight."}, {"id": "kid", "n": "King’s Indian Defense", "side": "b", "vs": "d4", "t": "BC", "m": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3", "u": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3", "tip": "The Sämisch: a wall of pawns, with f3 holding it all together."}, {"id": "qgd", "n": "Queen’s Gambit Declined", "side": "b", "vs": "d4", "t": "C", "m": "d4 d5 c4 e6 Nc3 Nf6 Bg5", "u": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5", "tip": "Pin their knight with Bg5 to pile up on d5."}, {"id": "slav", "n": "Slav Defense", "side": "b", "vs": "d4", "t": "C", "m": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4", "u": "d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4", "tip": "If they take c4, play a4 so they can’t keep the pawn with b5."}];
+  var BY = {}; REPS.forEach(function (r) { r.u = r.u.split(' '); r.s = r.m.split(' '); BY[r.id] = r; });
+  function rng(str) { var a = 2166136261; for (var i = 0; i < str.length; i++) { a ^= str.charCodeAt(i); a = Math.imul(a, 16777619); } a >>>= 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var cache = {};
+  // every bot has favourites: one it plays most games, one it plays sometimes, one it only plays now and then
+  function pets(bot) {
+    if (cache[bot.id]) return cache[bot.id];
+    var R = rng('rep:' + bot.id), tier = bot.elo < 700 ? 'A' : bot.elo < 1600 ? 'B' : 'C';
+    function take(f, k) { var pool = REPS.filter(function (r) { return f(r) && r.t.indexOf(tier) >= 0; }).map(function (r) { return r.id; }); for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; } return pool.slice(0, k); }
+    return (cache[bot.id] = { w: take(function (r) { return r.side === 'w'; }, 3), e4: take(function (r) { return r.side === 'b' && r.vs === 'e4'; }, 3), d4: take(function (r) { return r.side === 'b' && r.vs === 'd4'; }, 3) });
+  }
+  function choose(list) { if (!list || !list.length) return '-'; var p = Math.random(), w = [0.65, 0.9, 1]; for (var i = 0; i < list.length; i++) if (p < w[i] || i === list.length - 1) return list[i]; return list[0]; }
+  function move(bot, game, G) {
+    if (!bot || bot.sf || game.fen || game.mode !== 'bot') return null;
+    var n = game.moves.length, side = game.you === 'w' ? 'b' : 'w';
+    if (!game.rep) {
+      var P = pets(bot);
+      if (side === 'w' && n === 0) game.rep = choose(P.w);
+      else if (side === 'b' && n === 1) game.rep = game.moves[0] === 'e2e4' ? choose(P.e4) : game.moves[0] === 'd2d4' ? choose(P.d4) : '-';
+      else game.rep = '-';
+    }
+    var L = BY[game.rep]; if (!L) return null;
+    var k = Math.min(n, L.u.length);
+    for (var i = 0; i < k; i++) if (game.moves[i] !== L.u[i]) return null;
+    if (n >= L.u.length) { if (n === L.u.length && !game.cnt) game.cnt = { id: L.id, until: n + 30 }; return null; }   // 🎯 you played the whole counter!
+    return G.sanOf(L.u[n]) ? L.u[n] : null;
+  }
+  var HMM = ['Hmm… I don’t like this position.', 'Uh oh. This isn’t how it usually goes!', 'Wait… where did you learn THAT?', 'Hmm. I’m not comfortable here…'];
+  function weak(bot, game, bs, BOTS, say) {
+    var c = game.cnt; if (!c || bot.sf || game.moves.length >= c.until) return bs;
+    var idx = -1; for (var i = 0; i < BOTS.length; i++) if (BOTS[i].id === bot.id) idx = i;
+    if (idx < 0) return bs;
+    if (!c.said) { c.said = 1; try { say(HMM[Math.floor(Math.random() * HMM.length)]); } catch (e) {} }
+    var w = BOTS[Math.max(0, idx - (bot.elo < 1000 ? 2 : 4))];
+    return w && !w.sf ? w.s : bs;
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function line(r) {
+    var h = '', you = r.side === 'w' ? 1 : 0;
+    r.s.forEach(function (s, i) { if (i % 2 === 0) h += (i ? ' ' : '') + (i / 2 + 1) + '.'; h += ' ' + (i % 2 === you ? '<b>' + esc(s) + '</b>' : esc(s)); });
+    return h;
+  }
+  function book(openCard, mk, close) {
+    openCard(function (c) {
+      c.classList.add('chs-wide');
+      c.appendChild(mk('div', 'chs-big', '📖'));
+      c.appendChild(mk('h3', null, 'Opening Counters'));
+      c.appendChild(mk('p', null, 'Every bot has favourite openings. It plays one of them most games, and a couple of others only sometimes. Nobody tells you which bot plays what, so scout them! Then find the opening here and play the counter (your moves are in bold). Get the whole counter right and the bot gets confused and plays worse for a while.'));
+      [['w', '⬜ When the bot is White (you are Black)'], ['b', '⬛ When the bot is Black (you are White)']].forEach(function (g) {
+        c.appendChild(mk('h4', 'chs-acchd', g[1]));
+        REPS.filter(function (r) { return r.side === g[0]; }).forEach(function (r) {
+          var d = mk('div', 'fvx-rep'); d.setAttribute('data-rep', r.id);
+          d.innerHTML = '<b>' + esc(r.n) + '</b><span class="fvx-line">' + line(r) + '</span><small>💡 ' + esc(r.tip) + '</small>';
+          c.appendChild(d);
+        });
+      });
+      var x = mk('button', 'btn ghost', 'Close'); x.type = 'button'; x.addEventListener('click', close); c.appendChild(x);
+    });
+  }
+  var st = document.createElement('style');
+  st.textContent = '.fvx-rep{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;background:var(--panel-2)}.fvx-rep>b{font-family:var(--font-display)}.fvx-line{font-size:.92rem;font-variant-numeric:tabular-nums}.fvx-line b{color:var(--accent)}.fvx-rep small{color:var(--muted)}';
+  document.head.appendChild(st);
+  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book };
+
+  // ---- Lifetimes: taxes, and food + water, every year ----
+  window.fvLifeYear = function (L, o) {
+    var income = (o.pay || 0) + (L.retired ? (L.pension || 0) : 0), tax = 0, food = 0, parts = [];
+    if (income > 0) { var rate = income < 10000 ? 0 : income < 40000 ? 0.1 : income < 100000 ? 0.18 : income < 300000 ? 0.25 : 0.32; tax = Math.round(income * rate); }
+    if (tax) { L.money -= tax; L.taxPaid = (L.taxPaid || 0) + tax; parts.push((o.rz ? '👑 kingdom taxes ' : '🏛️ taxes ') + o.cr(-tax)); }
+    if (L.age >= 18 && !L.jail) {
+      var mouths = 0; try { mouths = o.kids().filter(function (k) { return k.age < 18; }).length; } catch (e) {}
+      food = Math.round(((o.rz ? 1800 : 2400) + mouths * 800) * (L.mode === 'hard' ? 1.25 : 1));
+      if (L.money >= food) { L.money -= food; parts.push('🍞💧 food and water ' + o.cr(-food) + (mouths ? ' (you + ' + mouths + (mouths === 1 ? ' kid)' : ' kids)') : '')); }
+      else {
+        var paid = Math.max(0, Math.floor(L.money)); L.money -= paid;
+        L.st.health = o.clamp(L.st.health - (3 + Math.floor(Math.random() * 3))); L.st.happy = o.clamp(L.st.happy - 6);
+        o.log('🍽️ You couldn’t afford enough food and water this year' + (paid ? ' (you spent your last ' + o.cr(paid) + ')' : '') + '. You went hungry. Health and happiness went down.');
+        food = paid;
+      }
+    }
+    if (parts.length) o.log('🧾 Yearly bills: ' + parts.join(' · '));
+    return { tax: tax, food: food };
+  };
+})();
+  </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
     <div class="topbar"><button class="back" data-goto="home" type="button">← Vault</button><span class="screen-title">Beat Battle</span></div>
@@ -26717,6 +26806,7 @@
         else if (L.job.perf <= 20 && chance(0.4)) { log('📉 You got fired from your job as a ' + jobTitle() + '. Oops.'); endJob(); s.happy = clamp(s.happy - 10); }
       }
       if (L.retired) L.money += L.pension;
+      if (window.fvLifeYear) window.fvLifeYear(L, { pay: pay || 0, log: log, cr: cr, kids: kids, clamp: clamp, rz: isRZ() });   // 🧾 taxes + 🍞 food and water
       if (L.biz && L.biz.length) bizYear();   // 🏢
       // how you feel this year
       var joy = 0;
@@ -34948,6 +35038,7 @@
 
     // ---- the bot's turn ----
     function bookMove(bot) {
+      var rp = window.fvRep && !game.vr && !game.pw ? window.fvRep.move(bot, game, G) : null; if (rp) return rp;   // 📖 this bot's favourite openings
       if (!bot.book || game.fen || Math.random() > bot.book) return null;
       var sofar = game.moves.join(' '), n = game.moves.length, opts = [];
       CHESS_BOOK.forEach(function (l) { if (l.length > n && l.slice(0, n).join(' ') === sofar) opts.push(l[n]); });
@@ -34959,6 +35050,7 @@
       if (!game || game.over || game.mode !== 'bot' || G.turn() === game.you || thinking || (game.pr && game.pr.state)) return;
       var bot = BOT[game.bot], my = ++token, t0 = Date.now(), wait0 = bot.elo < 1800 ? 450 + Math.random() * 650 : bot.fast ? 150 : 250, bs = bot.s;
       var bk0 = bookMove(bot), timed = clockOn();
+      if (window.fvRep && !game.vr && !game.pw) bs = window.fvRep.weak(bot, game, bs, CHESS_BOTS, say);   // 🎯 you countered its opening: it plays worse for a while
       if (timed) {   // ⏱️ think like a real player: a slice of the time left (fast on book moves, recaptures and forced moves; longer on hard ones)
         var me = G.turn(), left = clockLeft(me), inc = game.clock.inc || 0, togo = Math.max(18, 42 - Math.floor(game.moves.length / 2));
         var budget = left / togo + inc * 0.8, lm0 = G.moves(), lastTo = game.moves.length ? game.moves[game.moves.length - 1].slice(2, 4) : '';
@@ -34970,7 +35062,7 @@
         if (left < 10000) budget = Math.min(budget, left / 14);   // low on time: hurry!
         budget = Math.max(120, Math.min(budget, left * 0.25));
         wait0 = budget;
-        bs = Object.assign({}, bot.s); if (bs.time || bot.elo >= 1800) bs.time = Math.max(80, Math.min(bs.time || 900, budget * 0.85));
+        bs = Object.assign({}, bs); if (bs.time || bot.elo >= 1800) bs.time = Math.max(80, Math.min(bs.time || 900, budget * 0.85));
       }
       if (!timed && S.pace !== 'fast' && !(navigator.webdriver && window.__chessPace !== 'real')) {   // 🐢 no clock: still think like a real person
         var lmR = G.moves(), toR = game.moves.length ? game.moves[game.moves.length - 1].slice(2, 4) : '', nR = game.moves.length, w;
@@ -39239,6 +39331,7 @@
       var vb = mk('button', 'chs-friend chs-varb'); vb.type = 'button'; vb.id = 'chs-varBtn';
       vb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🎲</span><span><b>Game Modes</b><small>Secret Queen, King of the Hill, Fog of War, Queen Party… and 🛠️ Custom Setup: give yourself any pieces!</small></span>';
       vb.addEventListener('click', varMenu); m.appendChild(vb);
+      if (window.fvRep) { var ob = mk('button', 'chs-friend'); ob.type = 'button'; ob.id = 'chs-repBtn'; ob.innerHTML = '<span class="chs-av" style="--hue:#0ea5e9">📖</span><span><b>Opening Counters</b><small>Every bot has favourite openings. Scout them, then beat them with the right counter!</small></span>'; ob.addEventListener('click', function () { window.fvRep.book(openCard, mk, closeCard); }); m.appendChild(ob); }
       var kb = mk('button', 'chs-friend chs-bossb'); kb.type = 'button'; kb.id = 'chs-bossBtn';
       kb.innerHTML = '<span class="chs-av" style="--hue:#7c3aed">👑</span><span><b>Final Boss: King Kaos</b><small>' + (S.kaosWin ? '🏆 Beaten on ' + esc(S.kaosWin) + '! Try a harder level?' : 'The king who ate every rulebook. Can you beat him? (With or without your powers!)') + '</small></span>';
       kb.addEventListener('click', bossCard); m.appendChild(kb);
