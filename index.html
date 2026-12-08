@@ -16295,6 +16295,75 @@
       var x = mk('button', 'btn ghost', 'Close'); x.type = 'button'; x.addEventListener('click', close); c.appendChild(x);
     });
   }
+  // 🛡️ “Beat it!”: the bot plays an opening you don't know. What is it, and how do you beat it?
+  function fit(moves, u, opp) {   // do the OTHER side's moves follow this line? (ok = every one of them does; m = how many in a row; full = your moves matched too)
+    var n = Math.min(moves.length, u.length), m = 0, mm = 0, ok = true, full = true;
+    for (var i = 0; i < n; i++) {
+      var oppPly = (i % 2 === 0) === (opp === 'w');
+      if (oppPly) { if (moves[i] === u[i]) { m++; if (ok) mm = m; } else ok = false; }
+      else if (moves[i] !== u[i]) full = false;
+    }
+    return { ok: ok, m: m, mm: mm, full: full && ok };
+  }
+  function routesOf(L) {
+    var out = [L.line.map(function (x) { return x[0]; })];
+    (L.alts || []).forEach(function (a) { out.push(L.line.slice(0, a.at).concat(a.line).map(function (x) { return x[0]; })); });
+    return out;
+  }
+  function help(ctx, ALL, openCard, mk, close) {
+    var you = ctx.you, opp = you === 'w' ? 'b' : 'w', moves = ctx.moves, n = moves.length, oppName = opp === 'w' ? 'White' : 'Black';
+    var oppMoves = 0; for (var i = 0; i < n; i++) if ((i % 2 === 0) === (opp === 'w')) oppMoves++;
+    var cands = [], maxM = 0;
+    REPS.forEach(function (r) { if (r.side !== opp) return; var t = fit(moves, r.u, opp); if (t.ok && t.m >= 1) { cands.push({ r: r, t: t }); if (t.m > maxM) maxM = t.m; } });
+    cands = cands.filter(function (c) { return c.t.m === maxM; });
+    var left = [];   // the bot left the usual moves, but it started like one of these
+    if (!cands.length) REPS.forEach(function (r) { if (r.side !== opp) return; var t = fit(moves, r.u, opp); if (!t.ok && t.mm >= 2) left.push({ r: r, t: t }); });
+    left.sort(function (a, b) { return b.t.mm - a.t.mm; }); if (left.length) left = left.filter(function (c) { return c.t.mm === left[0].t.mm; });
+    // 📚 lessons for YOUR side that start the same way (counters first)
+    var les = [];
+    (ALL || []).forEach(function (L) {
+      if (L.side !== you || L.mate) return; var best = null;
+      routesOf(L).forEach(function (u) { var t = fit(moves, u, opp); if (t.ok && t.m >= 1 && (!best || t.m > best.m || (t.m === best.m && t.full && !best.full))) best = t; });
+      if (best && best.m >= Math.min(2, oppMoves)) les.push({ L: L, t: best });
+    });
+    les.sort(function (a, b) { return (b.L.counter ? 1 : 0) - (a.L.counter ? 1 : 0) || b.t.m - a.t.m || (b.t.full ? 1 : 0) - (a.t.full ? 1 : 0); });
+    var one = cands.length === 1 ? cands[0] : null;
+    openCard(function (c) {
+      c.classList.add('chs-wide'); c.setAttribute('data-beat', one ? one.r.id : cands.length ? 'maybe' : left.length ? 'left' : 'unknown');
+      c.appendChild(mk('div', 'chs-big', '🛡️'));
+      if (!oppMoves) {
+        c.appendChild(mk('h3', null, 'Let ' + oppName + ' move first!'));
+        c.appendChild(mk('p', null, 'I can only tell what opening it is after ' + oppName + ' has played a move or two. Make your move, then tap “Beat it” again!'));
+      } else if (one) {
+        var r = one.r, nextI = one.t.full && ctx.myTurn && n < r.u.length && (n % 2 === 0) === (you === 'w') ? n : -1;
+        c.appendChild(mk('h3', null, '🔎 This looks like the ' + r.n + '!'));
+        var d = mk('div', 'fvx-rep'); d.innerHTML = '<b>How to beat it</b><span class="fvx-line">' + line(r) + '</span><small>💡 ' + esc(r.tip) + '</small>'; c.appendChild(d);
+        if (nextI >= 0) {
+          c.appendChild(mk('p', 'fvx-next', 'Your next move from the book: ' + r.s[nextI]));
+          var sh = mk('button', 'btn', '👀 Show it on the board'); sh.type = 'button'; sh.setAttribute('data-show', r.u[nextI]); sh.addEventListener('click', function () { close(); ctx.show(r.u[nextI]); }); c.appendChild(sh);
+        } else if (n >= r.u.length) c.appendChild(mk('p', null, 'You’re past the usual moves now. Keep the idea in mind and use 💡 Hint if you get stuck!'));
+        else if (!one.t.full) c.appendChild(mk('p', null, 'You played something different from the book, and that’s fine! Remember the plan above. The bold moves are YOURS.'));
+      } else if (cands.length) {
+        c.appendChild(mk('h3', null, '🤔 It could be one of these:'));
+        cands.slice(0, 5).forEach(function (x) { var d = mk('div', 'fvx-rep'); d.innerHTML = '<b>' + esc(x.r.n) + '</b><small>💡 ' + esc(x.r.tip) + '</small>'; c.appendChild(d); });
+        c.appendChild(mk('p', null, cands.length > 5 ? 'Lots of openings start like this. Play a solid move, then tap “Beat it” again after the next one!' : 'The next move will tell. Play a solid move, then tap “Beat it” again!'));
+      } else if (left.length) {
+        c.appendChild(mk('h3', null, '🤔 It started like the ' + left.slice(0, 2).map(function (x) { return x.r.n; }).join(' or the ') + '…'));
+        c.appendChild(mk('p', null, 'But then the bot left the usual moves. Here is the plan for it:'));
+        left.slice(0, 2).forEach(function (x) { var d = mk('div', 'fvx-rep'); d.innerHTML = '<b>' + esc(x.r.n) + '</b><small>💡 ' + esc(x.r.tip) + '</small>'; c.appendChild(d); });
+      } else {
+        c.appendChild(mk('h3', null, '🤔 I don’t know this one!'));
+        c.appendChild(mk('p', null, 'That’s okay. These ideas beat almost any opening:'));
+        var ul = mk('div', 'fvx-rep'); ul.innerHTML = '<small>⚔️ Fight for the center (e4, d4, e5, d5).<br>🐴 Knights out first, then bishops.<br>🏰 Castle early to keep your king safe.<br>👀 Before every move, ask: what is the bot attacking now?</small>'; c.appendChild(ul);
+      }
+      if (les.length) {
+        c.appendChild(mk('p', 'fvx-learn', '📚 Lessons that can help (find them in Lessons):'));
+        les.slice(0, 3).forEach(function (x) { c.appendChild(mk('div', 'fvx-lesson', x.L.e + ' ' + x.L.n)); });
+      }
+      if (ctx.myTurn) { var hb = mk('button', 'btn ghost', '💡 Show me a good move'); hb.type = 'button'; hb.setAttribute('data-hint', '1'); hb.addEventListener('click', function () { close(); ctx.hint(); }); c.appendChild(hb); }
+      var x = mk('button', 'btn ghost', 'Close'); x.type = 'button'; x.addEventListener('click', close); c.appendChild(x);
+    });
+  }
   // 🧠 after an opening test: “what is this opening FOR?” (you have to get it right to finish)
   // the “big idea” = the first sentence of the description (a very short first sentence, like “The Hippo, but for White!”, gets the next one too so it says what the moves DO)
   function idea(L) {
@@ -16418,8 +16487,9 @@
   }
   var st = document.createElement('style');
   st.textContent = '.fvx-rep{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;background:var(--panel-2)}.fvx-rep>b{font-family:var(--font-display)}.fvx-line{font-size:.92rem;font-variant-numeric:tabular-nums}.fvx-line b{color:var(--accent)}.fvx-rep small{color:var(--muted)}.fvx-pur{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 8px;cursor:pointer}.fvx-pur.no{opacity:.45;text-decoration:line-through;cursor:default}.fvx-pur.yes{border-color:#35d07f;background:rgba(53,208,127,.18);font-weight:700}.fvx-purmsg{min-height:1.4em;font-weight:700;margin:4px 0 0}.fvx-trb{max-width:300px;margin:0 auto 10px}.fvx-trn{color:var(--muted);margin:0 0 8px}.fvx-trrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.fvx-tra{font:inherit;color:var(--fg);background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:9px 4px;cursor:pointer;display:grid;gap:2px}.fvx-tra small{color:var(--muted);font-size:.75rem}.fvx-tra.yes{border-color:#35d07f;background:rgba(53,208,127,.2)}.fvx-tra.no{border-color:#ff6b6b;background:rgba(255,107,107,.18)}.fvx-trmsg{text-align:left;font-size:.93rem;line-height:1.45;min-height:1.4em}';
+  st.textContent += '.fvx-next{font-weight:700;font-size:1.05rem;margin:6px 0}.fvx-learn{margin:10px 0 4px;color:var(--muted);font-size:.9rem}.fvx-lesson{text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 5px;background:var(--panel-2);font-size:.92rem}#chs-tools .chs-tool{min-width:0}';
   document.head.appendChild(st);
-  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book, purpose: purpose, trades: trades, tradeData: TRADES };
+  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book, help: help, purpose: purpose, trades: trades, tradeData: TRADES };
 
   // ---- Lifetimes: taxes, and food + water, every year ----
   window.fvLifeYear = function (L, o) {
@@ -16527,6 +16597,7 @@
         <button class="chs-tool" id="chs-undo" type="button"><span>↩️</span>Undo</button>
         <button class="chs-tool" id="chs-restart" type="button" hidden><span>🔁</span>Restart</button>
         <button class="chs-tool" id="chs-flip" type="button"><span>🔄</span>Flip</button>
+        <button class="chs-tool" id="chs-beat" type="button" hidden><span>🛡️</span>Beat it</button>
         <button class="chs-tool" id="chs-draw" type="button"><span>🤝</span>Draw</button>
         <button class="chs-tool" id="chs-resign" type="button"><span>🏳️</span>Resign</button>
         <button class="chs-tool" id="chs-menuBtn" type="button"><span>🤖</span>Bots</button>
@@ -34939,10 +35010,11 @@
     function humanTurn() { return game.mode === 'friend' || G.turn() === game.you; }
     function renderTools() {
       if (game.mode === 'pz') {
-        $('undo').hidden = $('draw').hidden = $('resign').hidden = $('restart').hidden = true; $('hint').hidden = false;
+        $('undo').hidden = $('draw').hidden = $('resign').hidden = $('restart').hidden = true; $('hint').hidden = false; $('beat').hidden = true;
         $('menuBtn').innerHTML = '<span>🧩</span>Puzzles'; $('hint').disabled = !!game.pz.done || !!game.busy || !!game.show; $('hint').classList.remove('busy'); return;
       }
       var over = !!game.over, ht = humanTurn(), dr = game.mode === 'drill', les = game.mode === 'lesson' || dr, ps = game.pr && game.pr.state;
+      $('beat').hidden = game.mode !== 'bot' || !window.fvRep || !window.fvRep.help; $('beat').disabled = over;   // 🛡️ not sure how to answer the bot's opening? tap it
       $('undo').hidden = $('draw').hidden = $('resign').hidden = les; $('restart').hidden = game.mode !== 'lesson'; $('hint').hidden = les && game.phase === 'test' && !game.tour;
       $('menuBtn').innerHTML = dr || game.practice ? '<span>🎯</span>Practice' : les ? '<span>📚</span>Lessons' : game.mode === 'friend' ? '<span>♟️</span>Menu' : '<span>🤖</span>Bots';
       if (dr) { $('hint').disabled = ps !== 'fix'; $('hint').classList.remove('busy'); return; }
@@ -35348,6 +35420,10 @@
       save(); render(); botTurn();
     });
     $('flip').addEventListener('click', function () { if (!game) return; orient = game.orient = orient === 'w' ? 'b' : 'w'; save(); render(); });
+    $('beat').addEventListener('click', function () {   // 🛡️ what opening is the bot playing, and how do I beat it?
+      if (!game || game.mode !== 'bot' || !window.fvRep || !window.fvRep.help) return;
+      window.fvRep.help({ moves: game.moves.slice(), you: game.you, myTurn: !game.over && humanTurn() && !thinking, show: function (u) { hint = { from: u.slice(0, 2), to: u.slice(2, 4) }; sel = null; targets = []; render(); }, hint: function () { $('hint').click(); } }, CHESS_OPENINGS, openCard, mk, closeCard);
+    });
     $('draw').addEventListener('click', function () {
       if (!game || game.over) return;
       if (game.mode === 'friend') { confirmCard('🤝 Call it a draw?', 'Do both players agree to a draw?', 'Yes, draw', function () { finish('agreed'); render(); }); return; }
