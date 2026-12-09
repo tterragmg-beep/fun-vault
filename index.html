@@ -16485,11 +16485,182 @@
     }
     home();
   }
+  // ---- 🧠 Think Like a Pro: pro games + lots of practice with the same 3 steps ----
+  var PRO = {"pro_legal":{"f":"rn1qkbnr/ppp2ppp/3p4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 3 4","m":["g7g6","f3e5","g4d1","c4f7","e8e7","c3d5"],"r":1000,"t":["mate3","sacrifice"],"ph":"open","pro":"Légal’s Mate","who":"A famous trap from Paris in the 1700s","x":{"h":"Black just played …g6 and has a bishop on g4 pinning your knight to your queen. Think like a pro: before you worry about your queen, look at ALL your checks and captures first, even the scary-looking ones.","s":["👉 Nxe5!: a knight capture that looks like it ignores the bishop. If Black takes your queen (…Bxd1)…","👉 Bxf7+: CHECK! The king must step to e7.","👉 Nd5#: your knight gives CHECKMATE. Your queen was just bait!"],"f":"Pros count the checks BEFORE they decide a sacrifice is bad. Sometimes giving up the queen leads to a forced checkmate."},"id":"pro_legal"},"pro_opera":{"f":"4kb1r/p2rqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR4 b k - 1 14","m":["e7e6","b5d7","f6d7","b3b8","d7b8","d1d8"],"r":1300,"t":["mate3","sacrifice"],"ph":"mid","pro":"The Opera Game","who":"Paul Morphy vs. the Duke of Brunswick and Count Isouard, Paris 1858","x":{"h":"Black just offered a queen trade with …Qe6. A pro doesn’t take the easy way out. They look at every check first. You have one that starts a forced sequence.","s":["👉 Bxd7+!: a check, so Black has to answer it by taking the bishop with the knight.","👉 Qb8+!!: the queen sacrifice. It’s check, and only …Nxb8 is possible, which drags that knight away.","👉 Rd8#: your rook gives CHECKMATE. The bishop on g5 guards the rook, and Black’s own pieces block the king’s escape squares."],"f":"When a king is stuck in the middle, forcing moves (checks) can chase it into a mating net. Always ask: how many escape squares does their king have?"},"id":"pro_opera"},"pro_immortal":{"f":"rnb1k1nr/p2p1ppp/3B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 b kq - 1 20","m":["b8a6","f5g7","e8d8","f3f6","g8f6","d6e7"],"r":1500,"t":["mate3","sacrifice"],"ph":"mid","pro":"The Immortal Game","who":"Adolf Anderssen vs. Lionel Kieseritzky, London 1851","x":{"h":"Whoa: White has already given up both rooks and a bishop, and Black just played …Na6. A pro keeps counting checks: Black’s king has almost no safe squares!","s":["👉 Nxg7+: check, and the king has to move.","👉 Qf6+!!: the queen sacrifice. Black’s knight takes it, because there is no other way out of check.","👉 Be7#: CHECKMATE with a bishop and two knights! White has far less stuff, but the king has no escape."],"f":"Material doesn’t matter if the king gets trapped. Count how many escape squares their king has before you count the pieces."},"id":"pro_immortal"},"pro_evergreen":{"f":"1r2k1r1/pbppnp1p/1bn2P2/7q/Q7/B1PB1N2/P4PPP/3RR1K1 b - - 2 19","m":["h5f3","e1e7","c6e7","a4d7","e8d7","d3f5","d7e8","f5d7","e8f8","a3e7"],"r":1600,"t":["mate3","sacrifice"],"ph":"mid","pro":"The Evergreen Game","who":"Adolf Anderssen vs. Jean Dufresne, Berlin 1852","x":{"h":"Black just took your knight with …Qxf3. A pro doesn’t panic about lost material. They check for checks, and you have a long chain of them.","s":["👉 Rxe7+!: check! Black takes back with the knight.","👉 Qxd7+!!: the queen sacrifice. Black’s king takes the queen.","👉 Bf5+: check again, and the king steps back.","👉 Bd7+: check once more.","👉 Bxe7#: CHECKMATE!"],"f":"A chain of checks is forcing: the other side has almost no choices, so you can see the whole line ahead. Look for it when their king is stuck in the middle."},"id":"pro_evergreen"},"pro_fischer":{"f":"r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3RK2R w K - 2 17","m":["e1f1","g4e6","c5b6","e6c4","f1g1","c3e2","g1f1","e2d4"],"r":1800,"t":["sacrifice","combo"],"ph":"mid","pro":"The Game of the Century","who":"Donald Byrne vs. 13-year-old Bobby Fischer, New York 1956","x":{"h":"White just played Kf1. Pros look at checks and captures first, but they also look for QUIET moves that make several threats at once. Look at what is loose: the bishop on c4, the pawn on d4, and the king!","s":["👉 Be6!!: a quiet move. It attacks the bishop on c4 and offers the queen. If White takes the queen (Bxb6)…","👉 Bxc4+: check! Black keeps attacking.","👉 Ne2+ and Nxd4+: the knight keeps checking and picking up material. In the real game, Black gave up the queen but got a rook, two bishops and a pawn for it, and won."],"f":"Pros look at checks and captures first, but they also look for quiet moves that make several threats at once. Ask: what does my move attack, and what can’t they handle?"},"id":"pro_fischer"}};
+  var PV = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 100 }, PNAME2 = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' }, PICON = { P: '♟️', N: '🐴', B: '🧎', R: '🏰', Q: '👑', K: '🤴' };
+  var FILES = 'abcdefgh';
+  function sqOf(i) { return FILES.charAt(i % 8) + (8 - Math.floor(i / 8)); }
+  function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function flipFen(fen) { var f = fen.split(' '); f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-'; return f.join(' '); }
+  function pieceMap(E) { var pcs = E.pieces(), o = {}; for (var i = 0; i < 64; i++) if (pcs[i]) o[sqOf(i)] = pcs[i]; return o; }
+  // Look at a position (the player is to move): their threats, and every check and capture the player has
+  function analyse(view, fen) {
+    var me = fen.split(' ')[1], A = { me: me, checks: [], caps: [], inCheck: false, dangers: [], mate: null, attacked: {}, mine: [] };
+    var E = view([], fen), PM = pieceMap(E), mv = E.moves().map(function (m) { return { from: m.from, to: m.to, uci: m.uci, cap: !!m.capture }; });
+    A.inCheck = E.inCheck();
+    mv.forEach(function (m) {
+      var r = E.move(m.uci); if (!r) return;
+      var chk = E.inCheck(), mate = E.status() === 'checkmate'; E.undo();
+      if (m.cap || chk) A.checks.push({ uci: m.uci, san: r.san, cap: m.cap, chk: chk, mate: mate });
+    });
+    for (var sq in PM) if (PM[sq].charAt(0) === me && PM[sq].charAt(1) !== 'K') A.mine.push({ sq: sq, pc: PM[sq] });
+    // now flip the turn: what could THEY do if it were their move?
+    var O = view([], flipFen(fen)), omv = O.moves().map(function (m) { return { from: m.from, to: m.to, uci: m.uci, cap: !!m.capture, piece: m.piece }; }), seen = {};
+    omv.forEach(function (m) {
+      var tg = PM[m.to];
+      var r = O.move(m.uci); if (!r) return;
+      var mate = O.status() === 'checkmate', rec = false;
+      if (!mate && m.cap && tg && tg.charAt(0) === me && tg.charAt(1) !== 'K') rec = O.moves().some(function (x) { return x.to === m.to && x.capture; });
+      var san = r.san; O.undo();
+      if (mate && !A.mate) A.mate = { uci: m.uci, san: san };
+      if (m.cap && tg && tg.charAt(0) === me && tg.charAt(1) !== 'K') {
+        A.attacked[m.to] = 1;
+        var bad = !rec || PV[m.piece] < PV[tg.charAt(1)];
+        if (bad) { var old = seen[m.to]; if (!old || PV[m.piece] < PV[old.by]) seen[m.to] = { sq: m.to, pc: tg, by: m.piece, san: san, uci: m.uci, free: !rec }; }
+      }
+    });
+    for (var k in seen) A.dangers.push(seen[k]);
+    A.dangers.sort(function (a, b) { return PV[b.pc.charAt(1)] - PV[a.pc.charAt(1)]; });
+    return A;
+  }
+  function nm(pc, sq) { return PNAME2[pc.charAt(1)] + ' on ' + sq; }
+  function q1Build(A) {
+    var o = [], real = [];
+    if (A.inCheck) {
+      o.push({ t: '👑 My king is in check!', ok: true });
+      shuf(A.mine.filter(function (x) { return !A.attacked[x.sq]; })).slice(0, 2).forEach(function (x) { o.push({ t: PICON[x.pc.charAt(1)] + ' My ' + nm(x.pc, x.sq), ok: false }); });
+      o.push({ t: '✅ Nothing is in danger', ok: false });
+      return { opts: shuf(o), why: '⚠️ Your king is in CHECK. That comes first: you must get out of check before anything else.' };
+    }
+    if (A.mate) o.push({ t: '👑 My king (they threaten checkmate!)', ok: true });
+    A.dangers.slice(0, 2).forEach(function (d) { o.push({ t: PICON[d.pc.charAt(1)] + ' My ' + nm(d.pc, d.sq), ok: true }); });
+    var good = o.length, spare = shuf(A.mine.filter(function (x) { return !A.attacked[x.sq]; }));
+    for (var i = 0; i < spare.length && o.length < (good ? 3 : 3); i++) o.push({ t: PICON[spare[i].pc.charAt(1)] + ' My ' + nm(spare[i].pc, spare[i].sq), ok: false });
+    o.push({ t: '✅ No, nothing of mine is in danger', ok: !good });
+    var why;
+    if (!good) why = '✅ Right! They have no capture that wins something from you. Pieces that are guarded, or that only trade evenly, are safe.';
+    else {
+      var bits = [];
+      if (A.mate) bits.push('they threaten ' + A.mate.san + ', which is CHECKMATE');
+      A.dangers.forEach(function (d) { bits.push('their ' + PNAME2[d.by] + ' could play ' + d.san + ' and win your ' + PNAME2[d.pc.charAt(1)] + (d.free ? ' for free (nothing guards it)' : ' (you’d lose more than you gain)')); });
+      why = 'Yes: ' + bits.join('; and ') + '.';
+    }
+    return { opts: shuf(o), why: why };
+  }
+  function q2Build(A) {
+    var n = A.checks.length, step = n >= 10 ? 3 : n >= 5 ? 2 : 1, s = {}; s[n] = 1;
+    var cand = [n + step, n - step, n + 2 * step, n - 2 * step, n + 1];
+    for (var i = 0; i < cand.length && Object.keys(s).length < 3; i++) if (cand[i] >= 0 && !s[cand[i]]) s[cand[i]] = 1;
+    var nums = shuf(Object.keys(s).map(Number));
+    return { opts: nums.map(function (x) { return { t: x + (x === 1 ? ' move' : ' moves'), ok: x === n }; }), n: n };
+  }
+  function thinkStart(z, ctx) {
+    var fen = ctx.G.fen(), A = analyse(ctx.view, fen), p = z.p;
+    var th = { step: 1, stage: 'ask', A: A, q1: q1Build(A), q2: q2Build(A), pro: !!p.pro, got: {}, skipped: false, last: ctx.game.sans && ctx.game.sans.length ? ctx.game.sans[ctx.game.sans.length - 1] : '' };
+    return th;
+  }
+  function thkData(S) { S.think = S.think || { n: 0, a: 0, b: 0, pro: 0 }; return S.think; }
+  function thinkTip(z, head, cbox, ctxG) {
+    var th = z.th, A = th.A, p = z.p, h = head + '<div class="fvx-th">';
+    var bar = ['👀 LOOK', '📝 LIST', '🎯 PICK'].map(function (s, i) { return '<span class="fvx-ths' + (i + 1 === th.step ? ' on' : i + 1 < th.step ? ' done' : '') + '">' + s + '</span>'; }).join('');
+    h += '<div class="fvx-thbar">' + bar + '</div>';
+    if (th.step === 1 && th.stage === 'ask') {
+      if (th.pro) h += '<div class="fvx-pro"><b>🏆 ' + esc(p.pro) + '</b><small>' + esc(p.who) + '</small><p>' + esc(p.x.h) + '</p></div>';
+      else h += '<p class="fvx-thn">' + (th.last ? 'Their last move: <b>' + esc(th.last) + '</b>. ' : '') + 'You are ' + (A.me === 'w' ? 'White' : 'Black') + '.</p>';
+    }
+    var q = th.step === 1 ? th.q1 : th.q2;
+    h += '<p class="fvx-thq">' + (th.step === 1 ? '👀 <b>LOOK:</b> Is any of YOUR pieces in danger? What are they threatening?' : '📝 <b>LIST:</b> How many CHECKS and CAPTURES can you make? (Count them all!)') + '</p>';
+    q.opts.forEach(function (o, i) {
+      var cls = 'fvx-thb' + (th.stage === 'fb' ? (o.ok ? ' yes' : th.got[th.step] === i ? ' no' : ' dim') : '');
+      h += '<button type="button" class="' + cls + '" data-thk="a:' + i + '"' + (th.stage === 'fb' ? ' disabled' : '') + '>' + esc(o.t) + '</button>';
+    });
+    if (th.stage === 'fb') {
+      var right = q.opts[th.got[th.step]].ok;
+      h += '<p class="fvx-thf ' + (right ? 'good' : 'bad') + '">' + (right ? '✅ ' : '❌ ') + esc(th.step === 1 ? q.why : listText(A, th)) + '</p>';
+      h += '<button type="button" class="btn slim" data-thk="n">' + (th.step === 1 ? '▶ Next: LIST' : '▶ Next: PICK your move') + '</button>';
+    } else h += '<button type="button" class="chs-link fvx-thskip" data-thk="skip">Skip the steps ⏭️</button>';
+    return h + '</div>';
+  }
+  function listText(A, th) {
+    var s = A.checks.map(function (c) { return c.san; });
+    return 'There ' + (s.length === 1 ? 'is 1' : 'are ' + s.length) + ': ' + (s.length ? s.slice(0, 14).join('  ') + (s.length > 14 ? ' …' : '') : 'none') + '. A pro writes these down in their head FIRST, because the winning move is very often a check or a capture. (The green arrows show them.)';
+  }
+  function thinkAct(z, cmd, ctx) {
+    var th = z.th, g = ctx.game; if (!th) return;
+    var D = thkData(ctx.S);
+    function go3() {
+      th.step = 3; th.stage = 'ask'; g.arrows = null; g.busy = false; z.t0 = Date.now();
+      z.msg = (th.pro ? '🏆 Now PICK the pro’s move! ' : '🎯 Now PICK your move! ') + 'Look at your checks and captures first, then make sure your move is safe.';
+      ctx.render();
+    }
+    if (cmd === 'skip') { th.skipped = true; go3(); return; }
+    if (cmd === 'n') {
+      if (th.stage !== 'fb') return;
+      if (th.step === 1) { th.step = 2; th.stage = 'ask'; g.arrows = null; ctx.render(); } else go3();
+      return;
+    }
+    if (cmd.indexOf('a:') === 0 && th.stage === 'ask') {
+      var i = +cmd.slice(2), q = th.step === 1 ? th.q1 : th.q2, o = q.opts[i]; if (!o) return;
+      th.got[th.step] = i; th.stage = 'fb';
+      if (th.step === 1) { D.n++; if (o.ok) D.a++; } else if (o.ok) D.b++;
+      if (ctx.sound) ctx.sound(o.ok ? 'right' : 'wrong');
+      var A = th.A, arr = [];
+      if (th.step === 1) {
+        if (A.mate) arr.push('~' + A.mate.uci);
+        A.dangers.slice(0, 3).forEach(function (d) { arr.push('~' + d.uci); });
+      } else A.checks.slice(0, 6).forEach(function (c) { arr.push(c.uci); });
+      g.arrows = arr.length ? arr : null;
+      ctx.save(); ctx.render();
+    }
+  }
+  function thinkRecap(z) {
+    var th = z.th; if (!th) return '';
+    var ok = !z.failed && !z.hints && !z.shown, r1 = th.skipped ? '⏭️ skipped' : th.q1.opts[th.got[1]] && th.q1.opts[th.got[1]].ok ? '✅' : '❌', r2 = th.skipped ? '⏭️ skipped' : th.q2.opts[th.got[2]] && th.q2.opts[th.got[2]].ok ? '✅' : '❌';
+    var h = '<div class="fvx-recap"><b>🧠 Your pro routine</b><p>👀 LOOK ' + r1 + ' · 📝 LIST ' + r2 + ' · 🎯 PICK ' + (ok ? '✅' : z.shown ? '👀 shown' : '🟡 with help') + '</p>';
+    if (th.pro) h += '<p class="fvx-thn"><b>🏆 ' + esc(z.p.pro) + '</b><br><small>' + esc(z.p.who) + '</small></p>';
+    return h + '</div>';
+  }
+  function thinkEnd(c, q, H) {
+    var n = q.res.filter(function (r) { return r.ok; }).length, D = thkData(H.S);
+    c.appendChild(H.mk('div', 'chs-big', '🧠'));
+    c.appendChild(H.mk('h3', null, 'Nice thinking!'));
+    c.appendChild(H.mk('p', null, 'You found the best move with no help in ' + n + ' of ' + q.res.length + ' positions. The more you practice LOOK → LIST → PICK, the more it becomes a habit, just like the pros.'));
+    if (D.n) c.appendChild(H.mk('p', 'fvx-thn', '📊 All time: LOOK right ' + D.a + ' of ' + D.n + ' · LIST right ' + D.b + ' of ' + D.n));
+    var b = H.mk('button', 'btn', '🎯 Practice 8 new positions'); b.type = 'button'; b.id = 'chs-thkAgain'; b.addEventListener('click', function () { H.go(H.mix(8)); }); c.appendChild(b);
+    var h = H.mk('button', 'btn ghost', '🧠 Think Like a Pro menu'); h.type = 'button'; h.addEventListener('click', H.hub); c.appendChild(h);
+  }
+  function thinkHub(H) {
+    var D = thkData(H.S);
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      c.appendChild(H.mk('div', 'chs-big', '🧠'));
+      c.appendChild(H.mk('h3', null, 'Think Like a Pro'));
+      var r = H.mk('div', 'fvx-rout');
+      r.innerHTML = '<p>Strong players don’t just “see” a move. They run the same quick routine <b>every single move</b>:</p><div class="fvx-rs"><b>👀 1. LOOK</b><span>What did they just do? What are they threatening? Is any of MY pieces in danger?</span></div><div class="fvx-rs"><b>📝 2. LIST</b><span>Write down every <b>check</b>, <b>capture</b> and <b>threat</b> I can make. The best move is hiding in that list.</span></div><div class="fvx-rs"><b>🎯 3. PICK</b><span>Choose the best one, then ask: “What can they do back?” (a blunder check).</span></div>';
+      c.appendChild(r);
+      c.appendChild(H.mk('p', 'chs-imph', '🏆 Pro moments: watch how the greats used it'));
+      c.appendChild(H.mk('p', 'fvx-thn', 'Five famous games. You are the winner: run the routine, then find the move that made history.'));
+      var ids = Object.keys(PRO);
+      var all = H.mk('button', 'btn', '🏆 Play all 5 pro moments'); all.type = 'button'; all.id = 'chs-thkPro'; all.addEventListener('click', function () { H.go(ids); }); c.appendChild(all);
+      ids.forEach(function (id, i) {
+        var b = H.mk('button', 'chs-friend fvx-prob', ''); b.type = 'button'; b.setAttribute('data-pro', id);
+        b.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">' + (i + 1) + '</span><span><b>' + esc(PRO[id].pro) + '</b><small>' + esc(PRO[id].who) + '</small></span>';
+        b.addEventListener('click', function () { H.go([id]); }); c.appendChild(b);
+      });
+      c.appendChild(H.mk('p', 'chs-imph', '🎯 Practice: lots of different positions'));
+      c.appendChild(H.mk('p', 'fvx-thn', 'Free pieces, forks, mates, back-rank tricks, sacrifices… each one starts with LOOK and LIST.'));
+      var pr = H.mk('button', 'btn', '🎯 Practice 8 mixed positions'); pr.type = 'button'; pr.id = 'chs-thkMix'; pr.addEventListener('click', function () { H.go(H.mix(8)); }); c.appendChild(pr);
+      var pr2 = H.mk('button', 'btn ghost', '🎯 Practice 20 positions (a long session)'); pr2.type = 'button'; pr2.id = 'chs-thkMix20'; pr2.addEventListener('click', function () { H.go(H.mix(20)); }); c.appendChild(pr2);
+      if (D.n) c.appendChild(H.mk('p', 'fvx-thn', '📊 So far: LOOK right ' + D.a + ' of ' + D.n + ' · LIST right ' + D.b + ' of ' + D.n));
+      var no = H.mk('button', 'btn ghost', 'Back'); no.type = 'button'; no.addEventListener('click', H.closeCard); c.appendChild(no);
+    });
+  }
   var st = document.createElement('style');
   st.textContent = '.fvx-rep{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;background:var(--panel-2)}.fvx-rep>b{font-family:var(--font-display)}.fvx-line{font-size:.92rem;font-variant-numeric:tabular-nums}.fvx-line b{color:var(--accent)}.fvx-rep small{color:var(--muted)}.fvx-pur{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 8px;cursor:pointer}.fvx-pur.no{opacity:.45;text-decoration:line-through;cursor:default}.fvx-pur.yes{border-color:#35d07f;background:rgba(53,208,127,.18);font-weight:700}.fvx-purmsg{min-height:1.4em;font-weight:700;margin:4px 0 0}.fvx-trb{max-width:300px;margin:0 auto 10px}.fvx-trn{color:var(--muted);margin:0 0 8px}.fvx-trrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.fvx-tra{font:inherit;color:var(--fg);background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:9px 4px;cursor:pointer;display:grid;gap:2px}.fvx-tra small{color:var(--muted);font-size:.75rem}.fvx-tra.yes{border-color:#35d07f;background:rgba(53,208,127,.2)}.fvx-tra.no{border-color:#ff6b6b;background:rgba(255,107,107,.18)}.fvx-trmsg{text-align:left;font-size:.93rem;line-height:1.45;min-height:1.4em}';
   st.textContent += '.fvx-next{font-weight:700;font-size:1.05rem;margin:6px 0}.fvx-learn{margin:10px 0 4px;color:var(--muted);font-size:.9rem}.fvx-lesson{text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 5px;background:var(--panel-2);font-size:.92rem}#chs-tools .chs-tool{min-width:0}';
+  st.textContent += '.fvx-th{text-align:left;display:grid;gap:7px;margin:6px 0}.fvx-thbar{display:flex;gap:6px;flex-wrap:wrap}.fvx-ths{font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.fvx-ths.on{background:var(--accent);color:#000;border-color:var(--accent)}.fvx-ths.done{color:#35d07f;border-color:#35d07f}.fvx-pro{border:1px solid #f59e0b;background:rgba(245,158,11,.12);border-radius:12px;padding:8px 11px}.fvx-pro small{display:block;color:var(--muted)}.fvx-pro p,.fvx-thn{margin:4px 0 0;font-size:.92rem}.fvx-thq{margin:2px 0;font-size:1rem}.fvx-thb{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.fvx-thb.yes{border-color:#35d07f;background:rgba(53,208,127,.2);font-weight:700}.fvx-thb.no{border-color:#ff6b6b;background:rgba(255,107,107,.18)}.fvx-thb.dim{opacity:.5}.fvx-thf{margin:2px 0;font-size:.92rem;line-height:1.45}.fvx-thf.good{color:#1fa463}.fvx-thf.bad{color:#d64545}.fvx-thskip{justify-self:start}.fvx-recap{text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin:6px 0;background:var(--panel-2)}.fvx-recap p{margin:3px 0}.fvx-rout{text-align:left;margin:0 0 8px}.fvx-rs{display:grid;gap:2px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 6px;background:var(--panel-2)}.fvx-rs span{font-size:.92rem;color:var(--muted)}.fvx-prob{margin:0 0 6px}';
   document.head.appendChild(st);
-  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book, help: help, purpose: purpose, trades: trades, tradeData: TRADES };
+  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book, help: help, purpose: purpose, trades: trades, tradeData: TRADES, pro: PRO, thinkStart: thinkStart, thinkTip: thinkTip, thinkAct: thinkAct, thinkRecap: thinkRecap, thinkEnd: thinkEnd, thinkHub: thinkHub, thinkAnalyse: analyse };
 
   // ---- Lifetimes: taxes, and food + water, every year ----
   window.fvLifeYear = function (L, o) {
@@ -34983,7 +35154,7 @@
       }
       if (game.mode === 'pz') {
         var z = game.pz, fl3 = game.flash && Date.now() < game.flashT ? game.flash : '';
-        t = game.show ? '🤖🆚🤖 Watch the bots…' : fl3 || (z.done ? (z.shown ? '👀 Solution' : '✅ Solved!') : game.busy ? '👀 Their move…' : '🧩 ' + (game.you === 'w' ? 'White' : 'Black') + ' to move: find the best move!');
+        t = game.show ? '🤖🆚🤖 Watch the bots…' : fl3 || (z.done ? (z.shown ? '👀 Solution' : '✅ Solved!') : game.busy ? (z.th && z.th.step < 3 ? '🧠 Think first: LOOK, then LIST' : '👀 Their move…') : '🧩 ' + (game.you === 'w' ? 'White' : 'Black') + ' to move: find the best move!');
         el.textContent = t; el.className = cls + (/^✅/.test(t) ? ' win' : /^❌/.test(t) ? ' lose' : '');
         $('after').hidden = true; return;
       }
@@ -35461,6 +35632,7 @@
       else if (e.target.closest('[data-pwbcancel]') && game && game.pw) pwCancelBankai();
       else if (e.target.closest('[data-precancel]')) preCancel('⏩ Premove canceled.');
       else if (e.target.closest('[data-peek]') && game && game.vr) { var pk = game.vr.peek = { c: G.turn(), until: Date.now() + 2000 }; render(); setTimeout(function () { if (game && game.vr && game.vr.peek === pk) { game.vr.peek = null; render(); } }, 2050); }   // 👀 2 seconds
+      else if (e.target.closest('[data-thk]') && game && game.mode === 'pz' && game.pz.th) window.fvRep.thinkAct(game.pz, e.target.closest('[data-thk]').getAttribute('data-thk'), thinkCtx());   // 🧠
       else if (e.target.closest('[data-pznext]') && game && game.mode === 'pz') pzNext();   // 🧩
       else if (e.target.closest('[data-pzagain]') && game && game.mode === 'pz') { var q0 = game.pz.q; q0.res.pop(); q0.forced = game.pz.id; q0.again = true; pzStart(q0); }
       else if (e.target.closest('[data-pzshow]') && game && game.mode === 'pz') pzShow();
@@ -37664,7 +37836,7 @@
     var PZ_PH = { open: ['🚀', 'Opening'], mid: ['⚔️', 'Middlegame'], end: ['🏁', 'Endgame'] };
     var PZ_STAGES = 15, pzTick = null;
     function pzData() { S.pz = S.pz || { r: 600, n: 0, won: 0, streak: 0, best: 0, done: {}, stage: 1, stages: {}, train: { days: 0, last: '', best: 0 } }; if (S.pz.replays == null) S.pz.replays = true; return S.pz; }
-    function pzById(id) { return CHESS_PUZ[id]; }
+    function pzById(id) { return typeof id === 'string' && window.fvRep && window.fvRep.pro ? window.fvRep.pro[id] : CHESS_PUZ[id]; }
     function pzLen(p) { return p.m.length / 2; }   // how many moves YOU make
     function pzGoal(p, stage) { return Math.round(15 + 18 * pzLen(p) + (stage ? stage * 6 : (p.r - 400) / 25)); }   // ⏱️ a think-time goal (seconds): short early, longer for hard ones
     function pzPick(filter, near, avoid) {   // a puzzle you haven't solved, close to a rating
@@ -37772,10 +37944,13 @@
       var my = token;
       lessonTm = setTimeout(function () {   // their move first (the mistake you get to punish)
         if (my !== token || !game || game.mode !== 'pz') return;
-        var x = applyMove(p.m[0]); game.pz.step = 1; game.busy = false; game.pz.t0 = Date.now(); render(x);
+        var x = applyMove(p.m[0]); game.pz.step = 1; game.busy = false; game.pz.t0 = Date.now();
+        if (q.kind === 'think' && window.fvRep && window.fvRep.thinkStart) { game.pz.th = window.fvRep.thinkStart(game.pz, thinkCtx()); game.busy = game.pz.th.step < 3; game.pz.t0 = game.busy ? 0 : Date.now(); }   // 🧠 LOOK + LIST before you may move
+        render(x);
         clearInterval(pzTick); pzTick = setInterval(pzClock, 1000);
       }, game.pz.retry ? 250 : 650);
     }
+    function thinkCtx() { return { view: viewAt, G: G, game: game, S: S, save: save, render: render, sound: sound }; }
     function pzClock() {
       var el = document.getElementById('chs-pzclock');
       if (!game || game.mode !== 'pz' || !el) { if (!game || game.mode !== 'pz') clearInterval(pzTick); return; }
@@ -37825,13 +38000,14 @@
       var helped = !!(z.hints || z.shown), oneGuess = !helped && (z.wrongs || 0) === 1;   // 🤷 one wrong guess (even if you watched the bots) is forgiven: no Elo lost
       if (z.retry) z.rated = true;   // (a second try doesn't change your rating)
       z.done = true; z.secs = secs; clearInterval(pzTick);
-      if (!z.rated && z.q.kind !== 'path') {   // ⭐ rating change (only the first try counts)
+      if (!z.rated && z.q.kind !== 'path' && z.q.kind !== 'think') {   // ⭐ rating change (only the first try counts)
         z.rated = true;
         var K = d.n < 20 ? 48 : 28, exp = 1 / (1 + Math.pow(10, (z.p.r - d.r) / 400)), sc = clean ? 1 : 0;
         z.dr = oneGuess ? 0 : Math.round(K * (sc - exp)); d.r = Math.max(100, d.r + z.dr); d.n++;
         if (oneGuess) z.forgiven = true;
       }
-      if (clean) { d.won++; d.streak++; d.best = Math.max(d.best, d.streak); d.done[z.id] = 1; sound('win'); } else { d.streak = 0; }
+      if (z.q.kind === 'think') { if (clean) { d.done[z.id] = 1; sound('win'); if (z.p.pro) { S.think = S.think || {}; S.think.pro = (S.think.pro || 0) + 1; } } }   // 🧠 practice: no rating, no streak
+      else if (clean) { d.won++; d.streak++; d.best = Math.max(d.best, d.streak); d.done[z.id] = 1; sound('win'); } else { d.streak = 0; }
       z.q.res.push({ id: z.id, ok: clean, secs: secs, ph: z.p.ph });
       save();
     }
@@ -37866,7 +38042,8 @@
     }
     function pzTip() {
       var z = game.pz, p = z.p, q = z.q, tags = p.t.map(function (t) { return PZ_TH[t] ? PZ_TH[t][0] + ' ' + PZ_TH[t][1] : ''; }).filter(Boolean).join(' · ');
-      var head = '<span class="chs-tour">' + (q.kind === 'path' ? '🪜 Stage ' + q.stage + ': ' + PZ_PLAN[q.stage - 1].e + ' ' + PZ_PLAN[q.stage - 1].n + ' · ' + (q.i + 1) + ' of ' + q.list.length : q.kind === 'train' ? '🏋️ Training ' + (q.i + 1) + ' of ' + q.list.length + ' · ' + PZ_PH[p.ph][0] + ' ' + PZ_PH[p.ph][1] : '⭐ Rated · ' + pzData().r) + '</span>';
+      var head = '<span class="chs-tour">' + (q.kind === 'think' ? '🧠 Think Like a Pro · ' + (q.i + 1) + ' of ' + q.list.length + (p.pro ? ' · 🏆 Pro moment' : '') : q.kind === 'path' ? '🪜 Stage ' + q.stage + ': ' + PZ_PLAN[q.stage - 1].e + ' ' + PZ_PLAN[q.stage - 1].n + ' · ' + (q.i + 1) + ' of ' + q.list.length : q.kind === 'train' ? '🏋️ Training ' + (q.i + 1) + ' of ' + q.list.length + ' · ' + PZ_PH[p.ph][0] + ' ' + PZ_PH[p.ph][1] : '⭐ Rated · ' + pzData().r) + '</span>';
+      if (z.th && !z.done && z.th.step < 3) return window.fvRep.thinkTip(z, head, cbox);   // 🧠 LOOK / LIST first
       if (!z.done) {
         return head + ' <span class="chs-pzclock" id="chs-pzclock">⏱️ 0:00</span>' + cbox(z.msg || (game.busy ? '👀 Watch their move…' : '♟️ ' + (game.you === 'w' ? 'White' : 'Black') + ' to move. ' + (pzLen(p) > 1 ? 'This one takes ' + pzLen(p) + ' moves. ' : '') + 'Find the best move!')) +
           (game.busy ? '' : (z.wrong && z.wrong.reply && pzData().replays ? '<button type="button" class="btn slim ghost chs-demogo" id="chs-pzDemo" data-pzdemo="1">🤖🆚🤖 Watch the bots play my move out (optional)</button>' : '') + '<button type="button" class="btn slim ghost" id="chs-pzShow" data-pzshow="1">👀 Show me the answer</button>');
@@ -37874,11 +38051,25 @@
       var ok = !z.failed && !z.hints && !z.shown, goal = pzGoal(p, q.stage);
       return head + cbox((ok ? '✅ Solved' + (z.secs <= goal ? ' in ' + z.secs + 's, under the ⏱️ goal! ⭐' : ' in ' + z.secs + 's!') : z.shown ? '👀 Here’s the answer.' : '✅ You got there (with help)!') +
         (z.forgiven ? ' 🤷 Just one wrong guess, so you didn’t lose any rating.' : z.shown && z.dr != null ? ' 👀 You used “Show me the answer”, so your rating went down.' : '') + (z.dr != null ? ' Puzzle rating ' + (z.dr >= 0 ? '+' : '') + z.dr + ' → ' + pzData().r + '.' : '') + (ok && pzData().streak > 1 ? ' 🔥 ' + pzData().streak + ' in a row!' : '')) +
-        '<p class="chs-pztags">🏷️ ' + esc(tags) + ' · ' + PZ_PH[p.ph][0] + ' ' + PZ_PH[p.ph][1] + ' · rated ' + p.r + '</p>' + pzWhyHtml(p) +
+        '<p class="chs-pztags">🏷️ ' + esc(tags) + ' · ' + PZ_PH[p.ph][0] + ' ' + PZ_PH[p.ph][1] + ' · rated ' + p.r + '</p>' + (z.th ? window.fvRep.thinkRecap(z) : '') + pzWhyHtml(z.th && z.th.pro ? { x: { s: p.x.s, a: p.x.a, f: p.x.f } } : p) +
         '<div class="chs-row"><button type="button" class="btn" id="chs-pzNext" data-pznext="1">▶ Next puzzle</button><button type="button" class="btn ghost" id="chs-pzAgain" data-pzagain="1">🔁 Try again</button></div>' +
         (G.status() || !pzData().replays ? '' : '<button type="button" class="btn slim ghost chs-demogo" id="chs-pzPlay" data-pzplay="1">🤖🆚🤖 Watch the bots play on from here (optional)</button>');
     }
     function pzNext() { var q = game.pz.q; q.i++; q.retry = null; pzStart(q); }
+    window.fvThink = {   // 🧠 Think Like a Pro: positions to practice on
+      mix: function (n) {   // a mix of easy-to-medium puzzles, different themes, so every position feels new
+        var d = pzData(), used = {}, list = [], themes = ['hanging', 'fork', 'mate1', 'backrank', 'winmaterial', 'sacrifice', 'mate2', 'promote'], guard = 0;
+        while (list.length < n && guard++ < n * 6) {
+          var t = themes[list.length % themes.length], id = pzPick(function (p) { return has(p, t) && p.r <= 1300 && mv(p) <= 2; }, Math.min(1100, d.r + 100), used);
+          if (id == null) id = pzPick(function (p) { return p.r <= 1300 && mv(p) <= 2; }, Math.min(1100, d.r + 100), used);
+          if (id == null) break;
+          used[id] = 1; list.push(id);
+        }
+        return list;
+      },
+      go: function (list) { if (list && list.length) pzStart({ kind: 'think', list: list }); },
+      hub: function () { window.fvRep.thinkHub({ openCard: openCard, mk: mk, closeCard: closeCard, S: S, go: window.fvThink.go, mix: window.fvThink.mix }); }
+    };
     function pzDemo() {   // 🤖🆚🤖 your wrong move, played out by two bots: SEE why it doesn't work
       var z = game.pz, w = z.wrong; if (!w || game.busy) return;
       game.arrows = null;
@@ -37895,6 +38086,7 @@
       openCard(function (c) {
         c.classList.add('chs-wide');
         if (q.kind === 'train') { trainSummary(c, q); return; }
+        if (q.kind === 'think') { window.fvRep.thinkEnd(c, q, { mk: mk, S: S, go: window.fvThink.go, mix: window.fvThink.mix, hub: window.fvThink.hub, closeCard: closeCard }); return; }
         c.appendChild(mk('div', 'chs-big', q.kind === 'path' && n >= 8 ? '⭐' : '🧩'));
         c.appendChild(mk('h3', null, q.kind === 'path' ? 'Stage ' + q.stage + (n >= 8 ? ' cleared!' : ' done') : 'Nice puzzling!'));
         c.appendChild(mk('p', null, 'You solved ' + n + ' of ' + q.res.length + ' with no help.' + (q.kind === 'path' ? (n >= 8 ? (q.stage < PZ_STAGES ? ' Stage ' + (q.stage + 1) + ' is open! Its puzzles are a bit longer, so take your time.' : ' You finished the whole path! 🏆') : ' Solve 8 of 10 to open the next stage. Try again!') : '')));
@@ -39582,6 +39774,7 @@
       vb.addEventListener('click', varMenu); m.appendChild(vb);
       if (window.fvRep) { var ob = mk('button', 'chs-friend'); ob.type = 'button'; ob.id = 'chs-repBtn'; ob.innerHTML = '<span class="chs-av" style="--hue:#0ea5e9">📖</span><span><b>Opening Counters</b><small>Every bot has favourite openings. Scout them, then beat them with the right counter!</small></span>'; ob.addEventListener('click', function () { window.fvRep.book(openCard, mk, closeCard); }); m.appendChild(ob); }
       if (window.fvRep && window.fvRep.trades) { var tb = mk('button', 'chs-friend'); tb.type = 'button'; tb.id = 'chs-tradeBtn'; tb.innerHTML = '<span class="chs-av" style="--hue:#22c55e">🔄</span><span><b>Trading School</b><small>The opening is over… now what? Learn which trades are good, even or bad after the Hippo, London, Caro-Kann and more.</small></span>'; tb.addEventListener('click', function () { window.fvRep.trades({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard }); }); m.appendChild(tb); }
+      if (window.fvRep && window.fvRep.thinkHub) { var kb = mk('button', 'chs-friend'); kb.type = 'button'; kb.id = 'chs-thinkBtn'; kb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🧠</span><span><b>Think Like a Pro</b><small>See how the greats think before they move, then practice the same routine in lots of different positions.</small></span>'; kb.addEventListener('click', function () { window.fvThink.hub(); }); m.appendChild(kb); }
       var kb = mk('button', 'chs-friend chs-bossb'); kb.type = 'button'; kb.id = 'chs-bossBtn';
       kb.innerHTML = '<span class="chs-av" style="--hue:#7c3aed">👑</span><span><b>Final Boss: King Kaos</b><small>' + (S.kaosWin ? '🏆 Beaten on ' + esc(S.kaosWin) + '! Try a harder level?' : 'The king who ate every rulebook. Can you beat him? (With or without your powers!)') + '</small></span>';
       kb.addEventListener('click', bossCard); m.appendChild(kb);
