@@ -17212,6 +17212,141 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   var st = document.createElement('style'); st.textContent = '.sch-col{display:grid;gap:8px;margin:8px 0}.sch-opt{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line,#ccc);background:var(--panel-2,var(--panel,#fff));color:inherit;font:inherit;cursor:pointer}.sch-opt.yes{border-color:#22c55e;background:rgba(34,197,94,.18)}.sch-opt.no{border-color:#ef4444;background:rgba(239,68,68,.18)}.sch-opt:disabled{opacity:1}'; document.head.appendChild(st);
 })();
 /*SCHOOL-END*/
+/*YM-START*/
+(function () {
+  var KEY = 'funvault-yourmove-v1', YS = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+  function saveY() { try { localStorage.setItem(KEY, JSON.stringify(YS)); } catch (e) {} }
+  var GL = { P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛', K: '♚' };
+  var ROUNDS = 5;
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function sq(i) { return String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8)); }
+  function idx(s) { return (8 - +s[1]) * 8 + (s.charCodeAt(0) - 97); }
+  function pickRand(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  function yourMove(H, L) {
+    var G = H.newEngine(), you = L.side, opp = you === 'w' ? 'b' : 'w';
+    G.reset ? G.reset() : G.load('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    L.line.forEach(function (st) { G.move(st[0]); });
+    var st = { n: 0, good: 0, great: 0, last: null, sel: null, busy: true, over: false, msg: '', best: null, results: [] };
+    var card, boardEl, msgEl, topEl;
+
+    function legal() { return G.moves(); }
+    function think(cb) {   // score every legal move for the side to move
+      var lm = legal().map(function (m) { return m.uci; });
+      if (!lm.length) { cb(null); return; }
+      setTimeout(function () { var r = G.review(lm, { depth: 8, time: 450 }); cb({ lm: lm, sc: r.scores }); }, 30);
+    }
+    function status() {
+      return G.status ? G.status() : '';
+    }
+    function draw() {
+      var pcs = window.fvRep.fenPcs(G.fen()), flip = you === 'b', h = '', targets = {};
+      if (st.sel) legal().forEach(function (m) { if (m.uci.slice(0, 2) === st.sel) targets[m.uci.slice(2, 4)] = 1; });
+      for (var r = 0; r < 8; r++) for (var f = 0; f < 8; f++) {
+        var rr = flip ? 7 - r : r, ff = flip ? 7 - f : f, i = rr * 8 + ff, s = sq(i), p = pcs[i];
+        var cls = 'ym-sq ' + ((rr + ff) % 2 ? 'dk' : 'lt') + (st.sel === s ? ' sel' : '') + (st.last && (st.last[0] === s || st.last[1] === s) ? ' last' : '') + (st.best && (st.best[0] === s || st.best[1] === s) ? ' best' : '') + (targets[s] ? ' tg' : '');
+        h += '<button type="button" class="' + cls + '" data-sq="' + s + '" aria-label="' + s + '">' + (p ? '<span class="ym-p ' + (p.charAt(0) === 'w' ? 'w' : 'b') + '">' + GL[p.charAt(1)] + '</span>' : '') + (targets[s] ? '<i></i>' : '') + '</button>';
+      }
+      boardEl.innerHTML = h;
+      Array.prototype.forEach.call(boardEl.children, function (b) { b.addEventListener('click', function () { tap(b.getAttribute('data-sq')); }); });
+    }
+    function setMsg(t) { msgEl.innerHTML = t; }
+    function tap(s) {
+      if (st.busy || st.over) return;
+      var pcs = window.fvRep.fenPcs(G.fen()), p = pcs[idx(s)];
+      if (st.sel) {
+        var cand = legal().filter(function (m) { return m.uci.slice(0, 4) === st.sel + s; });
+        if (cand.length) { var u = cand.filter(function (m) { return m.uci.length === 5 && m.uci[4] === 'q'; })[0] || cand[0]; play(u.uci); return; }
+      }
+      st.sel = p && p.charAt(0) === you ? (st.sel === s ? null : s) : null; draw();
+    }
+    function play(uci) {   // your decision: the engine says how good it was
+      st.busy = true; st.sel = null; setMsg('🤔 Let me think about your move…'); draw();
+      think(function (a) {
+        var best = Math.max.apply(null, a.sc), k = a.lm.indexOf(uci), mine = a.sc[k], loss = best - mine, bi = a.sc.indexOf(best), bu = a.lm[bi];
+        var san = G.sanOf(uci), bsan = G.sanOf(bu), res;
+        if (loss <= 35) { res = 'great'; st.great++; st.good++; } else if (loss <= 110) { res = 'good'; st.good++; } else res = 'miss';
+        st.results.push(res); st.n++;
+        var played = uci;
+        if (res === 'miss') { played = bu; }   // the best move is played for you so the game goes on
+        G.move(played); st.last = [played.slice(0, 2), played.slice(2, 4)]; st.best = res === 'miss' ? st.last : null;
+        topEl.textContent = 'Move ' + Math.min(st.n + (st.over ? 0 : 1), ROUNDS) + ' of ' + ROUNDS + ' · ⭐ ' + st.good;
+        var tx = res === 'great' ? '🌟 <b>' + esc(san) + '</b>: great move! ' : res === 'good' ? '👍 <b>' + esc(san) + '</b> is a good move. ' + (bsan !== san ? 'The very best was <b>' + esc(bsan) + '</b>. ' : '') : '❌ <b>' + esc(san) + '</b> isn’t the best here. The best was <b>' + esc(bsan) + '</b> (the green squares). I played it for you. ';
+        draw();
+        if (status() || st.n >= ROUNDS) { finish(tx); return; }
+        setMsg(tx + '<br>Now they move…'); setTimeout(oppMove, 900);
+      });
+    }
+    function oppMove() {
+      if (st.over) return;
+      var g0 = status(); if (g0) { finish(''); return; }
+      think(function (a) {
+        if (!a) { finish(''); return; }
+        var best = Math.max.apply(null, a.sc), ok = a.lm.filter(function (u, i) { return best - a.sc[i] <= 30; }), u = pickRand(ok);
+        var san = G.sanOf(u); G.move(u); st.last = [u.slice(0, 2), u.slice(2, 4)]; st.best = null;
+        draw();
+        if (status()) { finish('They played <b>' + esc(san) + '</b>. '); return; }
+        st.busy = false; setMsg('They played <b>' + esc(san) + '</b>.<br>👉 <b>Your move!</b> Tap a piece, then tap where it goes.');
+      });
+    }
+    function finish(pre) {
+      st.over = true; st.busy = true;
+      var stars = st.good >= ROUNDS ? 3 : st.good >= ROUNDS - 1 ? 2 : st.good >= 2 ? 1 : 0;
+      var k = L.id; YS[k] = Math.max(YS[k] || 0, st.good); saveY();
+      var more = H.mk('div', 'ym-end');
+      more.innerHTML = (pre || '') + '<br><b>' + (stars === 3 ? '🏆 Perfect!' : stars === 2 ? '🎉 Awesome!' : stars === 1 ? '👍 Nice try!' : '💪 Keep practicing!') + '</b> You played ' + st.good + ' of ' + st.n + ' moves well.';
+      msgEl.innerHTML = ''; msgEl.appendChild(more);
+      var again = H.mk('button', 'btn', '🔁 Try again'); again.type = 'button'; again.id = 'ym-again'; again.addEventListener('click', function () { yourMove(H, L); });
+      var back = H.mk('button', 'btn ghost', '📚 Pick another opening'); back.type = 'button'; back.addEventListener('click', function () { hub(H); });
+      msgEl.appendChild(again); msgEl.appendChild(back);
+    }
+    H.openCard(function (c) {
+      card = c; c.classList.add('chs-wide');
+      c.appendChild(H.mk('h3', null, '🎯 Your Move! ' + L.e + ' ' + L.n));
+      topEl = H.mk('p', 'fvx-trn', 'Move 1 of ' + ROUNDS + ' · ⭐ 0'); c.appendChild(topEl);
+      var plan = (L.plan || []).map(function (p) { return '• ' + esc(p[0]); }).join('<br>');
+      var pl = H.mk('div', 'fvx-rep'); pl.innerHTML = '<small><b>The opening is done. Now YOU decide!</b> There are no arrows. Think about your plan:<br>' + plan + '</small>'; c.appendChild(pl);
+      boardEl = H.mk('div', 'ym-board' + (you === 'b' ? ' flip' : '')); boardEl.id = 'ym-board'; c.appendChild(boardEl);
+      msgEl = H.mk('p', 'fvx-trmsg', ''); msgEl.id = 'ym-msg'; c.appendChild(msgEl);
+      var x = H.mk('button', 'chs-link', '✖ Close'); x.type = 'button'; x.addEventListener('click', H.closeCard); c.appendChild(x);
+    });
+    draw();
+    if (G.turn() === you) { st.busy = false; setMsg('👉 <b>Your move!</b> Tap a piece, then tap where it goes.'); }
+    else { setMsg('🤔 They are about to move…'); setTimeout(oppMove, 500); }
+  }
+
+  function hub(H) {
+    var list = H.openings.filter(function (L) { return !L.mate && L.line && L.line.length >= 4; });
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      c.appendChild(H.mk('div', 'chs-big', '🎯'));
+      c.appendChild(H.mk('h3', null, 'Your Move!'));
+      c.appendChild(H.mk('p', null, 'Pick an opening. You play it, then THEY move and YOU decide where to go. No arrows! I tell you if your move was great.'));
+      var wrap = H.mk('div', 'ym-list');
+      [['w', 'You play White ⚪'], ['b', 'You play Black ⚫']].forEach(function (s) {
+        wrap.appendChild(H.mk('h4', 'chs-acchd', s[1]));
+        list.filter(function (L) { return L.side === s[0]; }).sort(function (a, b) { return (H.learned(b) - H.learned(a)); }).forEach(function (L) {
+          var b = H.mk('button', 'chs-sugb'); b.type = 'button'; b.setAttribute('data-ym', L.id);
+          var best = YS[L.id];
+          b.innerHTML = '<span class="chs-sugn">' + L.e + ' <b>' + esc(L.n) + '</b></span><small>' + (H.learned(L) ? '✅ learned' : 'not learned yet') + (best != null ? ' · best: ' + best + ' of ' + ROUNDS : '') + '</small>';
+          b.addEventListener('click', function () { yourMove(H, L); }); wrap.appendChild(b);
+        });
+      });
+      c.appendChild(wrap);
+      var x = H.mk('button', 'btn ghost', 'Close'); x.type = 'button'; x.addEventListener('click', H.closeCard); c.appendChild(x);
+    });
+  }
+  window.fvRep.yourMove = yourMove; window.fvRep.yourMoveHub = hub;
+  var st = document.createElement('style');
+  st.textContent = '.ym-board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:360px;box-sizing:border-box;aspect-ratio:1;margin:8px auto;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.35)}' +
+    '.ym-sq{position:relative;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:min(9vw,34px);line-height:1;cursor:pointer}' +
+    '.ym-sq.lt{background:#f0d9b5}.ym-sq.dk{background:#b58863}.ym-sq.last{background:#cdd26a!important}.ym-sq.sel{background:#7fc8ff!important}.ym-sq.best{background:#6fdc8c!important}' +
+    '.ym-p.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}.ym-p.b{color:#111;text-shadow:0 0 1px #aaa}' +
+    '.ym-sq i{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,120,200,.55)}' +
+    '.ym-list{max-height:48vh;overflow:auto;margin:6px 0}.ym-end{margin:6px 0}.ym-end+button,#ym-msg .btn{margin:4px 4px 0 0}';
+  document.head.appendChild(st);
+})();
+/*YM-END*/
   </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
@@ -35401,7 +35536,147 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         ["f6d5", "Black takes with the knight."],
         ["f1d3", "Bishop to d3, aiming at Black’s king."],
         ["b8c6", "Black develops."],
-        ["e1g1", "Castle and get your king safe. Great position!"]] }
+        ["e1g1", "Castle and get your king safe. Great position!"]] },
+      { id: "viennagambit", e: "⚔️", n: "Vienna Gambit", side: "w", deadly: 1, d: "Play f4 on move 3 and rip open the center! A wild, fast attack that Black has to handle carefully.", plan: [["Take on e5 and bring out your knight to f3 and bishop to d3. Fast pieces!", "g1f3"], ["Break the center with d4 and castle quickly.", "d2d4"], ["Aim your bishops at Black’s king. Don’t block them with your own pawns!", "~d3h7"]], line: [
+        ["e2e4", "Pawn to e4."],
+        ["e7e5", "Black copies you."],
+        ["b1c3", "Knight to c3. This is the Vienna."],
+        ["g8f6", "Black develops."],
+        ["f2f4", "The Vienna Gambit! Attack e5 with your f-pawn."],
+        ["d7d5", "Black strikes back in the center. It’s the best answer."],
+        ["f4e5", "Take the pawn."],
+        ["f6e4", "Black takes e4 with the knight."],
+        ["g1f3", "Develop and protect the center."],
+        ["f8e7", "Black develops."],
+        ["d2d4", "Hit the center!"],
+        ["e8g8", "Black castles."],
+        ["f1d3", "Bishop to d3, aiming at the king."],
+        ["f7f5", "Black protects the knight."],
+        ["e5f6", "Take en passant! (a special pawn capture.)"],
+        ["e7f6", "Black takes back."],
+        ["e1g1", "Castle. Your pieces are active and Black’s king is uneasy."]] },
+      { id: "urusov", e: "🪓", n: "Urusov Gambit", side: "w", deadly: 1, d: "A sneaky Bishop’s Opening gambit: give up a pawn or two for fast pieces and a big center.", plan: [["Take back on d4 with your queen and bring out your bishop to g5.", "d1d4"], ["Develop the knight to c3, then castle long and attack.", "b1c3"], ["Aim at f7 with Bc4 and hunt the king.", "~c4f7"]], line: [
+        ["e2e4", "Pawn to e4."],
+        ["e7e5", "Black copies you."],
+        ["f1c4", "Bishop to c4, aiming at f7."],
+        ["g8f6", "Black develops and attacks e4."],
+        ["d2d4", "The Urusov Gambit! Open the center."],
+        ["e5d4", "Black takes."],
+        ["g1f3", "Attack with a knight. Don’t take back yet!"],
+        ["f6e4", "Black takes e4. Greedy…"],
+        ["d1d4", "Now take back. Your queen hits e4 and g7."],
+        ["e4f6", "Black retreats."],
+        ["c1g5", "Pin the knight! Your pieces are flying out."],
+        ["f8e7", "Black develops."],
+        ["b1c3", "Develop another piece. Next: castle long and attack!"]] },
+      { id: "maxlange", e: "🚀", n: "Max Lange Attack", side: "w", deadly: 1, d: "A sharp attack against the Italian. Lots of checks and threats, and Black’s king gets stuck in the middle!", plan: [["Push e5 to kick the knight, then take the pawns back with checks.", "e4e5"], ["Check with Re1+ and bring a knight to g5.", "f1e1"], ["Aim at f7 and h7. Black’s king has trouble finding a safe home.", "~c4f7"]], line: [
+        ["e2e4", "Pawn to e4."],
+        ["e7e5", "Black copies you."],
+        ["g1f3", "Attack e5."],
+        ["b8c6", "Black protects it."],
+        ["f1c4", "Bishop to c4."],
+        ["f8c5", "Black copies you."],
+        ["e1g1", "Castle."],
+        ["g8f6", "Black attacks e4."],
+        ["d2d4", "The center break! Open it up."],
+        ["e5d4", "Black takes."],
+        ["e4e5", "Push e5, hitting the knight!"],
+        ["d7d5", "Black hits the bishop."],
+        ["e5f6", "Take the knight."],
+        ["d5c4", "Black takes the bishop."],
+        ["f1e1", "Check! Black’s bishop is cut off."],
+        ["c8e6", "Black blocks."],
+        ["f3g5", "Attack the bishop on e6."],
+        ["d8d5", "Black’s queen defends."],
+        ["b1c3", "Develop. Wild and double-edged: you’ll have lots of attacking chances."]] },
+      { id: "grandprix", e: "🏇", n: "Grand Prix Attack (vs the Sicilian)", side: "w", deadly: 1, d: "A fun, fast attack against the Sicilian: push f4 and f5, and crash into Black’s king!", plan: [["Play f4 and Nf3, bring your bishop to c4.", "f2f4"], ["Push f5 to open the f-file and attack.", "f4f5"], ["Castle and keep attacking on the king side.", "e1g1"]], line: [
+        ["e2e4", "Pawn to e4."],
+        ["c7c5", "Black plays the Sicilian."],
+        ["b1c3", "Develop a knight."],
+        ["b8c6", "Black develops."],
+        ["f2f4", "The Grand Prix Attack! Take lots of space."],
+        ["g7g6", "Black fianchettos."],
+        ["g1f3", "Develop."],
+        ["f8g7", "Black develops."],
+        ["f1c4", "Aim at f7."],
+        ["e7e6", "Black blocks the bishop."],
+        ["f4f5", "Push f5! Open the f-file."],
+        ["g8e7", "Black develops."],
+        ["d2d3", "Solid. Protect e4."],
+        ["e8g8", "Black castles."],
+        ["e1g1", "Castle. Next: Qe1, Qh4 and a big attack!"]] },
+      { id: "latvian", e: "🐺", n: "Latvian Gambit", side: "b", deadly: 1, d: "A crazy gambit: attack with ...f5 on move 2! Super sharp, and lots of traps.", plan: [["Play ...Qf6 to hit the knight and keep control.", "d8f6"], ["Hit the center with ...fxe4 and ...d6.", "f5e4"], ["Bring your queen to g6 and keep making threats.", "f6g6"]], line: [
+        ["e2e4", "White starts with e4."],
+        ["e7e5", "You take the center."],
+        ["g1f3", "White attacks e5."],
+        ["f7f5", "The Latvian Gambit! A bold counter-attack."],
+        ["f3e5", "White takes e5."],
+        ["d8f6", "Your queen hits the knight and f2."],
+        ["d2d4", "White protects the knight."],
+        ["d7d6", "Kick the knight!"],
+        ["e5c4", "The knight retreats."],
+        ["f5e4", "Take the e4 pawn."],
+        ["b1c3", "White develops."],
+        ["f6g6", "Queen to g6: you threaten to take on g2."],
+        ["c4e3", "White protects g2."],
+        ["c7c6", "Support d5. You have lots of play."]] },
+      { id: "benko", e: "🦁", n: "Benko Gambit", side: "b", deadly: 1, d: "Give up a pawn on the queen side for a super active game. Pros love it, and it’s playable against 1.d4!", plan: [["Open the a and b files for your rooks with ...a6 and ...Bxa6.", "a7a6"], ["Put your rooks on a8 and b8 and attack on the queen side.", "a8b8"], ["Trade off White’s bishop with ...Bxf1 so White can’t castle.", "a6f1"]], line: [
+        ["d2d4", "White starts with d4."],
+        ["g8f6", "Develop."],
+        ["c2c4", "White takes space."],
+        ["c7c5", "Hit the center."],
+        ["d4d5", "White pushes on."],
+        ["b7b5", "The Benko Gambit! Give a pawn to open lines."],
+        ["c4b5", "White takes."],
+        ["a7a6", "Open the a-file."],
+        ["b5a6", "White takes again."],
+        ["c8a6", "Your bishop attacks the pawn."],
+        ["b1c3", "White develops."],
+        ["g7g6", "Fianchetto your bishop."],
+        ["e2e4", "White takes the center."],
+        ["a6f1", "Trade bishops."],
+        ["e1f1", "White can’t castle anymore!"],
+        ["d7d6", "Solid. Next: ...Bg7, ...O-O and ...Qa5 with lots of pressure."]] },
+      { id: "marshall", e: "🏰", n: "Marshall Gambit", side: "b", deadly: 1, d: "A pro favorite against the Ruy Lopez: give a pawn and attack White’s king for the whole game!", plan: [["Play ...d5 on move 8: that’s the Marshall.", "d7d5"], ["After the knight takes, use your pieces to attack the king.", "d5e5"], ["Play ...c6, ...Bd6 and ...Qh4: that’s a big attack.", "d8h4"]], line: [
+        ["e2e4", "White starts with e4."],
+        ["e7e5", "Take the center."],
+        ["g1f3", "White attacks e5."],
+        ["b8c6", "Protect it."],
+        ["f1b5", "The Ruy Lopez."],
+        ["a7a6", "Ask the bishop."],
+        ["b5a4", "The bishop retreats."],
+        ["g8f6", "Attack e4."],
+        ["e1g1", "White castles."],
+        ["f8e7", "Get ready to castle."],
+        ["f1e1", "Protect e4."],
+        ["b7b5", "Kick the bishop."],
+        ["a4b3", "Bishop to b3."],
+        ["e8g8", "Castle."],
+        ["c2c3", "White prepares d4."],
+        ["d7d5", "THE MARSHALL! Hit the center right away."],
+        ["e4d5", "White takes."],
+        ["f6d5", "You take back."],
+        ["f3e5", "White takes e5."],
+        ["c6e5", "Take the knight."],
+        ["e1e5", "White takes back. You’re a pawn down, but..."],
+        ["c7c6", "Protect d5 and open your queen. Your attack begins!"]] },
+      { id: "schliemann", e: "💥", n: "Schliemann Gambit", side: "b", deadly: 1, d: "Fight the Ruy Lopez with ...f5 on move 3! Wild and tricky, with lots of traps for White.", plan: [["Hit e4 with ...f5 and ...d5.", "f7f5"], ["Take back on e4 and open the center.", "f5e4"], ["Bring your queen to g5 and your knight to f6 for threats.", "d8g5"]], line: [
+        ["e2e4", "White starts with e4."],
+        ["e7e5", "Take the center."],
+        ["g1f3", "White attacks e5."],
+        ["b8c6", "Protect it."],
+        ["f1b5", "The Ruy Lopez."],
+        ["f7f5", "The Schliemann Gambit! Attack e4 right away."],
+        ["b1c3", "White protects e4."],
+        ["f5e4", "Take the pawn."],
+        ["c3e4", "White takes back."],
+        ["d7d5", "Kick the knight!"],
+        ["f3e5", "White takes e5."],
+        ["d5e4", "Take the knight."],
+        ["e5c6", "White takes your knight."],
+        ["d8g5", "Your queen forks g2 and the knight."],
+        ["d1e2", "White protects."],
+        ["g8f6", "Develop with tempo. You have lots of play!"]] }
     ];
     // checkmate patterns: find the checkmate (n = in how many moves), or "drill" = checkmate a lone king against the computer
     // tests = positions for the test against the AI afterwards (all different from the lesson; each try uses a new one, sometimes flipped):
@@ -36765,6 +37040,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           var pl = mk('button', 'btn ghost', '🗺️ Play the plan again'); pl.type = 'button'; pl.id = 'chs-planAgain';
           pl.addEventListener('click', function () { closeCard(); startPlan(function () { doneCard(kind, L); }); }); c.appendChild(pl);
         }
+        if (kind === 'op' && !L.mate && window.fvRep && window.fvRep.yourMove) { var ym = mk('button', 'btn ghost', '🎯 Your Move! (what do you do next?)'); ym.type = 'button'; ym.id = 'chs-ymAgain'; ym.addEventListener('click', function () { window.fvRep.yourMove({ openCard: openCard, mk: mk, closeCard: closeCard, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }, L); }); c.appendChild(ym); }
         var row = mk('div', 'chs-row');
         var again = mk('button', 'btn ghost', '📖 Learn again'); again.type = 'button'; again.addEventListener('click', function () { startLesson(kind, L.id); });
         var all = mk('button', 'btn ghost', '📚 Lessons'); all.type = 'button'; all.addEventListener('click', function () { closeCard(); showLessons(viewOf(kind, L)); });
@@ -40680,6 +40956,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (window.fvRep) { var ob = mk('button', 'chs-friend'); ob.type = 'button'; ob.id = 'chs-repBtn'; ob.innerHTML = '<span class="chs-av" style="--hue:#0ea5e9">📖</span><span><b>Opening Counters</b><small>Every bot has favourite openings. Scout them, then beat them with the right counter!</small></span>'; ob.addEventListener('click', function () { window.fvRep.book(openCard, mk, closeCard); }); m.appendChild(ob); }
       if (window.fvRep && window.fvRep.trades) { var tb = mk('button', 'chs-friend'); tb.type = 'button'; tb.id = 'chs-tradeBtn'; tb.innerHTML = '<span class="chs-av" style="--hue:#22c55e">🔄</span><span><b>Trading School</b><small>The opening is over… now what? Learn which trades are good, even or bad after the Hippo, London, Caro-Kann and more.</small></span>'; tb.addEventListener('click', function () { window.fvRep.trades({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard }); }); m.appendChild(tb); }
       if (window.fvRep && window.fvRep.school) { var sb = mk('button', 'chs-friend'); sb.type = 'button'; sb.id = 'chs-schoolBtn'; sb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">📚</span><span><b>How-To School</b><small>Learn how to trade pieces, defend your pieces and attack like a champion. Short lessons, then you try it!</small></span>'; sb.addEventListener('click', function () { window.fvRep.school({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, pz: function (q) { pzStart(q); } }); }); m.appendChild(sb); }
+      if (window.fvRep && window.fvRep.yourMoveHub) { var yb = mk('button', 'chs-friend'); yb.type = 'button'; yb.id = 'chs-ymBtn'; yb.innerHTML = '<span class="chs-av" style="--hue:#10b981">🎯</span><span><b>Your Move!</b><small>After the opening, YOU decide where to move. No arrows! Practice what to do next.</small></span>'; yb.addEventListener('click', function () { window.fvRep.yourMoveHub({ openCard: openCard, mk: mk, closeCard: closeCard, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }); }); m.appendChild(yb); }
       if (window.fvRep && window.fvRep.thinkHub) { var kb = mk('button', 'chs-friend'); kb.type = 'button'; kb.id = 'chs-thinkBtn'; kb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🧠</span><span><b>Think Like a Pro</b><small>See how the greats think before they move, then practice the same routine in lots of different positions.</small></span>'; kb.addEventListener('click', function () { window.fvThink.hub(); }); m.appendChild(kb); }
       var kb = mk('button', 'chs-friend chs-bossb'); kb.type = 'button'; kb.id = 'chs-bossBtn';
       kb.innerHTML = '<span class="chs-av" style="--hue:#7c3aed">👑</span><span><b>Final Boss: King Kaos</b><small>' + (S.kaosWin ? '🏆 Beaten on ' + esc(S.kaosWin) + '! Try a harder level?' : 'The king who ate every rulebook. Can you beat him? (With or without your powers!)') + '</small></span>';
