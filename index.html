@@ -16235,12 +16235,14 @@
   <script>
 // Fun Vault extras: chess opening repertoires + counters, and Lifetimes yearly bills
 (function () {
-  var REPS = [{"id": "wayward", "n": "Wayward Queen Attack", "side": "w", "t": "AB", "m": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6", "u": "e2e4 e7e5 d1h5 b8c6 f1c4 g7g6 h5f3 g8f6", "tip": "Guard e5 with the knight, block the queen with g6, then bring your other knight out. Their queen came out too early!"}, {"id": "bongcloud", "n": "Bongcloud", "side": "w", "t": "A", "m": "e4 e5 Ke2 Nf6 d3 d5", "u": "e2e4 e7e5 e1e2 g8f6 d2d3 d7d5", "tip": "Their king walked out! Just develop and grab the middle."}, {"id": "grob", "n": "Grob Attack", "side": "w", "t": "AB", "m": "g4 d5 Bg2 c6 h3 e5", "u": "g2g4 d7d5 f1g2 c7c6 h2h3 e7e5", "tip": "Take the middle with pawns and DON’T grab the g4 pawn too fast. c6 keeps your b7 pawn safe."}, {"id": "bird", "n": "Bird’s Opening", "side": "w", "t": "AB", "m": "f4 e5 fxe5 d6 exd6 Bxd6 Nf3 g5", "u": "f2f4 e7e5 f4e5 d7d6 e5d6 f8d6 g1f3 g7g5", "tip": "From’s Gambit: give a pawn, and your bishop and g-pawn rush at their open king."}, {"id": "larsen", "n": "Nimzo-Larsen Attack", "side": "w", "t": "ABC", "m": "b3 e5 Bb2 Nc6 e3 d5", "u": "b2b3 e7e5 c1b2 b8c6 e2e3 d7d5", "tip": "Build a big pawn middle. It blocks their sneaky bishop."}, {"id": "kgambit", "n": "King’s Gambit", "side": "w", "t": "BC", "m": "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6", "u": "e2e4 e7e5 f2f4 e5f4 g1f3 d7d5 e4d5 g8f6", "tip": "Take the pawn, then hit back in the middle with d5 right away."}, {"id": "danish", "n": "Danish Gambit", "side": "w", "t": "B", "m": "e4 e5 d4 exd4 c3 d5 exd5 Qxd5 cxd4 Nc6", "u": "e2e4 e7e5 d2d4 e5d4 c2c3 d7d5 e4d5 d8d5 c3d4 b8c6", "tip": "Don’t get greedy! Answer c3 with d5 and you get an easy game."}, {"id": "friedliver", "n": "Fried Liver Attack", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5", "u": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 c6a5", "tip": "After exd5, DON’T take back with the knight. Play Na5 and chase their bishop instead."}, {"id": "london", "n": "London System", "side": "w", "t": "BC", "m": "d4 d5 Bf4 c5 e3 Nc6 c3 Qb6", "u": "d2d4 d7d5 c1f4 c7c5 e2e3 b8c6 c2c3 d8b6", "tip": "Hit the middle with c5, then point your queen at b2. Their bishop left it alone!"}, {"id": "bdg", "n": "Blackmar-Diemer Gambit", "side": "w", "t": "B", "m": "d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bf5", "u": "d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3 c8f5", "tip": "Take the pawns, then get your bishop out to f5 before you play e6."}, {"id": "vienna", "n": "Vienna Gambit", "side": "w", "t": "BC", "m": "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4", "u": "e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5 f6e4", "tip": "Never take on f4. Smash the middle with d5!"}, {"id": "ponziani", "n": "Ponziani Opening", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 c3 Nf6 d4 Nxe4 d5 Ne7", "u": "e2e4 e7e5 g1f3 b8c6 c2c3 g8f6 d2d4 f6e4 d4d5 c6e7", "tip": "c3 is slow, so attack e4 with your knight at once."}, {"id": "scotch", "n": "Scotch Game", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6", "u": "e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 b7c6", "tip": "Trade in the middle, then attack e4 with your knight."}, {"id": "qgambit", "n": "Queen’s Gambit", "side": "w", "t": "C", "m": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7", "u": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7", "tip": "Stay solid: hold d5 with e6 and un-pin your knight with Be7."}, {"id": "ruy", "n": "Ruy Lopez", "side": "w", "t": "C", "m": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4", "u": "e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4", "tip": "The Berlin Wall: attack e4 with your knight and take it."}, {"id": "english", "n": "English Opening", "side": "w", "t": "C", "m": "c4 e5 Nc3 Nf6 Nf3 Nc6", "u": "c2c4 e7e5 b1c3 g8f6 g1f3 b8c6", "tip": "Grab the middle with e5 and bring both knights out."}, {"id": "damiano", "n": "Damiano Defense", "side": "b", "vs": "e4", "t": "A", "m": "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+ Ke7 Qxe5+ Kf7 Bc4+", "u": "e2e4 e7e5 g1f3 f7f6 f3e5 f6e5 d1h5 e8e7 h5e5 e7f7 f1c4", "tip": "f6 is a mistake! Take on e5 with your knight. If they take it, your queen checks on h5 and wins."}, {"id": "borg", "n": "Borg Defense", "side": "b", "vs": "e4", "t": "A", "m": "e4 g5 d4 h6 h4", "u": "e2e4 g7g5 d2d4 h7h6 h2h4", "tip": "Take the whole middle, then poke the g-pawn with h4."}, {"id": "owen", "n": "Owen’s Defense", "side": "b", "vs": "e4", "t": "AB", "m": "e4 b6 d4 Bb7 Bd3 e6 Nf3", "u": "e2e4 b7b6 d2d4 c8b7 f1d3 e7e6 g1f3", "tip": "Two pawns in the middle, and guard e4 with your bishop."}, {"id": "elephant", "n": "Elephant Gambit", "side": "b", "vs": "e4", "t": "AB", "m": "e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6 d3", "u": "e2e4 e7e5 g1f3 d7d5 e4d5 e5e4 d1e2 g8f6 d2d3", "tip": "Take on d5. When their pawn pushes, pin it with Qe2 and break it with d3."}, {"id": "latvian", "n": "Latvian Gambit", "side": "b", "vs": "e4", "t": "AB", "m": "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Nc3", "u": "e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 d2d4 d7d6 e5c4 f5e4 b1c3", "tip": "Take e5 with your knight, play d4, then drop the knight back to c4."}, {"id": "stafford", "n": "Stafford Gambit", "side": "b", "vs": "e4", "t": "B", "m": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2", "u": "e2e4 e7e5 g1f3 g8f6 f3e5 b8c6 e5c6 d7c6 d2d3 f8c5 f1e2", "tip": "Take the pawn, then play it SAFE: d3 and Be2. No fancy moves, and their tricks don’t work."}, {"id": "scandi", "n": "Scandinavian Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3", "u": "e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 g8f6 g1f3", "tip": "Take, then kick their queen with Nc3. You get your pieces out for free."}, {"id": "alekhine", "n": "Alekhine’s Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 Nf6 e5 Nd5 d4 d6 Nf3", "u": "e2e4 g8f6 e4e5 f6d5 d2d4 d7d6 g1f3", "tip": "Chase the knight with e5, then build the middle with d4."}, {"id": "petrov", "n": "Petrov’s Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4", "u": "e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4", "tip": "Take e5, hop back when d6 comes, then own the middle with d4."}, {"id": "french", "n": "French Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3", "u": "e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3", "tip": "Push past with e5 to squeeze them, and hold your chain with c3."}, {"id": "caro", "n": "Caro-Kann Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2", "u": "e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2", "tip": "Push e5 for space and develop calmly."}, {"id": "sicilian", "n": "Sicilian Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3", "u": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3", "tip": "Open the middle with d4. Your pieces come out faster."}, {"id": "pirc", "n": "Pirc Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3", "u": "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 f2f4 f8g7 g1f3", "tip": "They gave you the middle, so take ALL of it: e4, d4 and f4!"}, {"id": "englund", "n": "Englund Gambit", "side": "b", "vs": "d4", "t": "AB", "m": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3", "u": "d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 b1c3", "tip": "Block the check with Bd2 (not the knight!), let them take b2, then Nc3. Their queen is in big trouble."}, {"id": "albin", "n": "Albin Countergambit", "side": "b", "vs": "d4", "t": "AB", "m": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3", "u": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 g2g3", "tip": "Take e5 but NEVER play e3 (it’s a trap). Use Nf3 and g3."}, {"id": "dutch", "n": "Dutch Defense", "side": "b", "vs": "d4", "t": "ABC", "m": "d4 f5 e4 fxe4 Nc3 Nf6 Bg5", "u": "d2d4 f7f5 e2e4 f5e4 b1c3 g8f6 c1g5", "tip": "Staunton Gambit: give the e-pawn and aim everything at their open king."}, {"id": "budapest", "n": "Budapest Gambit", "side": "b", "vs": "d4", "t": "BC", "m": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2", "u": "d2d4 g8f6 c2c4 e7e5 d4e5 f6g4 c1f4 b8c6 g1f3 f8b4 b1d2", "tip": "Hold the extra pawn with Bf4 and Nf3, and block the check with your knight."}, {"id": "kid", "n": "King’s Indian Defense", "side": "b", "vs": "d4", "t": "BC", "m": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3", "u": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3", "tip": "The Sämisch: a wall of pawns, with f3 holding it all together."}, {"id": "qgd", "n": "Queen’s Gambit Declined", "side": "b", "vs": "d4", "t": "C", "m": "d4 d5 c4 e6 Nc3 Nf6 Bg5", "u": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5", "tip": "Pin their knight with Bg5 to pile up on d5."}, {"id": "slav", "n": "Slav Defense", "side": "b", "vs": "d4", "t": "C", "m": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4", "u": "d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4", "tip": "If they take c4, play a4 so they can’t keep the pawn with b5."}];
+  var REPS = [{"id": "wayward", "n": "Wayward Queen Attack", "side": "w", "t": "AB", "m": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6", "u": "e2e4 e7e5 d1h5 b8c6 f1c4 g7g6 h5f3 g8f6", "tip": "Guard e5 with the knight, block the queen with g6, then bring your other knight out. Their queen came out too early!"}, {"id": "bongcloud", "n": "Bongcloud", "side": "w", "t": "A", "m": "e4 e5 Ke2 Nf6 d3 d5", "u": "e2e4 e7e5 e1e2 g8f6 d2d3 d7d5", "tip": "Their king walked out! Just develop and grab the middle."}, {"id": "grob", "n": "Grob Attack", "side": "w", "t": "AB", "m": "g4 d5 Bg2 c6 h3 e5", "u": "g2g4 d7d5 f1g2 c7c6 h2h3 e7e5", "tip": "Take the middle with pawns and DON’T grab the g4 pawn too fast. c6 keeps your b7 pawn safe."}, {"id": "bird", "n": "Bird’s Opening", "side": "w", "t": "AB", "m": "f4 e5 fxe5 d6 exd6 Bxd6 Nf3 g5", "u": "f2f4 e7e5 f4e5 d7d6 e5d6 f8d6 g1f3 g7g5", "tip": "From’s Gambit: give a pawn, and your bishop and g-pawn rush at their open king."}, {"id": "larsen", "n": "Nimzo-Larsen Attack", "side": "w", "t": "ABC", "m": "b3 e5 Bb2 Nc6 e3 d5", "u": "b2b3 e7e5 c1b2 b8c6 e2e3 d7d5", "tip": "Build a big pawn middle. It blocks their sneaky bishop."}, {"id": "kgambit", "n": "King’s Gambit", "side": "w", "t": "BC", "m": "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6", "u": "e2e4 e7e5 f2f4 e5f4 g1f3 d7d5 e4d5 g8f6", "tip": "Take the pawn, then hit back in the middle with d5 right away."}, {"id": "danish", "n": "Danish Gambit", "side": "w", "t": "B", "m": "e4 e5 d4 exd4 c3 d5 exd5 Qxd5 cxd4 Nc6", "u": "e2e4 e7e5 d2d4 e5d4 c2c3 d7d5 e4d5 d8d5 c3d4 b8c6", "tip": "Don’t get greedy! Answer c3 with d5 and you get an easy game."}, {"id": "friedliver", "n": "Fried Liver Attack", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5", "u": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 c6a5", "tip": "After exd5, DON’T take back with the knight. Play Na5 and chase their bishop instead."}, {"id": "london", "n": "London System", "side": "w", "t": "BC", "m": "d4 d5 Bf4 c5 e3 Nc6 c3 Qb6", "u": "d2d4 d7d5 c1f4 c7c5 e2e3 b8c6 c2c3 d8b6", "tip": "Hit the middle with c5, then point your queen at b2. Their bishop left it alone!"}, {"id": "bdg", "n": "Blackmar-Diemer Gambit", "side": "w", "t": "B", "m": "d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bf5", "u": "d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3 c8f5", "tip": "Take the pawns, then get your bishop out to f5 before you play e6."}, {"id": "vienna", "n": "Vienna Gambit", "side": "w", "t": "BC", "m": "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4", "u": "e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5 f6e4", "tip": "Never take on f4. Smash the middle with d5!"}, {"id": "ponziani", "n": "Ponziani Opening", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 c3 Nf6 d4 Nxe4 d5 Ne7", "u": "e2e4 e7e5 g1f3 b8c6 c2c3 g8f6 d2d4 f6e4 d4d5 c6e7", "tip": "c3 is slow, so attack e4 with your knight at once."}, {"id": "scotch", "n": "Scotch Game", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6", "u": "e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 b7c6", "tip": "Trade in the middle, then attack e4 with your knight."}, {"id": "qgambit", "n": "Queen’s Gambit", "side": "w", "t": "C", "m": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7", "u": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7", "tip": "Stay solid: hold d5 with e6 and un-pin your knight with Be7."}, {"id": "ruy", "n": "Ruy Lopez", "side": "w", "t": "C", "m": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4", "u": "e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4", "tip": "The Berlin Wall: attack e4 with your knight and take it."}, {"id": "english", "n": "English Opening", "side": "w", "t": "C", "m": "c4 e5 Nc3 Nf6 Nf3 Nc6", "u": "c2c4 e7e5 b1c3 g8f6 g1f3 b8c6", "tip": "Grab the middle with e5 and bring both knights out."}, {"id": "damiano", "n": "Damiano Defense", "side": "b", "vs": "e4", "t": "A", "m": "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+ Ke7 Qxe5+ Kf7 Bc4+", "u": "e2e4 e7e5 g1f3 f7f6 f3e5 f6e5 d1h5 e8e7 h5e5 e7f7 f1c4", "tip": "f6 is a mistake! Take on e5 with your knight. If they take it, your queen checks on h5 and wins."}, {"id": "borg", "n": "Borg Defense", "side": "b", "vs": "e4", "t": "A", "m": "e4 g5 d4 h6 h4", "u": "e2e4 g7g5 d2d4 h7h6 h2h4", "tip": "Take the whole middle, then poke the g-pawn with h4."}, {"id": "owen", "n": "Owen’s Defense", "side": "b", "vs": "e4", "t": "AB", "m": "e4 b6 d4 Bb7 Bd3 e6 Nf3", "u": "e2e4 b7b6 d2d4 c8b7 f1d3 e7e6 g1f3", "tip": "Two pawns in the middle, and guard e4 with your bishop."}, {"id": "elephant", "n": "Elephant Gambit", "side": "b", "vs": "e4", "t": "AB", "m": "e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6 d3", "u": "e2e4 e7e5 g1f3 d7d5 e4d5 e5e4 d1e2 g8f6 d2d3", "tip": "Take on d5. When their pawn pushes, pin it with Qe2 and break it with d3."}, {"id": "latvian", "n": "Latvian Gambit", "side": "b", "vs": "e4", "t": "AB", "m": "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Nc3", "u": "e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 d2d4 d7d6 e5c4 f5e4 b1c3", "tip": "Take e5 with your knight, play d4, then drop the knight back to c4."}, {"id": "stafford", "n": "Stafford Gambit", "side": "b", "vs": "e4", "t": "B", "m": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2", "u": "e2e4 e7e5 g1f3 g8f6 f3e5 b8c6 e5c6 d7c6 d2d3 f8c5 f1e2", "tip": "Take the pawn, then play it SAFE: d3 and Be2. No fancy moves, and their tricks don’t work."}, {"id": "scandi", "n": "Scandinavian Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3", "u": "e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 g8f6 g1f3", "tip": "Take, then kick their queen with Nc3. You get your pieces out for free."}, {"id": "alekhine", "n": "Alekhine’s Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 Nf6 e5 Nd5 d4 d6 Nf3", "u": "e2e4 g8f6 e4e5 f6d5 d2d4 d7d6 g1f3", "tip": "Chase the knight with e5, then build the middle with d4."}, {"id": "petrov", "n": "Petrov’s Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4", "u": "e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4", "tip": "Take e5, hop back when d6 comes, then own the middle with d4."}, {"id": "french", "n": "French Defense", "side": "b", "vs": "e4", "t": "BC", "m": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3", "u": "e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3", "tip": "Push past with e5 to squeeze them, and hold your chain with c3."}, {"id": "caro", "n": "Caro-Kann Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2", "u": "e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2", "tip": "Push e5 for space and develop calmly."}, {"id": "sicilian", "n": "Sicilian Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3", "u": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3", "tip": "Open the middle with d4. Your pieces come out faster."}, {"id": "pirc", "n": "Pirc Defense", "side": "b", "vs": "e4", "t": "C", "m": "e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3", "u": "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 f2f4 f8g7 g1f3", "tip": "They gave you the middle, so take ALL of it: e4, d4 and f4!"}, {"id": "englund", "n": "Englund Gambit", "side": "b", "vs": "d4", "t": "AB", "m": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3", "u": "d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 b1c3", "tip": "Block the check with Bd2 (not the knight!), let them take b2, then Nc3. Their queen is in big trouble."}, {"id": "albin", "n": "Albin Countergambit", "side": "b", "vs": "d4", "t": "AB", "m": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3", "u": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 g2g3", "tip": "Take e5 but NEVER play e3 (it’s a trap). Use Nf3 and g3."}, {"id": "dutch", "n": "Dutch Defense", "side": "b", "vs": "d4", "t": "ABC", "m": "d4 f5 e4 fxe4 Nc3 Nf6 Bg5", "u": "d2d4 f7f5 e2e4 f5e4 b1c3 g8f6 c1g5", "tip": "Staunton Gambit: give the e-pawn and aim everything at their open king."}, {"id": "budapest", "n": "Budapest Gambit", "side": "b", "vs": "d4", "t": "BC", "m": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2", "u": "d2d4 g8f6 c2c4 e7e5 d4e5 f6g4 c1f4 b8c6 g1f3 f8b4 b1d2", "tip": "Hold the extra pawn with Bf4 and Nf3, and block the check with your knight."}, {"id": "kid", "n": "King’s Indian Defense", "side": "b", "vs": "d4", "t": "BC", "m": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3", "u": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3", "tip": "The Sämisch: a wall of pawns, with f3 holding it all together."}, {"id": "qgd", "n": "Queen’s Gambit Declined", "side": "b", "vs": "d4", "t": "C", "m": "d4 d5 c4 e6 Nc3 Nf6 Bg5", "u": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5", "tip": "Pin their knight with Bg5 to pile up on d5."}, {"id": "slav", "n": "Slav Defense", "side": "b", "vs": "d4", "t": "C", "m": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4", "u": "d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4", "tip": "If they take c4, play a4 so they can’t keep the pawn with b5."}, {"id": "italian", "n": "Italian Game", "side": "w", "t": "BC", "m": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5", "u": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4 c3d4 c5b4 c1d2 b4d2 b1d2 d7d5", "tip": "Take on d4, check with Bb4+, then smash the middle with d5. Black is just fine!"}, {"id": "catalan", "n": "Catalan Opening", "side": "w", "t": "C", "m": "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2 a6 Qxc4 b5", "u": "d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 f8e7 g1f3 e8g8 e1g1 d5c4 d1c2 a7a6 c2c4 b7b5", "tip": "Take c4! If White wins it back, kick the queen with ...b5 and your bishop gets b7."}, {"id": "tromp", "n": "Trompowsky Attack", "side": "w", "t": "BC", "m": "d4 Nf6 Bg5 Ne4 Bf4 c5 f3 Qa5+ c3 Nf6 d5 Qb6", "u": "d2d4 g8f6 c1g5 f6e4 g5f4 c7c5 f2f3 d8a5 c2c3 e4f6 d4d5 a5b6", "tip": "Attack the bishop with ...Ne4, then ...c5. When f3 kicks your knight, check with Qa5+ and step back."}, {"id": "najdorf", "n": "Sicilian Najdorf", "side": "b", "t": "C", "vs": "e4", "m": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O", "u": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 e7e5 d4b3 c8e6 f2f3 f8e7 d1d2 e8g8 e1c1", "tip": "The English Attack: Be3, f3, Qd2, then castle long and storm with g4 and h4!"}, {"id": "philidor", "n": "Philidor Defense", "side": "b", "t": "BC", "vs": "e4", "m": "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O Re1", "u": "e2e4 e7e5 g1f3 d7d6 d2d4 g8f6 b1c3 b8d7 f1c4 f8e7 e1g1 e8g8 f1e1", "tip": "Take the center with d4, develop Bc4 and castle. Don’t rush: use your extra space."}, {"id": "qga", "n": "Queen’s Gambit Accepted", "side": "b", "t": "BC", "vs": "d4", "m": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6 Qe2", "u": "d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 c7c5 e1g1 a7a6 d1e2", "tip": "Don’t chase the pawn. Play e3 and Bxc4 to win it back, then castle."}, {"id": "fishingpole", "n": "Fishing Pole Gambit 🎣 (Stockfish and Bobby Fisherman love it!)", "side": "b", "t": "X", "vs": "e4", "m": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Ng4 h3 h5 d4 exd4 Nxd4", "u": "e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6g4 h2h3 h7h5 d2d4 e5d4 f3d4", "tip": "Don’t take the knight with hxg4?? Hit the center with d4 instead! If Black takes, take back and your queen attacks g4."}];
   var BY = {}; REPS.forEach(function (r) { r.u = r.u.split(' '); r.s = r.m.split(' '); BY[r.id] = r; });
   function rng(str) { var a = 2166136261; for (var i = 0; i < str.length; i++) { a ^= str.charCodeAt(i); a = Math.imul(a, 16777619); } a >>>= 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   var cache = {};
   // every bot has favourites: one it plays most games, one it plays sometimes, one it only plays now and then
+  var FIX = { stockfish: { w: [], e4: ['fishingpole'], d4: [] }, fisherman: { w: [], e4: ['fishingpole'], d4: [] } };   // 🎣 the fish bots love the Fishing Pole Gambit
   function pets(bot) {
+    if (FIX[bot.id]) return FIX[bot.id];
     if (cache[bot.id]) return cache[bot.id];
     var R = rng('rep:' + bot.id), tier = bot.elo < 700 ? 'A' : bot.elo < 1600 ? 'B' : 'C';
     function take(f, k) { var pool = REPS.filter(function (r) { return f(r) && r.t.indexOf(tier) >= 0; }).map(function (r) { return r.id; }); for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; } return pool.slice(0, k); }
@@ -16249,7 +16251,7 @@
   }
   function choose(list) { if (!list || !list.length) return '-'; var p = Math.random(), acc = 0, share = 0.55; for (var i = 0; i < list.length - 1; i++) { acc += share; if (p < acc) return list[i]; share *= 0.5; } return list[list.length - 1]; }   // its main one most games, each next one about half as often
   function move(bot, game, G) {
-    if (!bot || bot.sf || game.fen || game.mode !== 'bot') return null;
+    if (!bot || (bot.sf && !FIX[bot.id]) || game.fen || game.mode !== 'bot') return null;
     var n = game.moves.length, side = game.you === 'w' ? 'b' : 'w';
     if (!game.rep) {
       var P = pets(bot);
@@ -16661,7 +16663,7 @@
   st.textContent += '.fvx-next{font-weight:700;font-size:1.05rem;margin:6px 0}.fvx-learn{margin:10px 0 4px;color:var(--muted);font-size:.9rem}.fvx-lesson{text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 5px;background:var(--panel-2);font-size:.92rem}#chs-tools .chs-tool{min-width:0}';
   st.textContent += '.fvx-th{text-align:left;display:grid;gap:7px;margin:6px 0}.fvx-thbar{display:flex;gap:6px;flex-wrap:wrap}.fvx-ths{font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.fvx-ths.on{background:var(--accent);color:#000;border-color:var(--accent)}.fvx-ths.done{color:#35d07f;border-color:#35d07f}.fvx-pro{border:1px solid #f59e0b;background:rgba(245,158,11,.12);border-radius:12px;padding:8px 11px}.fvx-pro small{display:block;color:var(--muted)}.fvx-pro p,.fvx-thn{margin:4px 0 0;font-size:.92rem}.fvx-thq{margin:2px 0;font-size:1rem}.fvx-thb{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.fvx-thb.yes{border-color:#35d07f;background:rgba(53,208,127,.2);font-weight:700}.fvx-thb.no{border-color:#ff6b6b;background:rgba(255,107,107,.18)}.fvx-thb.dim{opacity:.5}.fvx-thf{margin:2px 0;font-size:.92rem;line-height:1.45}.fvx-thf.good{color:#1fa463}.fvx-thf.bad{color:#d64545}.fvx-thskip{justify-self:start}.fvx-recap{text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin:6px 0;background:var(--panel-2)}.fvx-recap p{margin:3px 0}.fvx-rout{text-align:left;margin:0 0 8px}.fvx-rs{display:grid;gap:2px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 6px;background:var(--panel-2)}.fvx-rs span{font-size:.92rem;color:var(--muted)}.fvx-prob{margin:0 0 6px}';
   document.head.appendChild(st);
-  window.fvRep = { reps: REPS, pets: pets, move: move, weak: weak, book: book, help: help, purpose: purpose, trades: trades, tradeData: TRADES, pro: PRO, puz2: PUZ2, thinkStart: thinkStart, thinkTip: thinkTip, thinkAct: thinkAct, thinkRecap: thinkRecap, thinkEnd: thinkEnd, thinkHub: thinkHub, thinkAnalyse: analyse };
+  window.fvRep = { fenPcs: fenPcs, explain: explain, tip: tip, reps: REPS, pets: pets, move: move, weak: weak, book: book, help: help, purpose: purpose, trades: trades, tradeData: TRADES, pro: PRO, puz2: PUZ2, thinkStart: thinkStart, thinkTip: thinkTip, thinkAct: thinkAct, thinkRecap: thinkRecap, thinkEnd: thinkEnd, thinkHub: thinkHub, thinkAnalyse: analyse };
 
   // ---- Lifetimes: taxes, and food + water, every year ----
   window.fvLifeYear = function (L, o) {
@@ -17054,6 +17056,162 @@
 })();
 /*SUGG-END*/
 window.fvInClaude = function () { try { return window.top !== window.self; } catch (e) { return true; } };
+/*SCHOOL-START*/
+(function () {
+  var EX = {"d1a": {"fen": "6k1/5ppp/8/3p4/2B5/8/5PPP/6K1 w - - 0 1", "side": "w", "q": "Their pawn on d5 is attacking your bishop. What do you do?", "o": [["c4d5", 2, "Their pawn was the attacker, and it’s not protected. Taking it wins a free pawn AND ends the attack!"], ["c4b3", 0, "Your bishop is safe, but you missed a free pawn. When you can safely take the attacker, do it!"], ["g1f1", 0, "That ignores the attack. The pawn takes your bishop!"]]}, "d1b": {"fen": "6k1/5ppp/8/8/1b6/P1N5/5PPP/6K1 w - - 0 1", "side": "w", "q": "Their bishop is attacking your knight. What’s best?", "o": [["a3b4", 2, "Your pawn takes the bishop! A pawn (1 point) for a bishop (3 points). Always look for a cheap piece that can take the attacker."], ["c3d5", 0, "Your knight is safe, but their bishop gets away. Taking it was much better!"], ["g1f1", 0, "That ignores the attack. The bishop takes your knight!"]]}, "d2a": {"fen": "6k1/8/8/5p2/4p3/3B4/5PPP/6K1 w - - 0 1", "side": "w", "q": "Their pawn attacks your bishop, and the pawn is protected. Which moves save your bishop?", "o": [["d3e2", 2, "Safe! When the attacker is protected, just move your piece to a good square."], ["d3c2", 1, "Also safe! Any square their pawns can’t hit works."], ["d3e4", 0, "Bxe4 fxe4 gives up a bishop (3) for a pawn (1). You lose 2 points!"], ["g1f1", 0, "That ignores it. The pawn takes your bishop."]]}, "d2b": {"fen": "6k1/5ppp/8/4p3/3p4/2N5/5PPP/6K1 w - - 0 1", "side": "w", "q": "A protected pawn attacks your knight. Which moves save it?", "o": [["c3e4", 2, "Safe, and it’s in the middle of the board!"], ["c3b5", 1, "Also safe, and it attacks their pawn!"], ["g1f1", 0, "That ignores the attack. The pawn takes your knight."]]}, "d3a": {"fen": "6k1/5pp1/7p/8/4r3/7P/4NPP1/R5K1 w - - 0 1", "side": "w", "q": "Their rook attacks your knight, and nothing protects it. Which moves help?", "o": [["a1e1", 2, "Now the rook on e1 protects the knight. If they take it, you take back!"], ["g1f1", 1, "Your king protects the knight on e2. Kings can protect pieces too!"], ["a1b1", 0, "Rook to b1 doesn’t protect e2. They take your knight for free."]]}, "d3c": {"fen": "6k1/5pp1/2b4p/8/4P3/8/5PPP/3R2K1 w - - 0 1", "side": "w", "q": "Their bishop attacks your e4 pawn. Which moves protect it?", "o": [["f2f3", 2, "A pawn protects it for the cheapest price. Pawns make the best protectors!"], ["d1e1", 1, "The rook protects the pawn from e1. That works too."], ["g1f1", 0, "That doesn’t protect e4, so the bishop takes a free pawn."]]}, "d4a": {"fen": "4r1k1/5ppp/8/8/8/2B5/5PPP/R3K3 w - - 0 1", "side": "w", "q": "You’re in check from the rook! Which moves are good?", "o": [["e1f1", 2, "Step out of the way. Your king is safe on f1."], ["e1d2", 1, "Stepping to d2 is safe too."], ["c3e5", 0, "Blocking with a bishop that NOTHING protects is a mistake: the rook takes it WITH check and you lose a bishop!"]]}, "d4b": {"fen": "6k1/5ppp/8/8/8/8/4r1PP/4K3 w - - 0 1", "side": "w", "q": "A rook is giving check right next to your king. What’s best?", "o": [["e1e2", 2, "The rook has no protector. Take it for free! Capture the checking piece whenever you can."], ["e1d1", 0, "You step away, but you missed a free rook!"], ["e1f1", 0, "You step away, but you missed a free rook!"]]}, "o1a": {"fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", "side": "w", "q": "You have two pieces out. What should you do next?", "o": [["e1g1", 2, "Castle! Your king hides and your rook joins the game."], ["b1c3", 1, "Developing another piece is great too!"], ["a2a4", 0, "A rim pawn move doesn’t help your attack. Develop pieces and castle first!"]]}, "o1b": {"fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "side": "w", "q": "You have one piece out. What helps your attack the most?", "o": [["f1c4", 2, "The bishop aims straight at their weak f7 square."], ["f1b5", 1, "Pinning the knight puts pressure on e5. Also strong!"], ["a2a3", 0, "That’s a slow move. Bring out your pieces first!"]]}, "o2a": {"fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", "side": "w", "q": "Look for CHECKS first! Is there a checkmate?", "o": [["h5f7", 2, "Qxf7#! The queen and bishop team up. The king has nowhere to go. CHECKMATE!"], ["h5e5", 0, "Qxe5+?? Their knight takes your queen! Always look for the checkmate first."], ["g1f3", 0, "That’s a fine developing move, but you had checkmate in ONE."]]}, "o2b": {"fen": "6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1", "side": "w", "q": "Their king is trapped behind its own pawns. Is there a checkmate?", "o": [["b1b8", 2, "Rb8#! The rook checks on the back row, and the king’s own pawns block its escape. That’s a back-rank checkmate!"], ["b1b7", 0, "You’re winning, but you had checkmate in ONE."], ["g1f1", 0, "A quiet move. But you had checkmate in ONE."]]}, "o3a": {"fen": "6k1/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1", "side": "w", "q": "You have an open file for your rook. What’s the most powerful move?", "o": [["d1d7", 2, "The rook invades the 7th row! It attacks b7 and f7, and it’s very hard to dislodge."], ["g1f1", 0, "Safe, but slow. Take the open file with your rook!"], ["h2h3", 0, "Safe, but slow. Take the open file with your rook!"]]}};
+  var SKEY = 'funvault-school-v1', SS = (function () { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })();
+  function saveS() { try { localStorage.setItem(SKEY, JSON.stringify(SS)); } catch (e) {} }
+  var NM = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pcsOf(fen) { return window.fvRep.fenPcs(fen); }
+  function label(fen, uci) {   // "Knight to e4 (takes the pawn)"
+    var pcs = pcsOf(fen), f = uci.slice(0, 2), t = uci.slice(2, 4);
+    function at(s) { return pcs[(8 - +s[1]) * 8 + (s.charCodeAt(0) - 97)]; }
+    var p = at(f), tg = at(t), nm = p ? NM[p.charAt(1)] : 'piece';
+    if (nm === 'king' && Math.abs(f.charCodeAt(0) - t.charCodeAt(0)) === 2) return 'Castle';
+    return nm.charAt(0).toUpperCase() + nm.slice(1) + (tg ? ' takes the ' + NM[tg.charAt(1)] + ' on ' + t : ' to ' + t);
+  }
+  var COURSES = [
+    { id: 'trade', e: '🔄', n: 'Trading Pieces', sub: 'When to trade, and when NOT to', lessons: [
+      { t: 'Count before you take', tx: ['Every piece has points: ♟ pawn 1 · ♞ knight 3 · ♝ bishop 3 · ♜ rook 5 · ♛ queen 9.', 'A trade is GOOD if you win more points than you lose. Count what you take… then count what they take back!'], mk: function () { return tradeQs(function (q) { return q.k !== 'even' && Math.abs(q.d) < 2; }, 3); } },
+      { t: 'Even trades', tx: ['Sometimes you take 3 points and they take 3 back. That’s an EVEN trade.', 'Even trades are good when your pieces are cramped (more room!), or when their piece is scarier than yours. Don’t trade away a piece that guards your king.'], mk: function () { return tradeQs(function (q) { return q.k === 'even' && Math.abs(q.d) < 2; }, 3); } },
+      { t: 'Ahead? Behind?', tx: ['When you’re AHEAD in points, trade pieces: your lead matters more with fewer pieces left.', 'When you’re BEHIND, don’t trade. Keep pieces on the board so you can fight back and set traps.'], mk: function () { return tradeQs(function (q) { return Math.abs(q.d) >= 2; }, 3); } }
+    ], more: 'trades' },
+    { id: 'defend', e: '🛡️', n: 'Defending Pieces', sub: 'Four ways to save your pieces', lessons: [
+      { t: 'Take the attacker', tx: ['When a piece attacks yours, the best defense can be to CAPTURE it.', 'Check first: is the attacker protected? If it’s free, take it and win material!'], ex: ['d1a', 'd1b'] },
+      { t: 'Run away', tx: ['If their attacker is protected, taking it costs you. Just MOVE your piece to a safe square.', 'Before you move, check that the new square isn’t attacked too!'], ex: ['d2a', 'd2b'] },
+      { t: 'Protect it', tx: ['If you can’t take and don’t want to run, PROTECT the piece. Now if they take it, you take back.', 'Pawns, pieces and even your king can protect. Use the cheapest protector you can.'], ex: ['d3a', 'd3c'] },
+      { t: 'When you’re in check', tx: ['When your king is in check you have three ways out: CAPTURE the checker, BLOCK it, or MOVE the king.', 'If you block, use a piece that is PROTECTED, or they just take it with check!'], ex: ['d4a', 'd4b'] }
+    ] },
+    { id: 'attack', e: '⚔️', n: 'Playing Offense', sub: 'Attack like a champion', lessons: [
+      { t: 'Develop fast and castle', tx: ['Attackers get ALL their pieces into the game quickly: knights and bishops first, then castle.', 'Don’t move the same piece twice, and don’t waste moves on edge pawns. Every move should add a piece to the fight!'], ex: ['o1a', 'o1b'] },
+      { t: 'Checks first!', tx: ['Before every move, look at ALL your checks, captures and threats, in that order.', 'A check that traps the king is checkmate. Always look for it before anything else.'], ex: ['o2a', 'o2b'] },
+      { t: 'Active rooks', tx: ['Rooks belong on OPEN files (no pawns in the way). A rook on the 7th row attacks the pawns and traps the king.', 'Put your rooks where the action is!'], ex: ['o3a'] },
+      { t: 'Sacrifice for the win', tx: ['A sacrifice means giving up material on purpose. It’s only good if you get MORE back: checkmate, or lots of material.', 'The pros calculate every move first. Practice with real attack puzzles below!'], practice: [['sacrifice', '💥 Sacrifice puzzles'], ['mate2', '♛ Mate in 2 puzzles'], ['fork', '🍴 Fork puzzles']] }
+    ] }
+  ];
+  function tradeQs(f, n) {
+    var all = []; window.fvRep.tradeData.forEach(function (T) { T.q.forEach(function (q) { if (f(q)) all.push({ T: T, q: q }); }); });
+    return shuffle(all).slice(0, n).map(function (x) { return { type: 'trade', T: x.T, q: x.q }; });
+  }
+  function exercises(les) {
+    if (les.mk) return les.mk();
+    return (les.ex || []).map(function (id) { var e = EX[id]; return { type: 'mc', e: e }; });
+  }
+  function doneCount(c) { var s = SS[c.id] || {}, n = 0; c.lessons.forEach(function (l, i) { if (s[i] != null) n++; }); return n; }
+  function school(H) {
+    function hub() {
+      H.openCard(function (c) {
+        c.classList.add('chs-wide');
+        c.appendChild(H.mk('div', 'chs-big', '📚'));
+        c.appendChild(H.mk('h3', null, 'How-To School'));
+        c.appendChild(H.mk('p', null, 'Short lessons, then you try it yourself. Pick a course!'));
+        COURSES.forEach(function (C) {
+          var b = H.mk('button', 'chs-sugb'); b.type = 'button'; b.setAttribute('data-course', C.id);
+          var d = doneCount(C);
+          b.innerHTML = '<span class="chs-sugn">' + C.e + ' <b>' + esc(C.n) + '</b></span><small>' + esc(C.sub) + ' · ' + d + ' of ' + C.lessons.length + ' lessons done' + (d === C.lessons.length ? ' 🌟' : '') + '</small>';
+          b.addEventListener('click', function () { course(C); }); c.appendChild(b);
+        });
+        var x = H.mk('button', 'btn ghost', 'Close'); x.type = 'button'; x.addEventListener('click', H.closeCard); c.appendChild(x);
+      });
+    }
+    function course(C) {
+      H.openCard(function (c) {
+        c.classList.add('chs-wide');
+        c.appendChild(H.mk('div', 'chs-big', C.e));
+        c.appendChild(H.mk('h3', null, C.n));
+        var s = SS[C.id] || {};
+        C.lessons.forEach(function (l, i) {
+          var b = H.mk('button', 'chs-sugb'); b.type = 'button'; b.setAttribute('data-lesson', i);
+          b.innerHTML = '<span class="chs-sugn">' + (s[i] != null ? '✅' : (i + 1) + '️⃣') + ' <b>' + esc(l.t) + '</b></span><small>' + (s[i] != null ? 'best: ' + s[i] : 'tap to learn') + '</small>';
+          b.addEventListener('click', function () { lesson(C, i); }); c.appendChild(b);
+        });
+        if (C.more) { var m = H.mk('button', 'btn ghost', '🔄 Practice with real games (Trading School)'); m.type = 'button'; m.addEventListener('click', function () { H.closeCard(); window.fvRep.trades(H); }); c.appendChild(m); }
+        var bk = H.mk('button', 'btn ghost', '← All courses'); bk.type = 'button'; bk.addEventListener('click', hub); c.appendChild(bk);
+      });
+    }
+    function lesson(C, li) {
+      var L = C.lessons[li];
+      H.openCard(function (c) {
+        c.classList.add('chs-wide');
+        c.appendChild(H.mk('div', 'chs-big', C.e));
+        c.appendChild(H.mk('h3', null, L.t));
+        var r = H.mk('div', 'fvx-rep'); r.innerHTML = L.tx.map(function (t) { return '<small>' + esc(t) + '</small>'; }).join(''); c.appendChild(r);
+        if (L.practice) {
+          c.appendChild(H.mk('h4', 'chs-acchd', 'Practice for real'));
+          L.practice.forEach(function (p) { var b = H.mk('button', 'chs-sugb'); b.type = 'button'; b.setAttribute('data-practice', p[0]); b.innerHTML = '<span class="chs-sugn"><b>' + esc(p[1]) + '</b></span><small>Real puzzles. You find the best moves!</small>'; b.addEventListener('click', function () { var s = SS[C.id] = SS[C.id] || {}; if (s[li] == null) s[li] = 0; saveS(); H.pz({ kind: 'theme', theme: p[0] }); }); c.appendChild(b); });
+        }
+        var list = exercises(L);
+        if (list.length) { var go = H.mk('button', 'btn', '✏️ Try it!'); go.type = 'button'; go.id = 'sch-go'; go.addEventListener('click', function () { run(C, li, list); }); c.appendChild(go); }
+        var bk = H.mk('button', 'chs-link', '← Back'); bk.type = 'button'; bk.addEventListener('click', function () { course(C); }); c.appendChild(bk);
+      });
+    }
+    function run(C, li, list) {
+      var i = 0, score = 0, L = C.lessons[li];
+      function ask() {
+        var q = list[i], answered = false;
+        H.openCard(function (c) {
+          c.appendChild(H.mk('h3', null, C.e + ' ' + L.t));
+          var pr = H.mk('p', 'fvx-trn', 'Question ' + (i + 1) + ' of ' + list.length + ' · ✅ ' + score); c.appendChild(pr);
+          var fen = q.type === 'trade' ? q.q.fen : q.e.fen, side = q.type === 'trade' ? q.T.side : q.e.side;
+          var bw = H.mk('div', 'chs-one fvx-trb'); function board(arrows) { bw.innerHTML = H.miniBoard(pcsOf(fen), arrows, side, null, { coords: true }); }
+          board(q.type === 'trade' ? [q.q.u] : []); c.appendChild(bw);
+          var qq = H.mk('p', null, ''); c.appendChild(qq);
+          var row = H.mk('div', q.type === 'trade' ? 'fvx-trrow' : 'sch-col'), msg = H.mk('p', 'fvx-trmsg', ''); msg.id = 'sch-msg';
+          function finish(good, html, arrows) {
+            answered = true; if (good) score++; board(arrows);
+            msg.innerHTML = html; pr.textContent = 'Question ' + (i + 1) + ' of ' + list.length + ' · ✅ ' + score;
+            var nx = H.mk('button', 'btn', i + 1 < list.length ? 'Next →' : 'See my score'); nx.type = 'button'; nx.id = 'sch-next';
+            nx.addEventListener('click', function () { i++; if (i < list.length) ask(); else done(); }); c.appendChild(nx);
+          }
+          if (q.type === 'trade') {
+            var first = q.q.seq.split(' ')[0];
+            qq.innerHTML = 'You are ' + (side === 'w' ? 'White' : 'Black') + '. Your <b>' + NM[first.charAt(0)] + '</b> can take the <b>' + NM[first.charAt(1)] + '</b> on <b>' + q.q.u.slice(2, 4) + '</b> (the arrow). Is that trade…';
+            [['good', '👍 Good', 'I win stuff'], ['even', '🤝 Even', 'same for both'], ['bad', '👎 Bad', 'I lose stuff']].forEach(function (o) {
+              var b = H.mk('button', 'fvx-tra'); b.type = 'button'; b.setAttribute('data-ans', o[0]); b.innerHTML = '<b>' + o[1] + '</b><small>' + o[2] + '</small>';
+              b.addEventListener('click', function () {
+                if (answered) return; var ok = o[0] === q.q.k;
+                Array.prototype.forEach.call(row.children, function (k) { k.disabled = true; if (k.getAttribute('data-ans') === q.q.k) k.classList.add('yes'); }); if (!ok) b.classList.add('no');
+                finish(ok, '<b>' + (ok ? '✅ Right!' : '❌ Not quite.') + '</b> ' + esc(window.fvRep.explain(q.q)) + '<br>' + esc(window.fvRep.tip(q.q, q.T)), [q.q.u]);
+              }); row.appendChild(b);
+            });
+          } else {
+            qq.textContent = 'You are ' + (side === 'w' ? 'White' : 'Black') + '. ' + q.e.q; 
+            var best = q.e.o.filter(function (o) { return o[1] === 2; })[0];
+            shuffle(q.e.o).forEach(function (o) {
+              var b = H.mk('button', 'fvx-tra sch-opt'); b.type = 'button'; b.setAttribute('data-uci', o[0]); b.setAttribute('data-r', o[1]); b.innerHTML = '<b>' + esc(label(fen, o[0])) + '</b>';
+              b.addEventListener('click', function () {
+                if (answered) return; var ok = o[1] >= 1;
+                Array.prototype.forEach.call(row.children, function (k) { k.disabled = true; if (+k.getAttribute('data-r') >= 1) k.classList.add('yes'); }); if (!ok) b.classList.add('no');
+                var arrows = [best[0]]; if (!ok) arrows.push('!' + o[0]); else if (o[0] !== best[0]) arrows.push('~' + o[0]);
+                finish(ok, '<b>' + (ok ? (o[1] === 2 ? '✅ Best move!' : '👍 That works too!') : '❌ Not quite.') + '</b> ' + esc(o[2]) + (ok && o[1] === 1 ? '<br>The very best was ' + esc(label(fen, best[0])) + ': ' + esc(best[2]) : !ok ? '<br>Better: ' + esc(label(fen, best[0])) + '. ' + esc(best[2]) : ''), arrows);
+              }); row.appendChild(b);
+            });
+          }
+          c.appendChild(row); c.appendChild(msg);
+          var qx = H.mk('button', 'chs-link', '✖ Quit'); qx.type = 'button'; qx.addEventListener('click', function () { lesson(C, li); }); c.appendChild(qx);
+        });
+      }
+      function done() {
+        var s = SS[C.id] = SS[C.id] || {}; s[li] = Math.max(s[li] || 0, score); saveS();
+        H.openCard(function (c) {
+          c.appendChild(H.mk('div', 'chs-big', score === list.length ? '🌟' : score >= list.length / 2 ? '🎉' : '💪'));
+          c.appendChild(H.mk('h3', null, 'You got ' + score + ' of ' + list.length + '!'));
+          c.appendChild(H.mk('p', null, score === list.length ? 'Perfect! You really learned “' + L.t + '”.' : 'Nice try! Read the lesson again and try once more.'));
+          if (li + 1 < C.lessons.length) { var nx = H.mk('button', 'btn', 'Next lesson →'); nx.type = 'button'; nx.id = 'sch-nextles'; nx.addEventListener('click', function () { lesson(C, li + 1); }); c.appendChild(nx); }
+          var again = H.mk('button', 'btn ghost', '🔁 Try again'); again.type = 'button'; again.addEventListener('click', function () { run(C, li, exercises(L)); }); c.appendChild(again);
+          var bk = H.mk('button', 'btn ghost', '📚 All lessons'); bk.type = 'button'; bk.addEventListener('click', function () { course(C); }); c.appendChild(bk);
+        });
+      }
+      ask();
+    }
+    hub();
+  }
+  window.fvRep.school = school; window.fvRep.schoolData = { courses: COURSES, ex: EX };
+  var st = document.createElement('style'); st.textContent = '.sch-col{display:grid;gap:8px;margin:8px 0}.sch-opt{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line,#ccc);background:var(--panel-2,var(--panel,#fff));color:inherit;font:inherit;cursor:pointer}.sch-opt.yes{border-color:#22c55e;background:rgba(34,197,94,.18)}.sch-opt.no{border-color:#ef4444;background:rgba(239,68,68,.18)}.sch-opt:disabled{opacity:1}'; document.head.appendChild(st);
+})();
+/*SCHOOL-END*/
   </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
@@ -26151,7 +26309,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { n: 'Aurora', e: '🦌', t: 'the Great Light Stag', el: 'light' }
     ];
     function spiritMax() { return hasDP('spirits') ? 8 : 6; }
-    function rzPower() { return isRZ() ? dpPower() + (L.swordXP || 0) + (L.sword ? SWORD[L.sword].power : 0) + (hasDegree('sword') ? 15 : 0) + (L.magic || 0) * 4 + (L.magic ? Math.round(Math.min(L.st.magic || 0, 100000) / 4000 + Math.max(0, (L.st.magic || 0) - 100000) / 20000) : 0) + fsPower() + subsHave().length * 8 + (L.great ? 20 : (L.spirits || []).length * 3) : 0; }
+    function rzPower() { return isRZ() ? dpPower() + (L.swordXP || 0) + (L.sword ? SWORD[L.sword].power : 0) + (hasDegree('sword') ? 15 : 0) + (L.magic || 0) * 4 + (L.magic ? Math.round(Math.min(L.st.magic || 0, 100000) / 4000 + Math.max(0, (L.st.magic || 0) - 100000) / 20000) : 0) + fsPower() + subsHave().length * 8 + wcPower() + (L.great ? 20 : (L.spirits || []).length * 3) : 0; }
     function swordSheet() {
       sheet('⚒️ Blacksmith', function (c) {
         note(c, '⚒️ ' + (L.sword ? 'Your sword: ' + SWORD[L.sword].e + ' ' + SWORD[L.sword].t + '. ' : 'You don’t have a sword yet! ') + 'A better sword hits harder in battles and makes you tougher.');
@@ -26201,7 +26359,12 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 'rzcultist', e: '🧙', t: 'Witch Cultist', who: 'the Witch Cultist', hp: 100, atk: [9, 13], hits: [2, 3], dodge: 0.3, power: 62, speed: 1.2, weapon: '🔪', feint: 0.3, combo: 0.3, noRing: 1 },
       { id: 'rzarch', e: '😈', t: 'Witch Cult Archbishop', who: 'the Witch Cult Archbishop', hp: 230, atk: [11, 15], hits: [2, 4], dodge: 0.3, power: 110, speed: 1.3, boss: 1, weapon: '🖐️', feint: 0.35, combo: 0.35, enrage: 1, noRing: 1, bossFight: 'A Witch Cult Archbishop with invisible shadow hands!' },
       { id: 'rzwhale', e: '🐋', t: 'The White Whale', who: 'the White Whale', hp: 320, atk: [14, 20], hits: [2, 4], dodge: 0.15, power: 125, speed: 1.15, boss: 1, weapon: '🌫️', feint: 0.15, combo: 0.25, heavy: 0.3, enrage: 1, noRing: 1, bossFight: 'A giant flying whale, hidden in magic fog. Red ❗ hits can’t be parried!', hello: '🌫️ A thick fog rolled in… and out of it swam THE WHITE WHALE! ☠️ If it beats you, you die!' },
-      { id: 'rzwarden', e: '💂', t: 'Dungeon Guard', who: 'the dungeon guard', hp: 110, atk: [10, 14], hits: [2, 3], dodge: 0.2, power: 68, speed: 1.15, weapon: '🔨', feint: 0.1, combo: 0.1, noRing: 1 }
+      { id: 'rzwarden', e: '💂', t: 'Dungeon Guard', who: 'the dungeon guard', hp: 110, atk: [10, 14], hits: [2, 3], dodge: 0.2, power: 68, speed: 1.15, weapon: '🔨', feint: 0.1, combo: 0.1, noRing: 1 },
+      { id: 'rzknight', e: '🛡️', t: 'Royal Knight', who: 'a Royal Knight', hp: 130, atk: [10, 14], hits: [2, 3], dodge: 0.2, power: 75, speed: 1.15, weapon: '⚔️', feint: 0.15, combo: 0.2, noRing: 1 },
+      { id: 'rzcaptain', e: '⛓️', t: 'Knight Captain', who: 'the Knight Captain', hp: 190, atk: [11, 15], hits: [2, 4], dodge: 0.25, power: 105, speed: 1.25, boss: 1, weapon: '⚔️', feint: 0.25, combo: 0.3, enrage: 1, noRing: 1, bossFight: 'A Royal Knight Captain! He swings hard.' },
+      { id: 'rzrival', e: '😈', t: 'Rival Sin Archbishop', who: 'the rival Sin Archbishop', hp: 280, atk: [12, 16], hits: [2, 4], dodge: 0.3, power: 135, speed: 1.3, boss: 1, weapon: '🖐️', feint: 0.35, combo: 0.35, enrage: 1, noRing: 1, bossFight: 'A rival Sin Archbishop wants your Witch Factor!' },
+      { id: 'rzpandora', e: '🌀', t: 'Pandora', who: 'Pandora', hp: 330, atk: [13, 18], hits: [2, 4], dodge: 0.3, power: 165, speed: 1.3, boss: 1, weapon: '🌀', feint: 0.35, combo: 0.35, enrage: 1, noRing: 1, bossFight: 'Pandora, the Witch of Vainglory! Nobody knows what she’ll do next.' },
+      { id: 'rzhector', e: '💢', t: 'Hector', who: 'Hector', hp: 340, atk: [14, 19], hits: [2, 4], dodge: 0.2, power: 175, speed: 1.2, boss: 1, weapon: '💢', feint: 0.2, combo: 0.3, heavy: 0.3, enrage: 1, noRing: 1, bossFight: 'Hector, the Witch of Melancholy! An invisible crushing force. Red ❗ hits can’t be parried!' }
     ];
     function rzEnemy(id) { return RZ_ENEMIES.filter(function (x) { return x.id === id; })[0]; }
     function rzFight(id, onWin, onLose, after) {   // onLose: what happens if you lose (🐋 the White Whale: you die!) · after: extra words for any ending (☠️ a curse)
@@ -26669,6 +26832,132 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 'rzjoyride', e: '🦎', t: 'Take a land dragon for a joyride', min: 13, risk: 0.45, ok: [{ happy: 12 }, '🦎 You rode a land dragon across the fields at full speed. Wheee!'], no: 'The land dragon ran straight back to its stable, with you still on it.' },
       { id: 'rzforbidden', e: '📕', t: 'Sneak into the forbidden library', min: 14, risk: 0.5, ok: [{ smarts: 6, happy: 6 }, '📕 You snuck into the forbidden library and read a book of ancient spells by candlelight.'], no: 'The librarian caught you in the forbidden library. She has VERY good hearing.' }
     ];
+    // ---- 🧙‍♀️ the Witch Cult: join it, become a Sin Archbishop, and get Authorities (ONLY this way!) ----
+    var WC_RANKS = ['Witch Cultist', 'Cult Priest', 'Cult Bishop', 'Sin Archbishop'];
+    var WC_SINS = [
+      { id: 'sloth', e: '🦥', n: 'Sloth' }, { id: 'greed', e: '💰', n: 'Greed' }, { id: 'wrath', e: '🔥', n: 'Wrath' },
+      { id: 'lust', e: '💋', n: 'Lust' }, { id: 'gluttony', e: '🍽️', n: 'Gluttony' }, { id: 'pride', e: '👑', n: 'Pride' },
+      { id: 'vainglory', e: '🌀', n: 'Vainglory' }, { id: 'melancholy', e: '💢', n: 'Melancholy' }
+    ];
+    var WC_AUTH = [
+      { id: 'unseen', sin: 'sloth', e: '🖐️', n: 'Unseen Hand', d: 'Invisible hands that grab, crush and throw things.', power: 30 },
+      { id: 'slothauth', sin: 'sloth', e: '🌑', n: 'Authority of Sloth', d: 'A dark wave that fills everyone nearby with fear and pain.', power: 20 },
+      { id: 'stillness', sin: 'greed', e: '⏸️', n: 'Stillness of an Object’s Time', d: 'Stops time for anything you touch, so nothing can hurt it.', power: 50 },
+      { id: 'smallking', sin: 'greed', e: '🤴', n: 'Small King', d: 'Copy a hurt: whatever happens to you happens to the other person.', power: 15 },
+      { id: 'cor', sin: 'greed', e: '🦁', n: 'Cor Leonis (Lion Heart)', d: 'A second heart that keeps you alive and cheerful.', power: 25 },
+      { id: 'wrathauth', sin: 'wrath', e: '💞', n: 'Authority of Wrath', d: 'Share your feelings and senses with people you pick.', power: 25 },
+      { id: 'chainfire', sin: 'wrath', e: '⛓️', n: 'Chain and Fire Control', d: 'Summon chains and flames that obey you.', power: 30 },
+      { id: 'variation', sin: 'lust', e: '🦎', n: 'Variation and Change', d: 'Change your shape, and heal any hurt.', power: 30 },
+      { id: 'gluttonyauth', sin: 'gluttony', e: '🍴', n: 'Authority of Gluttony', d: 'Eat a person’s name and memories, so the world forgets them.', power: 35 },
+      { id: 'lunar', sin: 'gluttony', e: '🌙', n: 'Lunar Eclipse', d: 'Borrow memories and skills from the people you ate.', power: 25 },
+      { id: 'solar', sin: 'gluttony', e: '☀️', n: 'Solar Eclipse', d: 'Copy someone’s name and look.', power: 20 },
+      { id: 'prideauth', sin: 'pride', e: '⚖️', n: 'Authority of Pride', d: 'Breaks apart anyone who has done wrong.', power: 40 },
+      { id: 'vainglory', sin: 'vainglory', e: '🌀', n: 'Vainglory', d: 'Change how things happen. Pandora’s Authority!', power: 60 },
+      { id: 'melancholy', sin: 'melancholy', e: '💢', n: 'Melancholy', d: 'An invisible crushing force. Hector’s Authority!', power: 60 }
+    ];
+    function wcSin(id) { return WC_SINS.filter(function (s) { return s.id === id; })[0]; }
+    function wcIn() { return isRZ() && !!(L.wc && L.wc.in); }
+    function wcHave(id) { return !!(L.wc && (L.wc.auth || []).indexOf(id) >= 0); }
+    function wcPower() { return wcIn() ? WC_AUTH.reduce(function (t, a) { return t + (wcHave(a.id) ? a.power : 0); }, 0) : 0; }
+    function wcRank() { return L.wc ? L.wc.rank || 0 : 0; }
+    function wcXp(n) {   // missions give cult XP; enough XP ranks you up
+      var w = L.wc, out = ''; w.xp = (w.xp || 0) + n;
+      if (w.rank < 1 && w.xp >= 3) { w.rank = 1; out += ' ⬆️ You are now a ' + WC_RANKS[1] + '!'; }
+      if (w.rank < 2 && w.xp >= 8) { w.rank = 2; out += ' ⬆️ You are now a ' + WC_RANKS[2] + '!'; }
+      if (w.rank === 2 && w.xp >= 14 && !w.trialNote) { w.trialNote = 1; out += ' 😈 You’re ready for the Archbishop Trial!'; }
+      return out;
+    }
+    function wcGrant(sinId) {   // a Sin brings ALL of its Authorities
+      var w = L.wc, got = [];
+      if (w.sins.indexOf(sinId) < 0) w.sins.push(sinId);
+      WC_AUTH.forEach(function (a) { if (a.sin === sinId && !wcHave(a.id)) { w.auth.push(a.id); got.push(a); } });
+      w.choose = 0; w.rank = 3;
+      award('rzarchbishop');
+      if (w.auth.length >= WC_AUTH.length) award('rzallauth');
+      return got;
+    }
+    function wcYear(s, a) {   // 🧙‍♀️ every year in the cult
+      if (!wcIn()) return;
+      var w = L.wc, r = w.rank || 0;
+      if (r > 0) { var g = [0, 100, 400, 1200][r]; L.money += g; log('🧙‍♀️ The cult’s offering boxes gave you ' + cr(g) + '.'); }
+      if (wcHave('variation')) { s.health = capStat('health', (s.health || 0) + 4); }
+      if (wcHave('lunar')) { s.smarts = capStat('smarts', (s.smarts || 0) + 2); }
+      if (wcHave('cor')) { s.happy = capStat('happy', (s.happy || 0) + 2); }
+      if (wcHave('wrathauth')) { L.fame = clamp(L.fame + 1); }
+      if (chance(0.2)) {
+        if (rzPower() < 110) { s.health = capStat('health', (s.health || 0) - R(6, 12)); log('🛡️ The Royal Knights raided the cult and hunted YOU! You got hurt. You need more power!'); }
+        else { L.fame = clamp(L.fame + 1); log('🛡️ The Royal Knights raided the cult, but you were strong enough to drive them off!'); }
+      }
+    }
+    function wcMenu(c) {
+      if (L.age < 16) return;
+      var w = L.wc;
+      opt(c, '🧙‍♀️', 'The Witch Cult', wcIn() ? '😈 ' + WC_RANKS[wcRank()] + ' · ' + (w.auth || []).length + ' of ' + WC_AUTH.length + ' Authorities' : 'Join them and become a Sin Archbishop! See all 14 Authorities', wcSheet);
+    }
+    function wcAuthSheet() {
+      sheet('🌑 All 14 Authorities', function (c) {
+        note(c, 'Authorities are powers of the Witch Cult’s Sins. You can ONLY get them by joining the cult and becoming a Sin Archbishop!');
+        var how = { vainglory: 'Win ALL six Sins first, then defeat Pandora.', melancholy: 'Get Vainglory first, then defeat Hector.' };
+        WC_SINS.forEach(function (sn) {
+          var list = WC_AUTH.filter(function (a) { return a.sin === sn.id; });
+          sec(c, sn.e + ' ' + sn.n);
+          list.forEach(function (a) {
+            var has = wcHave(a.id);
+            opt(c, has ? a.e : '🔒', a.n, (has ? '✅ ' : '') + a.d + ' · +' + a.power + ' power' + (has ? '' : ' · How: ' + (how[sn.id] || 'Become the Archbishop of ' + sn.n + '.')), null, true);
+          });
+        });
+        opt(c, '←', 'Back', '', wcSheet);
+      });
+    }
+    function wcSheet() {
+      sheet('🧙‍♀️ The Witch Cult', function (c) {
+        if (!wcIn()) {
+          note(c, '🧙‍♀️ The Witch Cult worships the Witch of Envy and hunts the Witch Factor. If you join, the cult makes you stronger, and one day you could become a Sin Archbishop with real Authorities! But the Royal Knights will hunt you. You can’t fight your own cult, and good people will think less of you.');
+          if (L.age < 16) { note(c, 'Come back when you’re 16.'); }
+          else opt(c, '🧙‍♀️', 'Join the Witch Cult', '−15 good · −8 fame', function () { confirmBox('🧙‍♀️', 'Really join the Witch Cult? The kingdom will turn against you.', 'Yes, join', function () { L.wc = { in: 1, rank: 0, xp: 0, sins: [], auth: [], recruits: 0, choose: 0 }; award('rzcultjoin'); doThing('🧙‍♀️', [{ good: -15, fame: -8, happy: 3 }, '🧙‍♀️ You joined the Witch Cult! You’re a Witch Cultist now. Do cult work to rank up, and one day become a Sin Archbishop!']); }); });
+          opt(c, '🌑', 'See all 14 Authorities', 'What you could get', wcAuthSheet);
+          opt(c, '←', 'Back to activities', '', doSheet);
+          return;
+        }
+        var w = L.wc, r = w.rank || 0;
+        note(c, '😈 Rank: ' + WC_RANKS[r] + (r < 3 ? ' · Cult XP: ' + w.xp + (r === 0 ? ' / 3 to be a Priest' : r === 1 ? ' / 8 to be a Bishop' : ' / 14 for the Archbishop Trial') : ' · Sins: ' + w.sins.map(function (id) { return wcSin(id).n; }).join(', ')));
+        if (r < 3) {
+          sec(c, '🕯️ Cult work (once a year each)');
+          var d1 = doneYet('wc_pray'); opt(c, '🙏', 'Pray to the Witch', d1 ? 'Done this year ✓' : '+1 cult XP', function () { L.done.wc_pray = L.age; var t = wcXp(1); doThing('🙏', [{ happy: 2 }, '🙏 You prayed for hours in the dark chapel.' + t]); }, d1);
+          var d2 = doneYet('wc_gospel'); opt(c, '📖', 'Study the cult’s secret books', d2 ? 'Done this year ✓' : '+1 cult XP · +smarts', function () { L.done.wc_gospel = L.age; var t = wcXp(1); doThing('📖', [{ smarts: 3 }, '📖 You studied the cult’s forbidden books.' + t]); }, d2);
+          if (r >= 1) {
+            var d3 = doneYet('wc_recruit'); opt(c, '🗣️', 'Recruit a new cultist', d3 ? 'Done this year ✓' : '+1 cult XP', function () { L.done.wc_recruit = L.age; w.recruits = (w.recruits || 0) + 1; var t = wcXp(1); doThing('🗣️', [{ fame: -1 }, '🗣️ You talked a lost traveler into joining the cult. (Recruits: ' + w.recruits + ')' + t]); }, d3);
+            rzFightOpt(c, 'wc_knights', '🛡️', 'Fight the Royal Knights', '+2 cult XP · 1,500 gold from the cult', 'rzknight', function (h) { var t = wcXp(2); return [{ money: 1500, happy: 4, good: -2, health: h }, '🛡️ You beat a Royal Knight sent to hunt the cult! The cult paid you 1,500 gold.' + t]; });
+          } else note(c, '🔒 Become a Cult Priest to unlock more missions.');
+          if (r >= 2) rzFightOpt(c, 'wc_capture', '⛓️', 'Capture a Knight Captain', '⚔️ Real battle! · +3 cult XP · 4,000 gold', 'rzcaptain', function (h) { var t = wcXp(3); return [{ money: 4000, happy: 6, good: -3, health: h }, '⛓️ You captured a Royal Knight Captain for the cult!' + t]; });
+          if (r === 2 && w.xp >= 14) rzFightOpt(c, 'wc_trial', '😈', 'The Archbishop Trial', '👑 Boss fight! Win to become a Sin Archbishop', 'rzarch', function (h) { w.rank = 3; w.choose = 1; return [{ happy: 10, fame: 3, health: h }, '😈 You beat the Archbishop in the Trial! You’re a SIN ARCHBISHOP now! Open the Witch Cult page and choose your Sin!']; });
+        } else {
+          if (w.choose) {
+            sec(c, '😈 Choose a Sin! You get ALL of its Authorities');
+            WC_SINS.slice(0, 6).forEach(function (sn) {
+              if (w.sins.indexOf(sn.id) >= 0) return;
+              var au = WC_AUTH.filter(function (a) { return a.sin === sn.id; });
+              opt(c, sn.e, 'Sin of ' + sn.n, au.map(function (a) { return a.n; }).join(', '), function () {
+                var got = wcGrant(sn.id);
+                doThing(sn.e, [{ happy: 8, fame: 2 }, sn.e + ' You are now the Archbishop of ' + sn.n + '! You got ' + got.map(function (a) { return a.e + ' ' + a.n; }).join(', ') + '!']);
+              });
+            });
+          } else if (w.sins.length < 6) {
+            sec(c, '🔎 Seek the Witch Factor');
+            rzFightOpt(c, 'wc_rival', '😈', 'Beat a rival Archbishop', '👑 Boss fight! Win to take another Sin', 'rzrival', function (h) { w.choose = 1; return [{ happy: 8, fame: 3, health: h }, '😈 You beat a rival Sin Archbishop and took their Witch Factor! Open the Witch Cult page and choose your next Sin!']; });
+          } else if (!wcHave('vainglory')) {
+            sec(c, '🌀 The Witch of Vainglory');
+            rzFightOpt(c, 'wc_pandora', '🌀', 'Face Pandora', '👑 Boss fight! Win to get Vainglory', 'rzpandora', function (h) { var g = wcGrant('vainglory'); L.wc.rank = 3; return [{ happy: 12, fame: 6, health: h }, '🌀 You beat Pandora! You got ' + g.map(function (a) { return a.e + ' ' + a.n; }).join(', ') + '!']; });
+          } else if (!wcHave('melancholy')) {
+            sec(c, '💢 The Witch of Melancholy');
+            rzFightOpt(c, 'wc_hector', '💢', 'Face Hector', '👑 Boss fight! Win to get Melancholy', 'rzhector', function (h) { var g = wcGrant('melancholy'); return [{ happy: 15, fame: 8, health: h }, '💢 You beat Hector! You got ' + g.map(function (a) { return a.e + ' ' + a.n; }).join(', ') + '! You have EVERY Authority!']; });
+          } else note(c, '🌟 You have all 14 Authorities. Nobody in the kingdom is stronger!');
+          if (!w.choose) { var d4 = doneYet('wc_pray'); opt(c, '🙏', 'Pray to the Witch', d4 ? 'Done this year ✓' : 'Quiet time', function () { L.done.wc_pray = L.age; doThing('🙏', [{ happy: 3 }, '🙏 You prayed in the dark chapel. Your Authorities hummed.']); }, d4); }
+        }
+        opt(c, '🌑', 'All 14 Authorities', (w.auth || []).length + ' of ' + WC_AUTH.length + ' unlocked', wcAuthSheet);
+        opt(c, '←', 'Back to activities', '', doSheet);
+      });
+    }
     function rzDoSheet() {
       sheet('⚡ Activities', function (c) {
         opt(c, '🔁', 'Yearly routine', autoSub(), autoSheet);
@@ -26708,8 +26997,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           rzFightOpt(c, 'rzspar', '🤺', 'Spar at the knights’ training yard', 'A friendly duel · 300 gold if you win', 'rztrainee', function (h) { return [{ money: 300, happy: 5, fame: 1, health: h }, '🤺 You won a sparring match at the knights’ training yard! The knights clapped and gave you 300 gold.']; });
           if (L.age >= 16) rzFightOpt(c, 'rzhunt', '🐺', 'Hunt mabeasts', 'Protect the villages · 1,500 gold reward · ☠️ a bite can curse you!', 'rzwolf', function (h) { return [{ money: 1500, happy: 6, fame: 2, good: 1, health: h }, '🐺 You hunted down a mabeast wolf that was scaring the villages. The lord paid you 1,500 gold!']; }, null, maybeCurse);
           if (L.curse) { var cdn = doneYet('rzcurse'); opt(c, '☠️', 'Hunt down ' + L.curse.n, cdn ? 'Done this year ✓' : 'The mabeast that cursed you! Defeat it to break the curse · ' + curseLeft(), function () { L.done.rzcurse = L.age; play('🐺', curseHunt()); }, cdn); }
-          if (L.age >= 18) rzFightOpt(c, 'rzcult', '🧙', 'Fight the Witch Cult', 'Super dangerous · 5,000 gold reward', 'rzcultist', function (h) { L.cultWins = (L.cultWins || 0) + 1; return [{ money: 5000, happy: 8, fame: 4, good: 3, health: h }, '🧙 You fought a Witch Cultist and won! The knights paid you 5,000 gold. (Cultists stopped: ' + L.cultWins + ')']; });
-          if (L.age >= 18) {
+          wcMenu(c);
+          if (L.age >= 18 && !wcIn()) rzFightOpt(c, 'rzcult', '🧙', 'Fight the Witch Cult', 'Super dangerous · 5,000 gold reward', 'rzcultist', function (h) { L.cultWins = (L.cultWins || 0) + 1; return [{ money: 5000, happy: 8, fame: 4, good: 3, health: h }, '🧙 You fought a Witch Cultist and won! The knights paid you 5,000 gold. (Cultists stopped: ' + L.cultWins + ')']; });
+          if (L.age >= 18 && !wcIn()) {
             if ((L.cultWins || 0) >= 3) rzFightOpt(c, 'rzarch', '😈', 'Face a Witch Cult Archbishop', '👑 Boss fight! · 40,000 gold', 'rzarch', function (h) { award('rzcult'); return [{ money: 40000, happy: 15, fame: 15, good: 5, health: h }, '😈 You beat a Witch Cult Archbishop! The whole kingdom is cheering your name, and the king sent you 40,000 gold!']; });
             else note(c, '😈 Stop 3 Witch Cultists (you’ve stopped ' + (L.cultWins || 0) + ') and an Archbishop will come after you…');
           }
@@ -26738,6 +27028,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (hasDP('fortune') && a >= 6 && chance(0.15)) { var g = R(2, 20) * 25 * (a >= 18 ? 4 : 1); L.money += g; log('🍀 Lucky you! You found a little pouch with ' + cr(g) + ' in it. (Divine Protection of Fortune!)'); }
       if (!L.gateBroken && gateNow() < 100) L.gate = Math.min(100, gateNow() + 30);   // 🌀 your gate heals every year (unless it’s broken)
       if (yinYang()) { if (!L.gateBroken) L.gate = 100; s.magic = clampM((s.magic || 0) + magGain(s.magic || 0, 5000)); }   // ☯️ balance: your gate heals all the way, and your magic grows
+      wcYear(s, a);
       var sn = subNext(); if (sn && chance(0.12)) log(subAwaken(sn));   // ❄️ sometimes it just… happens
       var cn = comboNext(); if (cn && chance(0.08)) log(comboLearn(cn));
       if (L.fs) { if (a >= 4 && a <= 19) FS.forEach(function (x) { fsUp(x[0], R(1, 2)); }); if (a >= 55) { fsUp('spd', -R(0, 2)); fsUp('str', -R(0, 1)); } }   // 🥊 you get stronger as a kid, and slower when you’re old
@@ -26889,6 +27180,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 'rzimmortal', e: '♾️', t: 'Can’t Stop the Phoenix', d: 'Get brought back to life by the Phoenix 3 times. (Only Reinhard’s divine protections can do that!)' },
       { id: 'rzspirit', e: '🧚', t: 'Spirit Arts', d: 'Make a contract with a spirit.' },
       { id: 'rzcult', e: '😈', t: 'Cult Buster', d: 'Beat a Witch Cult Archbishop.' },
+      { id: 'rzcultjoin', e: '🧙‍♀️', t: 'Witch Cultist', d: 'Join the Witch Cult (the Royal Knights won’t like it!).' },
+      { id: 'rzarchbishop', e: '😈', t: 'Sin Archbishop', d: 'Become a Sin Archbishop of the Witch Cult and get your first Authorities.' },
+      { id: 'rzallauth', e: '🌑', t: 'Every Authority', d: 'Collect ALL 14 Authorities of the Witch Cult.' },
       { id: 'rzwhale', e: '🐋', t: 'Whale Hunter', d: 'Defeat the White Whale.' },
       { id: 'rzruler', e: '👑', t: 'Royal Selection', d: 'Win the Royal Selection and rule the Kingdom of Lugunica.' },
       { id: 'rzcrystalco', e: '💎', t: 'Crystal Empire', d: 'Start a Magic Crystal Company (master Business AND Magic with tutors).' },
@@ -32957,10 +33251,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 'infinity', e: '♾️', n: 'Infinity', elo: 3200, hue: '#3cc7c0', d: 'The final boss. It thinks forever (well, 5 seconds).', book: 1, resign: true,
         hi: 'I have seen every game. Including this one.', win: 'Inevitable.', lose: 'This… was not in any of my calculations. You are a legend.',
         s: { time: 5000 } },
-      { id: 'stockfish', e: '🐟', n: 'Stockfish', elo: 10000, hue: '#0ea5e9', sf: 1, d: 'The REAL Stockfish, the strongest chess engine on Earth (it loads from the internet). Rated 10,000 here just for fun!', book: 0, resign: true,
+      { id: 'stockfish', e: '🐟', n: 'Stockfish', elo: 10000, hue: '#0ea5e9', sf: 1, d: 'The REAL Stockfish, the strongest chess engine on Earth (it loads from the internet). Rated 10,000 here just for fun! Its favorite opening as Black is the Fishing Pole Gambit 🎣. Learn to beat it in Openings!', book: 0, resign: true,
         hi: 'Blub. I have already calculated 50 million positions.', win: 'Blub blub. Checkmate was inevitable.', lose: 'BLUB?! You beat Stockfish?! That has basically never happened!',
         s: { time: 2000 } },
-      { id: 'fisherman', e: '🎣', n: 'Bobby Fisherman', elo: 10001, hue: '#b45309', sf: 1, d: 'What is a fish to a fisherman?', book: 0, resign: true,
+      { id: 'fisherman', e: '🎣', n: 'Bobby Fisherman', elo: 10001, hue: '#b45309', sf: 1, d: 'What is a fish to a fisherman? It loves the Fishing Pole Gambit 🎣, so learn to beat it in Openings!', book: 0, resign: true,
         hi: 'Caught a Stockfish this morning. You’re next.', win: 'Reeled you in!', lose: 'The one that got away…',
         s: { time: 3000 } }
     ];
@@ -34945,7 +35239,169 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           ['c7c5', 'Black protects the d4 pawn with c5 instead of Nc6.'],
           ['g2g3', 'Push g3. Still no e3!'],
           ['b8c6', 'Black develops.'],
-          ['f1g2', 'Bishop to g2. Next: castle, then Nbd2 and b4.']] }] }
+          ['f1g2', 'Bishop to g2. Next: castle, then Nbd2 and b4.']] }] },
+      { id: "najdorf", e: "🌋", n: "Sicilian Najdorf", side: "b", d: "The favorite of world champions. Black fights for a win right from move 1!", plan: [["Play ...a6 to stop Nb5 and to prepare ...b5.", "a7a6"], ["Take the center with ...e5, and put your bishop on e7.", "e7e5"], ["Castle, then swing your rooks and queen to the queen side to attack.", "e8g8"]], line: [
+        ["e2e4", "White starts with e4."],
+        ["c7c5", "The Sicilian! You fight for the middle with a side pawn."],
+        ["g1f3", "White develops."],
+        ["d7d6", "Control e5 and open your bishop."],
+        ["d2d4", "White hits the center."],
+        ["c5d4", "Trade it off."],
+        ["f3d4", "White takes back."],
+        ["g8f6", "Attack e4 with your knight."],
+        ["b1c3", "White protects e4."],
+        ["a7a6", "THE NAJDORF! A tiny move that stops Nb5 and gets ready for ...b5."],
+        ["c1e3", "White builds its attack. This is the English Attack."],
+        ["e7e5", "Kick the knight away from d4 and take the center."],
+        ["d4b3", "The knight retreats."],
+        ["c8e6", "Develop with Be6."],
+        ["f2f3", "White protects e4."],
+        ["f8e7", "Bishop to e7."],
+        ["d1d2", "White prepares to castle long and attack."],
+        ["e8g8", "Castle! Next: ...Nbd7, then ...b5, ...Rc8. Attack on the queen side!"]] },
+      { id: "vsitalian", e: "🇮🇹", n: "Beat the Italian Game", side: "b", counter: 1, d: "White aims the bishop at your f7 pawn. Meet it with solid development and a center strike with ...d5!", plan: [["Play ...Bc5 and ...Nf6: copy White, and develop fast.", "f8c5"], ["When White plays d4, take it and check with ...Bb4+.", "c5b4"], ["Then break the center with ...d5. Black is just fine!", "d7d5"]], line: [
+        ["e2e4", "White starts with e4."],
+        ["e7e5", "Take the center too."],
+        ["g1f3", "White attacks e5."],
+        ["b8c6", "Protect it."],
+        ["f1c4", "White aims at f7. That’s the Italian Game."],
+        ["f8c5", "Copy the move! Your bishop aims at f2."],
+        ["c2c3", "White prepares d4."],
+        ["g8f6", "Attack e4."],
+        ["d2d4", "White hits the center."],
+        ["e5d4", "Take it."],
+        ["c3d4", "White takes back."],
+        ["c5b4", "Check! Your bishop comes with a check and gains time."],
+        ["c1d2", "White blocks."],
+        ["b4d2", "Trade it off."],
+        ["b1d2", "White takes back."],
+        ["d7d5", "The big strike! Open the center and you’re fine."]] },
+      { id: "vscatalan", e: "🏛️", n: "Beat the Catalan", side: "b", counter: 1, d: "White has a bishop on g2 aiming at your queen side. Take the c4 pawn, then give it back when you must.", plan: [["Take the pawn with ...dxc4, then hold it with ...a6 and ...b5, or give it back.", "d5c4"], ["Castle early so your king is safe.", "e8g8"], ["Free your c8 bishop with ...Bd7 or ...b5-Bb7.", "c8b7"]], line: [
+        ["d2d4", "White starts with d4."],
+        ["g8f6", "Develop."],
+        ["c2c4", "White takes space."],
+        ["e7e6", "Open your bishop."],
+        ["g2g3", "White’s Catalan: the bishop goes to g2."],
+        ["d7d5", "Take the center."],
+        ["f1g2", "The long diagonal opens."],
+        ["f8e7", "Get ready to castle."],
+        ["g1f3", "White develops."],
+        ["e8g8", "Castle!"],
+        ["e1g1", "White castles."],
+        ["d5c4", "Take the pawn! White can win it back, but you get your pieces out in peace."],
+        ["d1c2", "White starts to win it back."],
+        ["a7a6", "Protect b5, so you can keep the pawn with ...b5."],
+        ["c2c4", "White takes it back."],
+        ["b7b5", "Kick the queen. Your bishop goes to b7 next!"]] },
+      { id: "vstromp", e: "🛡️", n: "Beat the Trompowsky", side: "b", counter: 1, d: "White pins your knight on move 2. Don’t be scared: hit back in the center!", plan: [["Attack the bishop with ...Ne4: it has to retreat.", "f6e4"], ["Take the center with ...d5 and ...c5.", "d7d5"], ["If White plays f3, kick the knight and bring your queen to a5 with check.", "d8a5"]], line: [
+        ["d2d4", "White starts with d4."],
+        ["g8f6", "Develop."],
+        ["c1g5", "The Trompowsky!"],
+        ["f6e4", "Attack the bishop with your knight."],
+        ["g5f4", "The bishop retreats."],
+        ["c7c5", "Hit the center right away!"],
+        ["f2f3", "White kicks your knight."],
+        ["d8a5", "Check! White has to answer, and you gain time."],
+        ["c2c3", "White blocks."],
+        ["e4f6", "Your knight steps back safely."],
+        ["d4d5", "White takes space."],
+        ["a5b6", "Hit the b2 pawn. You’re doing fine!"]] },
+      { id: "vsnajdorf", e: "🌋", n: "Beat the Najdorf", side: "w", counter: 1, d: "A sharp Sicilian. The English Attack (Be3, f3, Qd2, castle long) is one of the best ways to play it.", plan: [["Be3, f3, Qd2, then castle long: that’s the English Attack.", "c1e3"], ["Attack with g4, h4 and pawn storms while Black’s king is still in the middle.", "g2g4"], ["Don’t take pawns. Build your attack first!", "d1d2"]], line: [
+        ["e2e4", "Start with e4."],
+        ["c7c5", "Black plays the Sicilian."],
+        ["g1f3", "Develop."],
+        ["d7d6", "Black opens a bishop."],
+        ["d2d4", "Hit the center."],
+        ["c5d4", "Black trades."],
+        ["f3d4", "Take back."],
+        ["g8f6", "Black attacks e4."],
+        ["b1c3", "Protect it."],
+        ["a7a6", "The Najdorf."],
+        ["c1e3", "The English Attack begins. Your bishop eyes the king side."],
+        ["e7e5", "Black kicks your knight."],
+        ["d4b3", "The knight retreats."],
+        ["c8e6", "Black develops."],
+        ["f2f3", "Protect e4 and make room for your queen."],
+        ["f8e7", "Black develops."],
+        ["d1d2", "Prepare to castle long!"],
+        ["e8g8", "Black castles."],
+        ["e1c1", "Castle long. Now pawn storm with g4 and h4!"]] },
+      { id: "vsphilidor", e: "🦅", n: "Beat the Philidor", side: "w", counter: 1, d: "A very solid defense. Don’t rush: take the center and use your extra space.", plan: [["Take the center with d4. If Black takes, take back with the knight.", "d2d4"], ["Develop Bc4 and castle. Easy and strong.", "f1c4"], ["Use your space edge to attack on the king side.", "f3g5"]], line: [
+        ["e2e4", "Start with e4."],
+        ["e7e5", "Black copies you."],
+        ["g1f3", "Attack e5."],
+        ["d7d6", "The Philidor."],
+        ["d2d4", "Take the center!"],
+        ["g8f6", "Black attacks e4."],
+        ["b1c3", "Protect e4."],
+        ["b8d7", "Black supports e5."],
+        ["f1c4", "Aim at f7."],
+        ["f8e7", "Black develops."],
+        ["e1g1", "Castle!"],
+        ["e8g8", "Black castles."],
+        ["f1e1", "Rook to e1. Next: a4 and Qe2, then dxe5 when it’s good."]] },
+      { id: "vsqga", e: "♟️", n: "Beat the Queen’s Gambit Accepted", side: "w", counter: 1, d: "Black takes the pawn. You get free development. Don’t chase the pawn: just build and win it back.", plan: [["Play e3 and Bxc4 to win the pawn back.", "e2e3"], ["Castle and bring your knight to c3.", "e1g1"], ["Take space with e4 when you can.", "e3e4"]], line: [
+        ["d2d4", "Start with d4."],
+        ["d7d5", "Black takes the center."],
+        ["c2c4", "The Queen’s Gambit."],
+        ["d5c4", "Black accepts the pawn."],
+        ["g1f3", "Develop."],
+        ["g8f6", "Black develops."],
+        ["e2e3", "Prepare to get the pawn back."],
+        ["e7e6", "Black opens the bishop."],
+        ["f1c4", "Pawn back! You’re developing fast."],
+        ["c7c5", "Black strikes the center."],
+        ["e1g1", "Castle!"],
+        ["a7a6", "Black prepares ...b5."],
+        ["d1e2", "Develop the queen. Next: Rd1, Nc3, and e4!"]] },
+      { id: "larsen", e: "🧊", n: "Larsen’s Opening", side: "w", sys: 1, d: "Start with b3 and put your bishop on the long diagonal. You can play it against almost anything, so there is not much to memorize!", plan: [["Bishop to b2: it stares at Black’s king side all game.", "c1b2"], ["Build with e3 and Nf3. Easy, safe, and strong.", "e2e3"], ["If Black plays e5, hit it from the side with Bb5 or Nc3.", "f1b5"]], line: [
+        ["b2b3", "Start with the b3 pawn. Now your bishop will have a super diagonal."],
+        ["e7e5", "Black takes the center."],
+        ["c1b2", "Bishop to b2: it attacks e5 right away."],
+        ["b8c6", "Black protects it."],
+        ["e2e3", "Open a path for your other bishop."],
+        ["d7d5", "Black builds a big center."],
+        ["f1b5", "Pin the knight and hit the center."],
+        ["f8d6", "Black develops."],
+        ["f2f4", "Attack e5 with a pawn!"],
+        ["d8h4", "Check! Black’s queen jumps out."],
+        ["g2g3", "Block the check. It hits the queen too!"],
+        ["h4e7", "The queen retreats."],
+        ["b5c6", "Take the knight with check."],
+        ["b7c6", "Black takes back, with doubled pawns."],
+        ["g1f3", "Develop with a knight. Your pieces are better placed and you have a clear plan."]] },
+      { id: "veresov", e: "🛠️", n: "Veresov Attack", side: "w", d: "Meet 1.d4 d5 with Nc3 and Bg5. Players often have not seen it, and you get an easy attacking setup.", plan: [["Castle on the queen side: Qd2 and O-O-O, then push your king-side pawns.", "d1d2"], ["Build the center with f3 and e4.", "f2f3"], ["Bring your bishops out and attack Black’s king.", "f1d3"]], line: [
+        ["d2d4", "Queen’s pawn to d4."],
+        ["d7d5", "Black copies you."],
+        ["b1c3", "The Veresov! Develop a knight first and pressure d5."],
+        ["g8f6", "Black develops."],
+        ["c1g5", "Pin the knight and add pressure to d5."],
+        ["b8d7", "Black develops the other knight."],
+        ["f2f3", "Prepare to push e4."],
+        ["c7c6", "Black protects d5."],
+        ["d1d2", "The queen backs up the bishop and prepares to castle long."],
+        ["e7e6", "Black opens a path for the bishop."],
+        ["e1c1", "Castle on the queen side. Your rook is already on the d-file."],
+        ["f8e7", "Black develops."],
+        ["e2e4", "Now strike in the center!"]] },
+      { id: "panov", e: "⚡", n: "Panov Attack (vs Caro-Kann)", side: "w", d: "Play against the Caro-Kann by attacking Black’s center right away. You get lots of space and active pieces.", plan: [["Take on d5, then play c4 to make a big pawn center.", "e4d5"], ["Develop with Nc3 and Nf3. Castle quickly.", "b1c3"], ["If you get a hanging pawn, push it carefully: d4 and c4 together are strong.", "f1d3"]], line: [
+        ["e2e4", "Start with e4."],
+        ["c7c6", "Black plays the Caro-Kann."],
+        ["d2d4", "Build a big center."],
+        ["d7d5", "Black hits e4 right away."],
+        ["e4d5", "Take the pawn. This is the Exchange line."],
+        ["c6d5", "Black takes back."],
+        ["c2c4", "The Panov Attack! Hit d5 from the side."],
+        ["g8f6", "Black develops and protects d5."],
+        ["b1c3", "Another attacker joins the fight on d5."],
+        ["e7e6", "Black prepares to defend."],
+        ["g1f3", "Develop the king-side knight."],
+        ["f8e7", "Black develops the bishop."],
+        ["c4d5", "Take on d5. Black’s pawn must recapture."],
+        ["f6d5", "Black takes with the knight."],
+        ["f1d3", "Bishop to d3, aiming at Black’s king."],
+        ["b8c6", "Black develops."],
+        ["e1g1", "Castle and get your king safe. Great position!"]] }
     ];
     // checkmate patterns: find the checkmate (n = in how many moves), or "drill" = checkmate a lone king against the computer
     // tests = positions for the test against the AI afterwards (all different from the lesson; each try uses a new one, sometimes flipped):
@@ -35112,7 +35568,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       "vsalbin:2": [["Bring your queen to a4. Now your rooks can see each other!","d1a4"], ["Bring your bishop out to f4, so it joins the game.","c1f4"], ["Push a3, then b4. Your pawns march at Black’s king!","a2a3 b2b4"]]
     };
     CHESS_OPENINGS.forEach(function (L) { (L.alts || []).forEach(function (a, i) { var p = CHESS_ALT_PLANS[L.id + ':' + (i + 1)]; if (p) a.plan = p; }); });
-    var CHESS_PRO = ['italian', 'ruy', 'scotch', 'qgambit', 'london', 'english', 'catalan', 'sicilian', 'french', 'caro', 'kid', 'grunfeld', 'qgd', 'slav', 'nimzo', 'petrov', 'berlin', 'qid'];   // 🏆 pros play these all the time
+    var CHESS_PRO = ['italian', 'ruy', 'scotch', 'qgambit', 'london', 'english', 'catalan', 'sicilian', 'french', 'caro', 'kid', 'grunfeld', 'qgd', 'slav', 'nimzo', 'petrov', 'berlin', 'qid', 'reti', 'tromp', 'fourknights', 'najdorf', 'semislav', 'qga', 'larsen', 'veresov', 'panov'];   // 🏆 pros play these all the time
     CHESS_OPENINGS.forEach(function (L) { if (CHESS_PRO.indexOf(L.id) >= 0) L.pro = 1; });
     var CHESS_POS = [   // 🧩 positions: what to do in common situations (puzzles checked by gen-positions.js)
       {"id": "ahead", "e": "🏰", "n": "You’re Ahead? Trade Pieces!", "d": "When you have more pieces, swap pieces off. A small army can’t stop your extra piece!", "todo": ["Trade pieces (not pawns) whenever it’s an even swap.", "Trade QUEENS first: then their tricks are gone.", "Keep your king safe, then push pawns to make a new queen."], "puzzles": [{"fen": "3qr1k1/5ppp/8/8/8/5N2/5PPP/3QR1K1 w - - 0 1", "ok": ["d1d8", "e1e8"], "best": "d1d8", "bestSan": "Qxd8", "say": "You have an extra knight. What should you do with the queens and rooks?", "why": "Trade! With fewer pieces on the board, your extra knight wins easily."}, {"fen": "r7/1k3ppp/8/8/8/2B5/5PPP/R5K1 w - - 0 1", "ok": ["a1a8"], "best": "a1a8", "bestSan": "Rxa8", "say": "You have an extra bishop. Can you swap a pair of rooks?", "why": "Rxa8 Kxa8 is an even trade, and now your extra bishop counts even more!"}]},
@@ -40223,6 +40679,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       vb.addEventListener('click', varMenu); m.appendChild(vb);
       if (window.fvRep) { var ob = mk('button', 'chs-friend'); ob.type = 'button'; ob.id = 'chs-repBtn'; ob.innerHTML = '<span class="chs-av" style="--hue:#0ea5e9">📖</span><span><b>Opening Counters</b><small>Every bot has favourite openings. Scout them, then beat them with the right counter!</small></span>'; ob.addEventListener('click', function () { window.fvRep.book(openCard, mk, closeCard); }); m.appendChild(ob); }
       if (window.fvRep && window.fvRep.trades) { var tb = mk('button', 'chs-friend'); tb.type = 'button'; tb.id = 'chs-tradeBtn'; tb.innerHTML = '<span class="chs-av" style="--hue:#22c55e">🔄</span><span><b>Trading School</b><small>The opening is over… now what? Learn which trades are good, even or bad after the Hippo, London, Caro-Kann and more.</small></span>'; tb.addEventListener('click', function () { window.fvRep.trades({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard }); }); m.appendChild(tb); }
+      if (window.fvRep && window.fvRep.school) { var sb = mk('button', 'chs-friend'); sb.type = 'button'; sb.id = 'chs-schoolBtn'; sb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">📚</span><span><b>How-To School</b><small>Learn how to trade pieces, defend your pieces and attack like a champion. Short lessons, then you try it!</small></span>'; sb.addEventListener('click', function () { window.fvRep.school({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, pz: function (q) { pzStart(q); } }); }); m.appendChild(sb); }
       if (window.fvRep && window.fvRep.thinkHub) { var kb = mk('button', 'chs-friend'); kb.type = 'button'; kb.id = 'chs-thinkBtn'; kb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🧠</span><span><b>Think Like a Pro</b><small>See how the greats think before they move, then practice the same routine in lots of different positions.</small></span>'; kb.addEventListener('click', function () { window.fvThink.hub(); }); m.appendChild(kb); }
       var kb = mk('button', 'chs-friend chs-bossb'); kb.type = 'button'; kb.id = 'chs-bossBtn';
       kb.innerHTML = '<span class="chs-av" style="--hue:#7c3aed">👑</span><span><b>Final Boss: King Kaos</b><small>' + (S.kaosWin ? '🏆 Beaten on ' + esc(S.kaosWin) + '! Try a harder level?' : 'The king who ate every rulebook. Can you beat him? (With or without your powers!)') + '</small></span>';
