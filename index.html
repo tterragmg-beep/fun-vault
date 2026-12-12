@@ -40783,6 +40783,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (opening && mine.slice(0, 2) === lastTo && mp !== 'P') bad = 'You moved the same piece twice in the opening. Bring out a NEW piece instead!';
       else if (mp === 'P' && kSq && /^[fgh]/.test(mine) && /^[gh]/.test(kSq) && kSq[1] === home && !at(mt)) bad = 'That pawn was a shield in front of your king. Pushing it opens a door for attackers.';
       else if (mp === 'P' && opening && /^[abgh]/.test(mine) && !at(mt)) bad = 'Edge pawn moves in the opening don’t help your pieces come out.';
+      else if (you === 'b' && mine === 'f7f6' && opening) bad = 'GM Ben Finegold’s famous rule for Black: “never play f6!” That pawn opens up your king and blocks your own knight.';
       else if (mp !== 'P' && mp !== 'K' && mt[1] === home && mine[1] !== home) bad = 'That move goes backwards. Pieces are strongest near the middle.';
       else if (mp === 'B' && opening && n < 10 && !at(mt) && bp === 'N' && at('b' + home) === you + 'N' && at('g' + home) === you + 'N') bad = '“Knights first, bishops second!” A knight knows its best square right away. A bishop can wait and pick its square after they show their plan.';
       else if (mp === 'P' && at(mt) && mine[0] !== mt[0] && [1, 2, 3, 4, 5, 6, 7, 8].some(function (r) { return at(mt[0] + r) === you + 'P'; })) bad = 'That capture puts two of your pawns on the same file (doubled pawns). They are weaker, because they can’t protect each other.';
@@ -40834,6 +40835,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         ['Rooks behind passed pawns', 'Your own or theirs: rooks belong BEHIND passed pawns.'],
         ['Trade when you’re ahead', 'If you have more pieces, trade pieces (not pawns). The fewer pieces left, the easier you win.'],
         ['Don’t stalemate!', 'When you’re winning big, make sure their king always has a move (or give check).']], pos: ['passed', 'ahead', 'skewer'] },
+      { id: 'pros', e: '🏆', n: 'What the Pros Say', tips: [
+        ['GM Daniel Naroditsky: checks, captures, threats', 'Before you move, look at every check, every capture (don’t skip any!), and every threat. Don’t rush: there can be more than one threat on the board.'],
+        ['GM Daniel Naroditsky: try the other move order', 'If you want to play two moves, ask “What happens if I play the second one first?” Sometimes the other order is much safer, or wins more.'],
+        ['GM Daniel Naroditsky: when they play something weird', 'Go back to basic chess. Develop your pieces, fight for the center, and castle. Weird moves often just waste time.'],
+        ['GM Hikaru Nakamura: fast games', 'In fast games, only make a move before they play (a premove) if you’re 100% sure it’s safe. And don’t be afraid to make trouble: when you can, make the position tricky instead of trading everything off.'],
+        ['GM Magnus Carlsen: play lots, learn from losses', 'The world champion tells beginners to play a LOT of games and to learn from the ones they lose. He also says the most important thing is to love the game and have fun.'],
+        ['GM Ben Finegold: “never play f6”', 'His famous rule for Black: the f-pawn almost never belongs on f6. It opens your king and blocks your own pieces. He also says to look over your games with a stronger player.'],
+        ['IM Eric Rosen: know the traps', 'Eric made the Stafford Gambit famous. It’s a trappy opening, and it works when you know every trick. If you play a gambit, learn its traps first (try the 🎯 Gambit lessons).'],
+        ['These are the ideas pros teach', 'They come from the pros’ videos and articles, written here in kid words. Watch their channels to see them in real games!']] },
       { id: 'pro', e: '🎓', n: 'Pro Secrets', tips: [
         ['Knights first, bishops second', 'A knight knows its best square early (c3 and f3 for White, c6 and f6 for Black). A bishop can wait and choose after you see what they do. 🧠 Say it: “Knights first!”'],
         ['Wrong pawn alert', 'Pawns can’t go back! Before you push one, ask: “Is it guarding a piece? Is it a shield in front of my king? Does it block my own bishop?” If yes, pick a different move.'],
@@ -40850,7 +40860,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         ['Keep the queens on', 'In a gambit, trading queens usually ends your attack. Keep them on unless it saves your king.'],
         ['If they defend well, calm down', 'If they play the best answers, don’t panic and don’t sacrifice more. Get your pieces out, castle, and take the center back.']], pos: ['mateThreat'] }
     ];
-    var CHECKLIST = ['👀 What did their last move do? What do they WANT?', '🔭 What do I want 2 or 3 moves from now?', '⚔️ Checks, captures, threats: for both sides!', '🛡️ Is any of my pieces undefended?', '🏰 Which piece of mine isn’t helping? Can I improve it?', '✅ Blunder check: after my move, what can they take?'];
+    var CHECKLIST = ['👀 What did their last move do? What do they WANT? (GM Naroditsky: don’t rush. There can be MORE than one threat!)', '🔭 What do I want 2 or 3 moves from now?', '⚔️ Checks, captures, threats: for both sides! Look at EVERY capture, even the silly ones.', '🔄 Two moves in mind? Ask: what if I play the second one first?', '🛡️ Is any of my pieces undefended?', '🏰 Which piece of mine isn’t helping? Can I improve it?', '✅ Blunder check: after my move, what can they take?'];
     function tipsCard(open) {
       openCard(function (c) {
         c.classList.add('chs-wide');
