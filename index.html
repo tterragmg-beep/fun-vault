@@ -17216,7 +17216,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
 (function () {
   var KEY = 'funvault-yourmove-v1', YS = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   function saveY() { try { localStorage.setItem(KEY, JSON.stringify(YS)); } catch (e) {} }
-  var GL = { P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛', K: '♚' };
+  var GL = { P: '♟', N: '♞', B: '♝', R: '♜', Q: '🎲', K: '♚' };
   var ROUNDS = 5;
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function sq(i) { return String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8)); }
@@ -17240,13 +17240,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function status() {
       return G.status ? G.status() : '';
     }
+    var yN = 0;
     function draw() {
-      var pcs = window.fvRep.fenPcs(G.fen()), flip = you === 'b', h = '', targets = {};
+      var pcs = window.fvRep.fenPcs(G.fen()), flip = you === 'b', h = '', targets = {}; yN++;
       if (st.sel) legal().forEach(function (m) { if (m.uci.slice(0, 2) === st.sel) targets[m.uci.slice(2, 4)] = 1; });
       for (var r = 0; r < 8; r++) for (var f = 0; f < 8; f++) {
         var rr = flip ? 7 - r : r, ff = flip ? 7 - f : f, i = rr * 8 + ff, s = sq(i), p = pcs[i];
-        var cls = 'ym-sq ' + ((rr + ff) % 2 ? 'dk' : 'lt') + (st.sel === s ? ' sel' : '') + (st.last && (st.last[0] === s || st.last[1] === s) ? ' last' : '') + (st.best && (st.best[0] === s || st.best[1] === s) ? ' best' : '') + (targets[s] ? ' tg' : '');
-        h += '<button type="button" class="' + cls + '" data-sq="' + s + '" aria-label="' + s + '">' + (p ? '<span class="ym-p ' + (p.charAt(0) === 'w' ? 'w' : 'b') + '">' + GL[p.charAt(1)] + '</span>' : '') + (targets[s] ? '<i></i>' : '') + '</button>';
+        var cls = 'chs-sq ym-sq ' + ((ff + 7 - rr) % 2 ? 'l' : 'd') + (st.sel === s ? ' sel' : '') + (st.last && (st.last[0] === s || st.last[1] === s) ? ' last' : '') + (st.best && (st.best[0] === s || st.best[1] === s) ? ' best' : '') + (targets[s] ? ' tg ' + (p ? 'cap' : 'dot') : '');
+        h += '<button type="button" class="' + cls + '" data-sq="' + s + '" aria-label="' + s + '">' + (f === 0 ? '<span class="chs-co r">' + s.charAt(1) + '</span>' : '') + (r === 7 ? '<span class="chs-co f">' + s.charAt(0) + '</span>' : '') +
+          (p ? '<div class="chs-p ym-p ' + (p.charAt(0) === 'w' ? 'w' : 'b') + '">' + (H.piece ? H.piece(p).replace(/fv([pe])-/g, 'fv$1y' + yN + '-') : GL[p.charAt(1)]) + '</div>' : '') + '</button>';
       }
       boardEl.innerHTML = h;
       Array.prototype.forEach.call(boardEl.children, function (b) { b.addEventListener('click', function () { tap(b.getAttribute('data-sq')); }); });
@@ -17318,11 +17320,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     H.openCard(function (c) {
       card = c; c.classList.add('chs-wide');
-      c.appendChild(H.mk('h3', null, '🎯 Your Move! ' + L.e + ' ' + L.n));
+      c.appendChild(H.mk('h3', null, '🎲 Jerome Gambit: ' + L.e + ' ' + L.n));
       topEl = H.mk('p', 'fvx-trn', 'Move 1 of ' + ROUNDS + ' · ⭐ 0'); c.appendChild(topEl);
       var plan = (L.plan || []).map(function (p) { return '• ' + esc(p[0]); }).join('<br>');
       var pl = H.mk('div', 'fvx-rep'); pl.innerHTML = '<small><b>The opening is done. Now YOU decide!</b> There are no arrows. Think about your plan:<br>' + plan + '</small>'; c.appendChild(pl);
-      boardEl = H.mk('div', 'ym-board' + (you === 'b' ? ' flip' : '')); boardEl.id = 'ym-board'; c.appendChild(boardEl);
+      boardEl = H.mk('div', 'ym-board chs-board t-' + (H.theme ? H.theme() : 'classic') + (you === 'b' ? ' flip' : '')); boardEl.id = 'ym-board'; c.appendChild(boardEl);
       msgEl = H.mk('p', 'fvx-trmsg', ''); msgEl.id = 'ym-msg'; c.appendChild(msgEl);
       whyEl = H.mk('div', 'ym-why'); whyEl.id = 'ym-why'; c.appendChild(whyEl);
       var x = H.mk('button', 'chs-link', '✖ Close'); x.type = 'button'; x.addEventListener('click', H.closeCard); c.appendChild(x);
@@ -17336,8 +17338,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var list = H.openings.filter(function (L) { return !L.mate && L.line && L.line.length >= 4; });
     H.openCard(function (c) {
       c.classList.add('chs-wide');
-      c.appendChild(H.mk('div', 'chs-big', '🎯'));
-      c.appendChild(H.mk('h3', null, 'Your Move!'));
+      c.appendChild(H.mk('div', 'chs-big', '🎲'));
+      c.appendChild(H.mk('h3', null, 'Jerome Gambit: Your Move!'));
       c.appendChild(H.mk('p', null, 'Pick an opening. You play it, then THEY move and YOU decide where to go. No arrows! I tell you if your move was great.'));
       var tcb = H.mk('button', 'btn ghost', window.fvCoach.t().e + ' Teacher & Level: ' + window.fvCoach.t().n + ', ' + window.fvCoach.lv().n); tcb.type = 'button'; tcb.id = 'ym-teach'; tcb.addEventListener('click', function () { window.fvCoach.openSettings(H, function () { hub(H); }); }); c.appendChild(tcb);
       var wrap = H.mk('div', 'ym-list');
@@ -17358,7 +17360,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   var st = document.createElement('style');
   st.textContent = '.ym-board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:360px;box-sizing:border-box;aspect-ratio:1;margin:8px auto;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.35)}' +
     '.ym-sq{position:relative;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:min(9vw,34px);line-height:1;cursor:pointer}' +
-    '.ym-sq.lt{background:#f0d9b5}.ym-sq.dk{background:#b58863}.ym-sq.last{background:#cdd26a!important}.ym-sq.sel{background:#7fc8ff!important}.ym-sq.best{background:#6fdc8c!important}' +
+    '.ym-board.chs-board{max-width:400px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4)}.ym-sq.chs-sq{display:block;font:inherit}.ym-sq.best::before{content:"";position:absolute;inset:0;background:rgba(80,220,120,.6);box-shadow:inset 0 0 0 3px rgba(20,140,60,.9)}' +
     '.ym-p.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}.ym-p.b{color:#111;text-shadow:0 0 1px #aaa}' +
     '.ym-sq i{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,120,200,.55)}' +
     '.ym-list{max-height:48vh;overflow:auto;margin:6px 0}.ym-end{margin:6px 0}.ym-end+button,#ym-msg .btn{margin:4px 4px 0 0}';
@@ -37601,7 +37603,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           var pl = mk('button', 'btn ghost', '🗺️ Play the plan again'); pl.type = 'button'; pl.id = 'chs-planAgain';
           pl.addEventListener('click', function () { closeCard(); startPlan(function () { doneCard(kind, L); }); }); c.appendChild(pl);
         }
-        if (kind === 'op' && !L.mate && window.fvRep && window.fvRep.yourMove) { var ym = mk('button', 'btn ghost', '🎯 Your Move! (what do you do next?)'); ym.type = 'button'; ym.id = 'chs-ymAgain'; ym.addEventListener('click', function () { window.fvRep.yourMove({ openCard: openCard, mk: mk, closeCard: closeCard, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }, L); }); c.appendChild(ym); }
+        if (kind === 'op' && !L.mate && window.fvRep && window.fvRep.yourMove) { var ym = mk('button', 'btn ghost', '🎲 Jerome Gambit: Your Move! (what do you do next?)'); ym.type = 'button'; ym.id = 'chs-ymAgain'; ym.addEventListener('click', function () { window.fvRep.yourMove({ openCard: openCard, mk: mk, closeCard: closeCard, piece: pieceSvg, theme: function () { return S.theme; }, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }, L); }); c.appendChild(ym); }
         var row = mk('div', 'chs-row');
         var again = mk('button', 'btn ghost', '📖 Learn again'); again.type = 'button'; again.addEventListener('click', function () { startLesson(kind, L.id); });
         var all = mk('button', 'btn ghost', '📚 Lessons'); all.type = 'button'; all.addEventListener('click', function () { closeCard(); showLessons(viewOf(kind, L)); });
@@ -41578,7 +41580,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (window.fvRep) { var ob = mk('button', 'chs-friend'); ob.type = 'button'; ob.id = 'chs-repBtn'; ob.innerHTML = '<span class="chs-av" style="--hue:#0ea5e9">📖</span><span><b>Opening Counters</b><small>Every bot has favourite openings. Scout them, then beat them with the right counter!</small></span>'; ob.addEventListener('click', function () { window.fvRep.book(openCard, mk, closeCard); }); m.appendChild(ob); }
       if (window.fvRep && window.fvRep.trades) { var tb = mk('button', 'chs-friend'); tb.type = 'button'; tb.id = 'chs-tradeBtn'; tb.innerHTML = '<span class="chs-av" style="--hue:#22c55e">🔄</span><span><b>Trading School</b><small>The opening is over… now what? Learn which trades are good, even or bad after the Hippo, London, Caro-Kann and more.</small></span>'; tb.addEventListener('click', function () { window.fvRep.trades({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard }); }); m.appendChild(tb); }
       if (window.fvRep && window.fvRep.school) { var sb = mk('button', 'chs-friend'); sb.type = 'button'; sb.id = 'chs-schoolBtn'; sb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">📚</span><span><b>How-To School</b><small>Learn how to trade pieces, defend your pieces and attack like a champion. Short lessons, then you try it!</small></span>'; sb.addEventListener('click', function () { window.fvRep.school({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, pz: function (q) { pzStart(q); } }); }); m.appendChild(sb); }
-      if (window.fvRep && window.fvRep.yourMoveHub) { var yb = mk('button', 'chs-friend'); yb.type = 'button'; yb.id = 'chs-ymBtn'; yb.innerHTML = '<span class="chs-av" style="--hue:#10b981">🎯</span><span><b>Your Move!</b><small>After the opening, YOU decide where to move. No arrows! Practice what to do next.</small></span>'; yb.addEventListener('click', function () { window.fvRep.yourMoveHub({ openCard: openCard, mk: mk, closeCard: closeCard, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }); }); m.appendChild(yb); }
+      if (window.fvRep && window.fvRep.yourMoveHub) { var yb = mk('button', 'chs-friend'); yb.type = 'button'; yb.id = 'chs-ymBtn'; yb.innerHTML = '<span class="chs-av" style="--hue:#10b981">🎲</span><span><b>Jerome Gambit</b><small>Your Move! After the opening, YOU decide where to move. No arrows! Practice what to do next.</small></span>'; yb.addEventListener('click', function () { window.fvRep.yourMoveHub({ openCard: openCard, mk: mk, closeCard: closeCard, piece: pieceSvg, theme: function () { return S.theme; }, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }); }); m.appendChild(yb); }
       if (window.fvRep && window.fvRep.thinkHub) { var kb = mk('button', 'chs-friend'); kb.type = 'button'; kb.id = 'chs-thinkBtn'; kb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🧠</span><span><b>Think Like a Pro</b><small>See how the greats think before they move, then practice the same routine in lots of different positions.</small></span>'; kb.addEventListener('click', function () { window.fvThink.hub(); }); m.appendChild(kb); }
       var kb = mk('button', 'chs-friend chs-bossb'); kb.type = 'button'; kb.id = 'chs-bossBtn';
       kb.innerHTML = '<span class="chs-av" style="--hue:#7c3aed">👑</span><span><b>Final Boss: King Kaos</b><small>' + (S.kaosWin ? '🏆 Beaten on ' + esc(S.kaosWin) + '! Try a harder level?' : 'The king who ate every rulebook. Can you beat him? (With or without your powers!)') + '</small></span>';
