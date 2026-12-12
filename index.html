@@ -17505,6 +17505,13 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       });
       c.appendChild(seg);
       c.appendChild(H.mk('p', 'fvc-lvd', lv.e + ' ' + lv.d));
+      if (window.fvHuman) {
+        var hOn = window.fvHuman.on();
+        c.appendChild(H.mk('h4', 'chs-acchd', '🧑 Bots that play like real people'));
+        c.appendChild(H.mk('p', 'fvc-lvd', hOn ? 'ON: each bot picks openings and makes mistakes like real players at its rating.' : 'OFF: bots use their old style (random-ish mistakes).'));
+        var hb = H.mk('button', hOn ? 'btn' : 'btn ghost', hOn ? '🧑 Real-player style: ON' : '🧑 Real-player style: OFF'); hb.type = 'button'; hb.id = 'fvh-toggle';
+        hb.addEventListener('click', function () { window.fvHuman.setOn(!hOn); openSettings(H, done); }); c.appendChild(hb);
+      }
       var ok = H.mk('button', 'btn', '✅ Done'); ok.type = 'button'; ok.id = 'fvc-done';
       ok.addEventListener('click', function () { H.closeCard(); if (done) done(); }); c.appendChild(ok);
     });
@@ -17541,6 +17548,92 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   window.fvCoach = { t: T, lv: LV, skin: skin, say: say, teachers: TEACHERS, levels: LEVELS, deepHtml: deepHtml, deepSync: deepSync, openSettings: openSettings, set: function (k, v) { S[k] = v; save(); } };
 })();
 /*COACH-END*/
+
+/*HUMAN-START*/
+// 🧑 Real-player bots: openings picked the way real players at each rating pick them, and mistakes that real players make.
+// (There's no giant game database in the app, so this is a model built from how players at each rating tend to play.)
+(function () {
+  'use strict';
+  var KEY = 'funvault-human';
+  function on() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  function setOn(v) { try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) {} }
+
+  // id:how common (0-10):who plays it (negative = beginners love it, positive = stronger players)
+  var POP = {};
+  ('italian:8:-.4,ruy:8:.5,scotch:5:.2,qgambit:8:.3,london:9:-1.2,hippoatk:1:-1.5,vienna:4:-.2,english:6:1,kia:4:.5,stonewall:3:-.6,colle:4:-.6,torre:3:0,jobava:3:0,catalan:4:1.5,fourknights:4:-.2,bishops:4:-.4,trompowsky:3:0,rossolimo:5:.2,alapin:4:.2,advfrench:4:0,advcaro:4:0,ponziani:2:-.6,reti:5:1,bird:2:-.4,ruyexch:3:.4,larsen:2:.3,veresov:2:-.2,panov:4:0,' +
+   'sicilian:9:.5,dragon:4:0,french:6:.2,caro:7:.3,scandi:5:-.8,alekhine:2:0,kid:5:.5,grunfeld:3:1.2,hippo:1:-1.5,modern:3:.2,lion:2:-.2,qgd:6:.5,slav:6:.4,nimzo:6:1,dutch:3:.2,pirc:4:0,petrov:4:.4,berlin:4:1.2,qid:3:1,benoni:2:.6,accel:3:.5,twoknights:5:-.8,qga:5:0,semislav:4:1,sveshnikov:3:1.2,bogo:2:.5,taimanov:3:.8,philidor:3:-.5,tarrasch:2:.3,vsenglish:4:0,vsreti:3:.2,vslondon:3:-.2,najdorf:6:1.3,' +
+   'scholar:4:-3,friedliver:4:-1.6,kingsgambit:3:-.8,evans:3:-.3,danish:3:-1.2,morra:3:.1,halloween:2:-1.2,legal:3:-1.8,scotchgambit:2:-.2,bdg:3:-.6,stafford:3:-1.6,englund:3:-1.6,shilling:2:-2.2,fishing:1:-1.5,budapest:2:-.2,albin:2:-.2,alien:1:-2,alienq:1:-2,alienpawn:1:-2,alienknight:1:-2,martian:1:-2,viennagambit:2:.2,urusov:1:0,maxlange:1:-.5,grandprix:3:0,latvian:2:-1.6,benko:3:1,marshall:2:1.6,schliemann:2:0,bishopsgambit:2:-.3,staunton:2:-.5,austrian:3:.2,fourpawns:2:.6,milnerbarry:2:.3,fantasy:2:-.3,traxler:2:-.6,falkbeer:2:-.2,winawer:4:.8,leningrad:3:1,chigorin:2:.4,scandibg4:2:-.8,goring:2:0,wing:2:0,blumenfeld:2:.4,scandigambit:2:-1,stopscholar:5:-.8')
+    .split(',').forEach(function (s) { var a = s.split(':'); POP[a[0]] = [+a[1], +a[2]]; });
+
+  // ---- the opening tree: every position in our opening lessons, and which opening wants which move there ----
+  var TREE = null, TREEN = 0;
+  function build() {
+    var C = window.__chess; if (!C || !C.openings) return null;
+    if (TREE && TREEN === C.openings.length) return TREE;
+    TREE = {}; TREEN = C.openings.length;
+    function add(mv, o, alt) {
+      for (var i = 0; i < mv.length; i++) {
+        var key = mv.slice(0, i).join(' '), node = TREE[key] || (TREE[key] = {}), mover = i % 2 === 0 ? 'w' : 'b';
+        var cs = node[mv[i]] || (node[mv[i]] = {}), c = cs[o.id];
+        if (!c) cs[o.id] = { mine: o.side === 'x' || o.side === mover, dead: !!o.deadly, ctr: !!o.counter, alt: !!alt };
+        else if (!alt) c.alt = false;
+      }
+    }
+    C.openings.forEach(function (o) {
+      var main = o.line.map(function (x) { return x[0]; });
+      add(main, o, false);
+      (o.alts || []).forEach(function (a) { add(main.slice(0, a.at).concat(a.line.map(function (x) { return x[0]; })), o, true); });
+    });
+    (C.book || []).forEach(function (l, i) { add(Array.isArray(l) ? l : String(l).split(' '), { id: '_book' + i, side: 'x' }, false); });
+    return TREE;
+  }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function weightOf(id, c, elo, bot) {
+    var p = POP[id] || (id.indexOf('_book') === 0 ? [1.2, 0] : c.dead ? [2.5, -1] : c.ctr ? [3, .4] : [3, 0]);
+    var z = clamp((elo - 1300) / 600, -1.5, 1.5), w = p[0] * Math.pow(2, p[1] * z);
+    if (!c.mine) w *= .35;
+    if (c.dead && !c.mine) w *= elo < 800 ? 1 : elo < 1200 ? .35 : .04;   // players below 800 fall for traps; stronger ones don't
+    if (c.alt) w *= .6;
+    if (c.dead && c.mine && bot && bot.s && bot.s.attack) w *= 1 + bot.s.attack / 8;   // the attacking bots love gambits
+    return w;
+  }
+  // every move real players of this rating pick here, and how often (the numbers add up to 100)
+  function choices(moves, elo, bot) {
+    var T = build(); if (!T) return [];
+    var node = T[moves.join(' ')]; if (!node) return [];
+    var out = [], tot = 0, sharp = elo < 900 ? .75 : elo >= 2000 ? 1.3 : 1;
+    Object.keys(node).forEach(function (u) {
+      var w = 0; Object.keys(node[u]).forEach(function (id) { w += weightOf(id, node[u][id], elo, bot); });
+      w = Math.pow(w, sharp); out.push({ uci: u, w: w }); tot += w;
+    });
+    out.forEach(function (x) { x.pct = Math.round(x.w / tot * 1000) / 10; });
+    return out.sort(function (a, b) { return b.w - a.w; });
+  }
+  function start(bot) {
+    var elo = bot.elo, d = clamp((elo - 300) / 80, 0, 30) + (Math.random() * 4 - 2);
+    return { depth: Math.max(0, Math.round(d)), follow: elo >= 1200 ? 1 : Math.max(.55, .6 + (elo - 300) / 2250) };
+  }
+  function use(bot, game) { return !!bot && !!game && game.mode === 'bot' && on() && !bot.sf && bot.id !== 'kaos' && !game.pw; }
+  function book(bot, game, G) {   // a move from the opening, or null (= think for itself); undefined = not used here
+    if (!use(bot, game) || bot.book === 0 || game.fen || game.vr) return undefined;
+    var n = game.moves.length, hb = game.hb || (game.hb = start(bot));
+    if (n >= hb.depth || Math.random() > hb.follow) return null;
+    var ch = choices(game.moves, bot.elo, bot).filter(function (x) { return !G || G.sanOf(x.uci); });
+    if (!ch.length) return null;
+    var tot = 0; ch.forEach(function (x) { tot += x.w; });
+    var r = Math.random() * tot; for (var i = 0; i < ch.length; i++) { r -= ch[i].w; if (r <= 0) return ch[i].uci; }
+    return ch[0].uci;
+  }
+  function skipPet(bot, game) {   // real-player mode: a bot plays its pet opening in only some games (the rest follow what real players pick)
+    if (!use(bot, game) || bot.book === 0 || game.fen || game.vr) return false;
+    if (game.hpet === undefined) game.hpet = Math.random() < (bot.elo < 700 ? .5 : bot.elo < 1600 ? .35 : .25);
+    return !game.hpet;
+  }
+  function moves(bot, game) { return use(bot, game) && bot.elo < 1800 && !game.pw; }   // real-player mistakes (the stronger bots just think hard)
+
+  window.fvHuman = { on: on, setOn: setOn, use: use, skipPet: skipPet, book: book, moves: moves, choices: choices, tree: build, pop: POP };
+})();
+/*HUMAN-END*/
   </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
@@ -33319,6 +33412,40 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       return out;
     }
     function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    // 🧑 "play like a real person" (o.human = the bot's rating). The mistakes are the same SIZE as o.noise, but they're the KIND real players make:
+    //   they almost never miss a recapture, they spot checks and captures better than quiet moves, and in the opening they develop,
+    //   grab the center and castle (but move the queen and edge pawns too early, and shuffle the king, when they're not so experienced).
+    function humanPick(all, o) {
+      var elo = o.human, T = (o.noise || 40) * 0.53 * (elo >= 1100 || elo < 650 ? 1.1 : 1) * (o.hT || 1), lastM = hp > 0 ? uMove[hp - 1] : 0, lastTo = lastM ? (lastM >> 7) & 127 : 0, lastCap = hp > 0 ? uCap[hp - 1] : 0;
+      var know = elo < 150 ? 0.3 : elo < 1500 ? 1 : Math.max(0.15, 1 - (elo - 1500) / 500), early = moveNo <= 10, us = side, backR = us === WHITE ? 0 : 7;
+      var bm = all[0][0], raw = all[0][1], bv = -INF * 4;
+      for (var j = 0; j < all.length; j++) {
+        var m = all[j][0], s = all[j][1], v;
+        if (Math.abs(s) >= MATE - 200) v = s;   // (a mate it can see, it plays)
+        else {
+          var from = m & 127, to = (m >> 7) & 127, fl = m >>> 17, t = board[from] & 7, isCap = !!board[to] || !!(fl & 2), tt = T, bonus = 0;
+          make(m); var chk = inCheck(); unmake();
+          if (isCap || chk) tt = T * 0.85; else tt = T * 1.15;
+          if (isCap && lastCap && to === lastTo) bonus += 60;   // 🔁 recapture!
+          if (o.greed && isCap) bonus += o.greed;
+          if (o.attack && chk) bonus += o.attack * 6;
+          if (early) {
+            var home = rankOf(from) === backR, f = fileOf(from);
+            if ((t === N || t === B) && home) bonus += 28 * know;                                   // develop a knight or bishop
+            if (fl & 4) bonus += 35 * know;                                                           // castle
+            if (t === P && (f === 3 || f === 4) && Math.abs(rankOf(to) - rankOf(from)) === 2) bonus += 30 * know;   // a center pawn
+            if (t === Q && !isCap && moveNo <= 5) bonus -= 30 * know;                                // queen out too early
+            if (t === K && !(fl & 4)) bonus -= 35 * know;
+            if (t === R && !isCap && moveNo <= 8) bonus -= 20 * know;
+            if (t === P && (f === 0 || f === 7) && moveNo <= 6) bonus -= 18 * know;                  // an edge pawn
+            if ((t === N || t === B) && !home && !isCap && moveNo <= 6) bonus -= 12 * know;          // the same piece again
+          }
+          v = s + bonus - tt * Math.log(-Math.log(Math.random() * 0.999998 + 0.000001));
+        }
+        if (v > bv) { bv = v; bm = m; raw = s; }
+      }
+      return [bm, raw];
+    }
     // o: { depth, time, nodes, noise, random, greed, qs, aimless, blind, slip }
     //   Human-sized mistakes for the lower bots (instead of silly random moves):
     //   aimless = chance of a pointless (but safe) move, blind = chance it doesn't check what you can take back at all,
@@ -33348,6 +33475,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (o.noise || o.greed || o.qs === false || blind || slip) {
         var all = scoreAll(blind || slip ? 1 : o.depth || 1), bs = -INF * 2, bm = all.length ? all[0][0] : lm[0], raw = 0;
         res.blind = blind; res.slip = slip;
+        if (o.human && all.length) { var hk = humanPick(all, o); bm = hk[0]; raw = hk[1]; all = []; res.human = true; }   // 🧑
         for (j = 0; j < all.length; j++) {
           var m = all[j][0], s = all[j][1];
           if (o.greed && (board[(m >> 7) & 127] || ((m >>> 17) & 2))) s += o.greed;
@@ -37117,7 +37245,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
 
     // ---- the bot's turn ----
     function bookMove(bot) {
-      var rp = window.fvRep && !game.vr && !game.pw ? window.fvRep.move(bot, game, G) : null; if (rp) return rp;   // 📖 this bot's favourite openings
+      var rp = window.fvRep && !game.vr && !game.pw && !(window.fvHuman && window.fvHuman.skipPet(bot, game)) ? window.fvRep.move(bot, game, G) : null; if (rp) return rp;   // 📖 this bot's favourite openings (real-player mode: only in some games)
+      var hbk = window.fvHuman ? window.fvHuman.book(bot, game, G) : undefined;   // 🧑 …otherwise the openings real players of this rating pick
+      if (hbk !== undefined) return hbk;
       if (!bot.book || game.fen || Math.random() > bot.book) return null;
       var sofar = game.moves.join(' '), n = game.moves.length, opts = [];
       CHESS_BOOK.forEach(function (l) { if (l.length > n && l.slice(0, n).join(' ') === sofar) opts.push(l[n]); });
@@ -37165,6 +37295,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           if (!playMove(uci, true)) render();
         }, Math.max(0, wait0 - (Date.now() - t0)));
       };
+      if (window.fvHuman && window.fvHuman.moves(bot, game)) bs = Object.assign({}, bs, { human: bot.elo });   // 🧑 mistakes like a real player's
       var vm = game.vr ? varBotMove() : null;   // 🎲
       if (vm) { done(vm, null); return; }
       var bk = bk0;
