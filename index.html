@@ -35932,7 +35932,79 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         ["c2c4", "White kicks your knight."],
         ["d5b6", "The knight retreats."],
         ["b1c3", "White develops."],
-        ["f8e7", "Develop. Now castle and play ...Qd7 and ...Rad8."]] }
+        ["f8e7", "Develop. Now castle and play ...Qd7 and ...Rad8."]] },
+      { id: "goring", e: "🎩", n: "Göring Gambit", side: "w", deadly: 1, d: "Like the Scotch, but you give a pawn to get a huge lead in pieces coming out. Easy plans, lots of attack!", plan: [["Bishop to g5 pins Black’s knight against the queen.", "c1g5"], ["Push e5 to kick the knight away.", "e4e5"], ["Bring your other rook to c1, behind your pieces.", "a1c1"]], line: [
+        ["e2e4", "Pawn to e4."],
+        ["e7e5", "Black copies you."],
+        ["g1f3", "Attack e5."],
+        ["b8c6", "Black protects it."],
+        ["d2d4", "Hit the center!"],
+        ["e5d4", "Black takes."],
+        ["c2c3", "The Göring Gambit! Offer a pawn so your pieces can come out fast."],
+        ["d4c3", "Black takes it."],
+        ["b1c3", "Take back with a developing move. You have two pieces out, Black has one!"],
+        ["f8b4", "Black pins your knight."],
+        ["f1c4", "Aim at f7."],
+        ["g8f6", "Black develops."],
+        ["d1b3", "Your queen eyes f7 AND b4. Black has to be careful!"],
+        ["d8e7", "Black defends."],
+        ["e1g1", "Castle. Your king is safe."],
+        ["b4c3", "Black trades."],
+        ["b3c3", "Take back. Your pieces are active."],
+        ["d7d6", "Black protects the center."],
+        ["f1d1", "Rook to the middle."],
+        ["e8g8", "Black castles. Now attack!"]] },
+      { id: "wing", e: "🪽", n: "Wing Gambit (vs the Sicilian)", side: "w", deadly: 1, d: "Give up the b-pawn against the Sicilian to take the center with a big pawn and a fast attack.", plan: [["Castle to keep your king safe.", "e1g1"], ["Knight to c3. It joins the fight in the middle.", "b1c3"], ["Pawn to d3 to protect e4.", "d2d3"]], line: [
+        ["e2e4", "Pawn to e4."],
+        ["c7c5", "Black plays the Sicilian Defense."],
+        ["b2b4", "The Wing Gambit! Give a pawn to pull Black’s c-pawn away from the center."],
+        ["c5b4", "Black takes it."],
+        ["a2a3", "Attack the pawn on b4 and open lines."],
+        ["d7d5", "Black hits back in the center."],
+        ["e4d5", "Take it."],
+        ["d8d5", "Black’s queen comes out."],
+        ["g1f3", "Develop."],
+        ["e7e5", "Black grabs space."],
+        ["c1b2", "Your bishop looks at the long diagonal."],
+        ["b8c6", "Black develops."],
+        ["a3b4", "Take back. Your rook on a1 now looks up the a-file!"],
+        ["f8b4", "Black takes again."],
+        ["c2c4", "Kick the queen!"],
+        ["d5e4", "The queen runs to e4."],
+        ["f1e2", "Develop and get ready to castle."],
+        ["g8f6", "Black develops. This is a wild game. Be careful and look for tactics!"]] },
+      { id: "blumenfeld", e: "🌸", n: "Blumenfeld Gambit", side: "b", deadly: 1, d: "Meet 1.d4 with a surprise: give up a pawn to build a big center and open the position for your pieces.", plan: [["Bishop to b7. It looks down the long diagonal.", "c8b7"], ["Pawn to a6 to hit White’s pawn on b5.", "a7a6"], ["Knight to d7, ready to jump into the game.", "b8d7"]], line: [
+        ["d2d4", "White starts with d4."],
+        ["g8f6", "Develop and control e4."],
+        ["c2c4", "White takes space."],
+        ["e7e6", "Get ready for d5 or c5."],
+        ["g1f3", "White develops."],
+        ["c7c5", "Hit the center."],
+        ["d4d5", "White pushes forward."],
+        ["b7b5", "THE BLUMENFELD! Offer a pawn to break open the position."],
+        ["d5e6", "White takes."],
+        ["f7e6", "Take back. Now you have a pawn in the center and an open f-file."],
+        ["c4b5", "White takes the gambit pawn."],
+        ["d7d5", "Push your center pawns! Your pieces are about to attack."],
+        ["e2e3", "White protects."],
+        ["f8d6", "Bishop to d6. It aims at the king side."],
+        ["b1c3", "White develops."],
+        ["e8g8", "Castle. Your king is safe, and you have the center."]] },
+      { id: "scandigambit", e: "🛡️", n: "Scandinavian Gambit", side: "b", deadly: 1, d: "Meet 1.e4 with d5. Then give a pawn back to get your pieces out fast with no worry.", plan: [["Rook to e8, onto the open e-file.", "f8e8"], ["Bishop to g4, to pin White’s knight.", "c8g4"], ["Queen to e7, to line up on the e-file.", "d8e7"]], line: [
+        ["e2e4", "White starts with e4."],
+        ["d7d5", "The Scandinavian! Hit e4 right away."],
+        ["e4d5", "White takes."],
+        ["g8f6", "Hit the d5 pawn."],
+        ["c2c4", "White protects it."],
+        ["c7c6", "The Scandinavian Gambit! Offer the d5 pawn for fast development."],
+        ["d5c6", "White takes."],
+        ["b8c6", "Take back. Your knight is great here, and you’re ahead in development."],
+        ["g1f3", "White develops."],
+        ["e7e5", "Take the center."],
+        ["b1c3", "White develops."],
+        ["f8c5", "Your bishop aims at f2."],
+        ["f1e2", "White gets ready to castle."],
+        ["e8g8", "Castle. You’re safe and ready to attack."]] }
     ];
     // checkmate patterns: find the checkmate (n = in how many moves), or "drill" = checkmate a lone king against the computer
     // tests = positions for the test against the AI afterwards (all different from the lesson; each try uses a new one, sometimes flipped):
@@ -40590,7 +40662,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       castle: ['🏰', 'King stuck in the middle', 'You didn’t castle, and your king stayed in the middle.', 'Castle early, usually in the first 10 moves. It keeps your king safe and wakes up a rook.', 'mated'],
       sleepy: ['😴', 'Sleepy pieces', 'Some of your knights or bishops never left home.', 'Every piece should join the game. Ask: “Which piece isn’t helping yet?”', 'think'],
       kingwalk: ['🚶', 'King went for a walk', 'Your king moved around a lot while the queens were still on the board.', 'Keep your king safe behind pawns until the endgame. THEN it can come out and fight.', 'mated'],
-      clock: ['⏰', 'Ran out of time', 'You lost on time.', 'Save time early: play the opening moves you know fast, and think on the hard moves.', 'think']
+      clock: ['⏰', 'Ran out of time', 'You lost on time.', 'Save time early: play the opening moves you know fast, and think on the hard moves.', 'think'],
+      edge: ['↔️', 'Wrong pawns', 'You pushed pawns on the edge (a or h) in the opening.', 'Before you push a pawn, ask: “Does this help a piece come out or fight for the center?” Edge pawns usually don’t. Move d and e pawns, then knights and bishops.', 'think']
     };
     function matBal(pcs, you) { var t = 0; pcs.forEach(function (p) { if (p) t += (p.charAt(0) === you ? 1 : -1) * PVAL[p.charAt(1)]; }); return t; }
     function habitsOf(g, you) {   // look through a finished game (your moves) for bad habits
@@ -40610,6 +40683,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         // 🐌 pawn moves
         var pw = first(8).filter(function (i) { return /^[a-h]/.test(sans[i]); }).length;
         if (pw >= 5) out.push({ k: 'pawns', detail: pw + ' of your first 8 moves were pawn moves.' });
+        // ↔️ edge pawns pushed in the opening
+        var ep = first(8).filter(function (i) { return /^[ah][2-7]$/.test(sans[i]); });
+        if (ep.length >= 2) out.push({ k: 'edge', detail: 'You pushed edge pawns ' + ep.length + ' times in your first 8 moves (' + ep.slice(0, 3).map(function (i) { return sans[i]; }).join(', ') + ').' });
         // 🏰 / 😴 at your 12th move
         if (myIdx.length >= 12 && g.moves.length >= 26) {
           var castled = myIdx.slice(0, 12).some(function (i) { return /^O-O/.test(sans[i]); });
@@ -40708,8 +40784,12 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (mp === 'P' && kSq && /^[fgh]/.test(mine) && /^[gh]/.test(kSq) && kSq[1] === home && !at(mt)) bad = 'That pawn was a shield in front of your king. Pushing it opens a door for attackers.';
       else if (mp === 'P' && opening && /^[abgh]/.test(mine) && !at(mt)) bad = 'Edge pawn moves in the opening don’t help your pieces come out.';
       else if (mp !== 'P' && mp !== 'K' && mt[1] === home && mine[1] !== home) bad = 'That move goes backwards. Pieces are strongest near the middle.';
+      else if (mp === 'B' && opening && n < 10 && !at(mt) && bp === 'N' && at('b' + home) === you + 'N' && at('g' + home) === you + 'N') bad = '“Knights first, bishops second!” A knight knows its best square right away. A bishop can wait and pick its square after they show their plan.';
+      else if (mp === 'P' && at(mt) && mine[0] !== mt[0] && [1, 2, 3, 4, 5, 6, 7, 8].some(function (r) { return at(mt[0] + r) === you + 'P'; })) bad = 'That capture puts two of your pawns on the same file (doubled pawns). They are weaker, because they can’t protect each other.';
+      else if (mp === 'R' && opening && n < 12) bad = 'Rooks wait for open files. Bring out your knights and bishops, castle, and THEN find a good file for your rook.';
       // ✅ why the better move is good
       if (bp === 'K' && /^e[18][cg][18]$/.test(best)) good = 'Castling keeps your king safe and brings a rook into the game.';
+      else if (bp === 'B' && /^[bg][27]$/.test(bt) && bt[1] === (you === 'w' ? '2' : '7') && opening) good = 'A fianchetto! The bishop slides to the long diagonal, where it can see all the way across the board.';
       else if ((bp === 'N' || bp === 'B') && best[1] === home) good = 'It brings a NEW piece into the game.';
       else if (center[bt] && !at(bt)) good = 'It takes the center, the most important part of the board.';
       else if (bp === 'R' && openFile(bt[0]) && best[0] !== bt[0]) good = 'It puts a rook on an open file, where it’s strongest.';
@@ -40753,7 +40833,22 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         ['Push passed pawns', 'A pawn with no enemy pawns in front of it can become a queen. Push it!'],
         ['Rooks behind passed pawns', 'Your own or theirs: rooks belong BEHIND passed pawns.'],
         ['Trade when you’re ahead', 'If you have more pieces, trade pieces (not pawns). The fewer pieces left, the easier you win.'],
-        ['Don’t stalemate!', 'When you’re winning big, make sure their king always has a move (or give check).']], pos: ['passed', 'ahead', 'skewer'] }
+        ['Don’t stalemate!', 'When you’re winning big, make sure their king always has a move (or give check).']], pos: ['passed', 'ahead', 'skewer'] },
+      { id: 'pro', e: '🎓', n: 'Pro Secrets', tips: [
+        ['Knights first, bishops second', 'A knight knows its best square early (c3 and f3 for White, c6 and f6 for Black). A bishop can wait and choose after you see what they do. 🧠 Say it: “Knights first!”'],
+        ['Wrong pawn alert', 'Pawns can’t go back! Before you push one, ask: “Is it guarding a piece? Is it a shield in front of my king? Does it block my own bishop?” If yes, pick a different move.'],
+        ['Found a good move? Find a better one', 'Don’t play the first move you like. Spend a few more seconds hunting for a stronger one: a check, a capture, or a threat.'],
+        ['Trade your bad pieces', 'A “bad” bishop is stuck behind your own pawns. Trade it for one of their good pieces. Keep your strong pieces for the attack.'],
+        ['Pawns show where to attack', 'Look for their weak pawns (lonely, doubled or far from home). Aim your pieces at them, and attack on the side where they’re weak.'],
+        ['Tricks are great, then play real chess', 'Traps win fast against players who don’t know them. If they find the right answer, switch to normal chess: develop, castle, fight for the center.'],
+        ['Learn from every loss', 'After a loss, open the 🔍 Game Review. Find the ONE move where the game turned, and say out loud what you’ll check next time.']] },
+      { id: 'gambit', e: '🎯', n: 'Gambit Rules', tips: [
+        ['Develop faster than they take', 'You gave a pawn to get ahead in pieces. So bring out a NEW piece almost every move, and don’t waste time.'],
+        ['Don’t grab a second pawn', 'When they sacrifice a pawn, or you do, don’t get greedy with another one. Time is worth more than a pawn.'],
+        ['Castle early, then attack', 'A safe king means a free attack. Castle in the first 10 moves.'],
+        ['Aim at the weak square', 'The squares f7 (for White) and f2 (for Black) are guarded only by the king at the start. Aim pieces there!'],
+        ['Keep the queens on', 'In a gambit, trading queens usually ends your attack. Keep them on unless it saves your king.'],
+        ['If they defend well, calm down', 'If they play the best answers, don’t panic and don’t sacrifice more. Get your pieces out, castle, and take the center back.']], pos: ['mateThreat'] }
     ];
     var CHECKLIST = ['👀 What did their last move do? What do they WANT?', '🔭 What do I want 2 or 3 moves from now?', '⚔️ Checks, captures, threats: for both sides!', '🛡️ Is any of my pieces undefended?', '🏰 Which piece of mine isn’t helping? Can I improve it?', '✅ Blunder check: after my move, what can they take?'];
     function tipsCard(open) {
