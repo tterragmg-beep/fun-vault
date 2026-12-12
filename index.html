@@ -17227,6 +17227,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var G = H.newEngine(), you = L.side, opp = you === 'w' ? 'b' : 'w';
     G.reset ? G.reset() : G.load('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
     L.line.forEach(function (st) { G.move(st[0]); });
+    var hist = L.line.map(function (s) { return s[0]; }), whyEl = null;
     var st = { n: 0, good: 0, great: 0, last: null, sel: null, busy: true, over: false, msg: '', best: null, results: [] };
     var card, boardEl, msgEl, topEl;
 
@@ -17261,17 +17262,32 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       st.sel = p && p.charAt(0) === you ? (st.sel === s ? null : s) : null; draw();
     }
     function play(uci) {   // your decision: the engine says how good it was
-      st.busy = true; st.sel = null; setMsg('🤔 Let me think about your move…'); draw();
+      st.busy = true; st.sel = null; setMsg('🤔 Let me think about your move…'); draw(); if (whyEl) whyEl.innerHTML = '';
       think(function (a) {
         var best = Math.max.apply(null, a.sc), k = a.lm.indexOf(uci), mine = a.sc[k], loss = best - mine, bi = a.sc.indexOf(best), bu = a.lm[bi];
         var san = G.sanOf(uci), bsan = G.sanOf(bu), res;
-        if (loss <= 35) { res = 'great'; st.great++; st.good++; } else if (loss <= 110) { res = 'good'; st.good++; } else res = 'miss';
+        var LVL = window.fvCoach.lv();
+        if (loss <= LVL.great) { res = 'great'; st.great++; st.good++; } else if (loss <= LVL.good) { res = 'good'; st.good++; } else res = 'miss';
         st.results.push(res); st.n++;
         var played = uci;
         if (res === 'miss') { played = bu; }   // the best move is played for you so the game goes on
+        if (res !== 'great' && bu !== uci && whyEl) {   // 🔎 a deeper look at why the better move is better
+          var pend = { fen: G.fen(), hist: hist.slice(), mine: uci, best: bu, mineSan: san, bestSan: bsan };
+          var wb = H.mk('button', 'btn slim ghost fvc-deepbtn', '🔎 Tell me more: why is ' + bsan + ' better?'); wb.type = 'button'; wb.id = 'ym-deep';
+          wb.addEventListener('click', function () {
+            wb.disabled = true; wb.textContent = '🤔 Let me think about it…';
+            setTimeout(function () {
+              var h = window.fvCoach.deepSync(H.newEngine(), pend.fen, { hist: pend.hist, mine: pend.mine, best: pend.best, mineSan: pend.mineSan, bestSan: pend.bestSan, you: you, who: 'the other side' });
+              if (h) { var d = document.createElement('div'); d.innerHTML = h; wb.replaceWith(d); } else { wb.textContent = '🤷 I could not work that one out.'; }
+            }, 40);
+          });
+          whyEl.appendChild(wb);
+        }
+        hist.push(played);
         G.move(played); st.last = [played.slice(0, 2), played.slice(2, 4)]; st.best = res === 'miss' ? st.last : null;
         topEl.textContent = 'Move ' + Math.min(st.n + (st.over ? 0 : 1), ROUNDS) + ' of ' + ROUNDS + ' · ⭐ ' + st.good;
         var tx = res === 'great' ? '🌟 <b>' + esc(san) + '</b>: great move! ' : res === 'good' ? '👍 <b>' + esc(san) + '</b> is a good move. ' + (bsan !== san ? 'The very best was <b>' + esc(bsan) + '</b>. ' : '') : '❌ <b>' + esc(san) + '</b> isn’t the best here. The best was <b>' + esc(bsan) + '</b> (the green squares). I played it for you. ';
+        if (res !== 'good') tx += window.fvCoach.say(res === 'miss' ? 'oops' : 'praise', 'br');
         draw();
         if (status() || st.n >= ROUNDS) { finish(tx); return; }
         setMsg(tx + '<br>Now they move…'); setTimeout(oppMove, 900);
@@ -17283,7 +17299,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       think(function (a) {
         if (!a) { finish(''); return; }
         var best = Math.max.apply(null, a.sc), ok = a.lm.filter(function (u, i) { return best - a.sc[i] <= 30; }), u = pickRand(ok);
-        var san = G.sanOf(u); G.move(u); st.last = [u.slice(0, 2), u.slice(2, 4)]; st.best = null;
+        var san = G.sanOf(u); hist.push(u); G.move(u); st.last = [u.slice(0, 2), u.slice(2, 4)]; st.best = null;
         draw();
         if (status()) { finish('They played <b>' + esc(san) + '</b>. '); return; }
         st.busy = false; setMsg('They played <b>' + esc(san) + '</b>.<br>👉 <b>Your move!</b> Tap a piece, then tap where it goes.');
@@ -17308,6 +17324,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var pl = H.mk('div', 'fvx-rep'); pl.innerHTML = '<small><b>The opening is done. Now YOU decide!</b> There are no arrows. Think about your plan:<br>' + plan + '</small>'; c.appendChild(pl);
       boardEl = H.mk('div', 'ym-board' + (you === 'b' ? ' flip' : '')); boardEl.id = 'ym-board'; c.appendChild(boardEl);
       msgEl = H.mk('p', 'fvx-trmsg', ''); msgEl.id = 'ym-msg'; c.appendChild(msgEl);
+      whyEl = H.mk('div', 'ym-why'); whyEl.id = 'ym-why'; c.appendChild(whyEl);
       var x = H.mk('button', 'chs-link', '✖ Close'); x.type = 'button'; x.addEventListener('click', H.closeCard); c.appendChild(x);
     });
     draw();
@@ -17322,6 +17339,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       c.appendChild(H.mk('div', 'chs-big', '🎯'));
       c.appendChild(H.mk('h3', null, 'Your Move!'));
       c.appendChild(H.mk('p', null, 'Pick an opening. You play it, then THEY move and YOU decide where to go. No arrows! I tell you if your move was great.'));
+      var tcb = H.mk('button', 'btn ghost', window.fvCoach.t().e + ' Teacher & Level: ' + window.fvCoach.t().n + ', ' + window.fvCoach.lv().n); tcb.type = 'button'; tcb.id = 'ym-teach'; tcb.addEventListener('click', function () { window.fvCoach.openSettings(H, function () { hub(H); }); }); c.appendChild(tcb);
       var wrap = H.mk('div', 'ym-list');
       [['w', 'You play White ⚪'], ['b', 'You play Black ⚫']].forEach(function (s) {
         wrap.appendChild(H.mk('h4', 'chs-acchd', s[1]));
@@ -17347,6 +17365,180 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   document.head.appendChild(st);
 })();
 /*YM-END*/
+
+/*COACH-START*/
+(function () {
+  // 🎓 pick your chess teacher + how strict they are, and the deep "why is that move better?" explainer
+  var KEY = 'funvault-coach-v2';
+  var TEACHERS = [
+    { id: 'hoot', e: '🦉', n: 'Coach Hoot', hue: '#e4a64a', cry: 'Hoo', d: 'Kind and patient. Explains everything step by step.', hi: 'Hoo! I’m Coach Hoot. I’ll watch your moves and help you fix mistakes.', oops: [], praise: [], deep: [] },
+    { id: 'fox', e: '🦊', n: 'Coach Fox', hue: '#f97316', cry: 'Psst', d: 'Sneaky and clever. Loves tricks, traps and tactics.', hi: 'Psst! I’m Coach Fox. I spot every trap, yours AND theirs!',
+      oops: ['A trap! Next time you’ll spot it first. 🦊', 'Sneaky, sneaky. Now you know the trick!'], praise: ['Clever move! Even I didn’t see that one!', 'Smart fox move!'], deep: ['Trick to remember: always ask “what is their trap?”'] },
+    { id: 'dragon', e: '🐲', n: 'Sensei Dragon', hue: '#ef4444', cry: 'Hmm', d: 'Calm and strict. Short wise sayings.', hi: 'I am Sensei Dragon. Every move must have a reason. Show me yours.',
+      oops: ['“A mistake is a teacher in disguise.”', '“Slow down. Look at the whole board.”'], praise: ['“Well done, young student.”', '“Your pieces move with purpose.”'], deep: ['“Before you move, ask: why this move?”'] },
+    { id: 'robo', e: '🤖', n: 'Robo-Coach', hue: '#3b82f6', cry: 'BEEP', d: 'Loves numbers. Counts points and scores.', hi: 'BEEP BOOP! Robo-Coach online. I will calculate every move!',
+      oops: ['ERROR FOUND. Let’s patch the bug!', 'BEEP! That move lost points. Recalculating…'], praise: ['BEEP BOOP! Great move detected!', 'Calculation complete: nice job!'], deep: ['Tip: count the points of every trade (P1 N3 B3 R5 Q9).'] },
+    { id: 'lion', e: '🦁', n: 'Coach Leo', hue: '#eab308', cry: 'ROAR', d: 'Pumped up! Big cheers and big energy.', hi: 'ROAR! I’m Coach Leo! Let’s go, champion!',
+      oops: ['Shake it off, champ! Winners fix their mistakes!', 'You’ve got this! One better move and you’re back!'], praise: ['ROAR! That was AWESOME!', 'Champion move!'], deep: ['Next time you’ll nail it, champ!'] }
+  ];
+  var LEVELS = [
+    { id: 'gentle', e: '🐣', n: 'Gentle', d: 'Only stops you for really big blunders. The coach plays easier.', blunder: 320, fix: 160, inacc: 140, great: 55, good: 200, elo: -250 },
+    { id: 'normal', e: '🙂', n: 'Normal', d: 'The usual coach.', blunder: 200, fix: 100, inacc: 90, great: 35, good: 110, elo: 0 },
+    { id: 'strict', e: '🧐', n: 'Strict', d: 'Catches smaller mistakes too. The coach plays harder.', blunder: 120, fix: 60, inacc: 50, great: 20, good: 70, elo: 150 },
+    { id: 'master', e: '🔥', n: 'Master', d: 'Super strict, like a grandmaster coach. The coach plays much harder.', blunder: 80, fix: 35, inacc: 30, great: 12, good: 45, elo: 350 }
+  ];
+  var S = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function find(a, id, d) { for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return a[d]; }
+  function T() { return find(TEACHERS, S.t, 0); }
+  function LV() { return find(LEVELS, S.lv, 1); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function skin(s) {   // “Coach Hoot” → the teacher you picked
+    var t = T(); if (t.id === 'hoot' || typeof s !== 'string') return s;
+    return s.replace(/Coach Hoot/g, t.n).replace(/Hoo hoo!|Hoo!/g, t.cry + '!').replace(/Hoo,/g, t.cry + ',').replace(/🦉/g, t.e);
+  }
+  function say(kind, fmt) {   // a line in the teacher's voice ('' for Coach Hoot: he already talks that way)
+    var t = T(), a = t[kind]; if (t.id === 'hoot' || !a || !a.length) return '';
+    var l = pick(a); return fmt === 'br' ? '<br><i>' + esc(l) + '</i>' : '\n' + l;
+  }
+
+  // ---------- the deep “why” ----------
+  var VAL = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 }, NM = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
+  function cpv(c) { return Math.max(-1500, Math.min(1500, c || 0)); }
+  function word(c, mate) {
+    if (mate > 0) return 'giving checkmate';
+    if (mate < 0) return 'getting checkmated';
+    var v = cpv(c) / 100, a = Math.abs(v);
+    if (a >= 14) return v > 0 ? 'winning big' : 'losing big';
+    if (a < 0.3) return 'about even';
+    var n = a < 1.5 ? a.toFixed(1) : String(Math.round(a));
+    return (v > 0 ? 'ahead by ' : 'behind by ') + n + (n === '1' || n === '1.0' ? ' pawn' : ' pawns');
+  }
+  function pts(n) { return n + (n === 1 ? ' point' : ' points'); }
+  function deepHtml(o) {
+    var r1 = o.r1 || {}, r2 = o.r2 || {}, who = o.who || 'the other side', pcs = o.pcs || [], pw = o.pw || { bad: '', good: '' }, rows = [];
+    var at = function (sq) { return (pcs[(8 - +sq[1]) * 8 + (sq.charCodeAt(0) - 97)] || '').charAt(1); };
+    var mine = o.mine, best = o.best, mt = at(mine.slice(2, 4)), mp = at(mine.slice(0, 2)), bp = at(best.slice(0, 2)), bt = at(best.slice(2, 4));
+    var ms = r1.scores && r1.scores[0] != null ? r1.scores[0] : r1.score, bs = r1.scores && r1.scores[1] != null ? r1.scores[1] : r1.bestScore;
+    var diff = Math.max(0, Math.round((cpv(bs) - cpv(ms)) / 10) / 10);
+    var sec = function (ic, h, t) { rows.push('<p class="fvc-sec"><b>' + ic + ' ' + h + '</b><br>' + t + '</p>'); };
+    // 1 🔢
+    var num = 'After <b>' + esc(o.mineSan) + '</b> you are ' + word(ms, r1.mate) + '. After <b>' + esc(o.bestSan) + '</b> you would be ' + word(bs, r1.bestMate) + '.';
+    if (diff >= 0.3 && !(r1.mate < 0)) num += ' That is about <b>' + (diff >= 1.5 ? Math.round(diff) : diff.toFixed(1)) + (diff === 1 ? ' pawn' : ' pawns') + '</b> of difference' + (diff >= 3 ? ' (as much as a whole knight or bishop!)' : '.');
+    sec('🔢', 'The numbers', num);
+    // 2 💥 what happens after yours
+    var a = [], gain = mt && mt !== 'K' ? VAL[mt] : 0, lose = r1.replyCap && r1.replyCap !== 'K' ? VAL[r1.replyCap] : 0;
+    if (mt) a.push('You take their ' + NM[mt] + ' (' + pts(VAL[mt]) + ').');
+    if (r1.after === 'checkmate') a.push('That is checkmate!');
+    else if (r1.mate < 0) a.push('😱 It lets ' + esc(who) + ' checkmate you!');
+    else if (r1.reply) {
+      a.push(esc(who) + ' answers with <b>' + esc(r1.replySan || r1.reply) + '</b>' + (r1.replyCap ? ' and takes your ' + NM[r1.replyCap] + (r1.replyTo === mine.slice(2, 4) ? ' (the one you just moved!)' : '') + ' (' + pts(VAL[r1.replyCap]) + ').' : '.'));
+      if (lose && gain) a.push('The trade: you win ' + pts(gain) + ', you lose ' + pts(lose) + (lose > gain ? ' → <b>you come out ' + (lose - gain) + ' behind</b>. 😬' : lose === gain ? ' → even.' : ' → you come out ahead.'));
+      else if (lose) a.push('You get nothing back for it: <b>you lose ' + pts(lose) + '</b>. 😬');
+    }
+    if (a.length) sec('💥', 'What happens after your move', a.join(' '));
+    // 3 ✅ the better move
+    var b = [];
+    if (pw.good) b.push(esc(pw.good));
+    if (bt && bt !== 'K') b.push('It takes their ' + NM[bt] + ' (' + pts(VAL[bt]) + ').');
+    else if (/^O-O/.test(o.bestSan)) b.push('Castling puts your king in a safe corner and wakes up a rook.');
+    else if (/\+/.test(o.bestSan)) b.push('It is a check, so ' + esc(who) + ' must answer it first.');
+    else if (!pw.good) {
+      var tsq = best.slice(2, 4);
+      if (bp === 'P' && /^[de][45]$/.test(tsq)) b.push('It grabs the center, where your pieces get the most room.');
+      else if ((bp === 'N' || bp === 'B') && /[18]$/.test(best.slice(0, 2))) b.push('It brings a NEW piece into the game. More pieces in play means more power.');
+      else b.push('It keeps your pieces safe and makes your position stronger.');
+    }
+    if (r2.after === 'checkmate') b.push('<b>It is CHECKMATE!</b>');
+    else if (r2.reply && !(r2.mate < 0)) b.push('After it, ' + esc(who) + '’s best try is <b>' + esc(r2.replySan || r2.reply) + '</b>' + (r2.replyCap ? ', which takes your ' + NM[r2.replyCap] + '. But you were ready for it.' : ', and nothing of yours is in danger.'));
+    if (b.length) sec('✅', 'Why ' + esc(o.bestSan) + ' is better', b.join(' '));
+    // 4 👀 what they wanted
+    var th = r1.threat;
+    if (th && th.cap && th.san) sec('👀', 'What they wanted', esc(who) + ' was threatening <b>' + esc(th.san) + '</b> (taking your ' + NM[th.cap] + '). Before you move, always ask: <i>“What does my opponent want to do?”</i>');
+    // 5 🧠 the rule
+    var rule;
+    if (mt && lose > gain) rule = 'Before you capture, <b>count the trade</b>: what do I win, and what can they win back? Only trade when you come out ahead.';
+    else if (lose >= 3 && !mt) rule = 'Before you move, check <b>“can they take something after my move?”</b> Look before you leap!';
+    else if (pw.bad) rule = esc(pw.bad);
+    else if (bt && bt !== 'K') rule = 'Before every move, <b>look for captures</b>: is anything of theirs hanging?';
+    else rule = 'Check the whole board first: <b>checks, captures, threats</b>. Then pick the safest strong move.';
+    sec('🧠', 'Rule to remember', rule);
+    var v = say('deep', 'br'); if (v) rows.push('<p class="fvc-voice">' + T().e + v + '</p>');
+    return '<div class="fvc-deep"><h4>🔎 ' + esc(T().n) + ' explains</h4>' + rows.join('') + '</div>';
+  }
+  // for places with their own (synchronous) engine
+  function deepSync(eng, fen, o) {
+    try {
+      eng.load(fen);
+      var r1 = eng.review([o.mine, o.best], { depth: 8, time: 450, threat: true });
+      var r2 = eng.review([o.best], { depth: 8, time: 350 });
+      var pw = window.fvRep && window.fvRep.posWhy ? window.fvRep.posWhy(o.hist, null, o.mine, o.best, o.you) : { bad: '', good: '' };
+      if (!r1) return '';
+      return deepHtml({ r1: r1, r2: r2 || {}, pcs: window.fvRep.fenPcs(fen), who: o.who, pw: pw, mine: o.mine, best: o.best, mineSan: o.mineSan, bestSan: o.bestSan });
+    } catch (e) { return ''; }
+  }
+
+  // ---------- the settings card ----------
+  function openSettings(H, done) {
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      var t = T(), lv = LV();
+      c.appendChild(H.mk('div', 'chs-big', t.e));
+      c.appendChild(H.mk('h3', null, 'Your Teacher & Level'));
+      c.appendChild(H.mk('p', null, 'Pick who coaches you, and how strict they are.'));
+      var g = H.mk('div', 'fvc-grid');
+      TEACHERS.forEach(function (x) {
+        var b = H.mk('button', 'fvc-t' + (x.id === t.id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-teacher', x.id); b.style.setProperty('--hue', x.hue);
+        b.innerHTML = '<span class="fvc-e">' + x.e + '</span><b>' + esc(x.n) + '</b><small>' + esc(x.d) + '</small>';
+        b.addEventListener('click', function () { S.t = x.id; save(); openSettings(H, done); }); g.appendChild(b);
+      });
+      c.appendChild(g);
+      var q = H.mk('div', 'fvc-say'); q.innerHTML = '<span>' + t.e + '</span> ' + esc(t.hi); c.appendChild(q);
+      c.appendChild(H.mk('h4', 'chs-acchd', '🎚️ How strict?'));
+      var seg = H.mk('div', 'chs-seg fvc-seg');
+      LEVELS.forEach(function (x) {
+        var b = H.mk('button', x.id === lv.id ? 'on' : '', x.e + ' ' + x.n); b.type = 'button'; b.setAttribute('data-level', x.id);
+        b.addEventListener('click', function () { S.lv = x.id; save(); openSettings(H, done); }); seg.appendChild(b);
+      });
+      c.appendChild(seg);
+      c.appendChild(H.mk('p', 'fvc-lvd', lv.e + ' ' + lv.d));
+      var ok = H.mk('button', 'btn', '✅ Done'); ok.type = 'button'; ok.id = 'fvc-done';
+      ok.addEventListener('click', function () { H.closeCard(); if (done) done(); }); c.appendChild(ok);
+    });
+  }
+
+  // ---------- show the teacher you picked everywhere (the old name is in lots of places) ----------
+  function fixNode(n) {
+    var t = T(); if (t.id === 'hoot') return;
+    var d = n.data; if (!d || !/Coach Hoot|🦉|Hoo/.test(d) || /Professor/.test(d)) return;
+    var p = n.parentNode, nd;
+    if (d.trim() === '🦉') {   // only the coach's avatars (the bot “Professor Hoot” keeps his owl)
+      if (p && p.classList && p.classList.contains('chs-av') && (p.closest('.chs-cbox, .chs-coach') || /Coach Hoot/.test(p.getAttribute('title') || ''))) nd = d.replace('🦉', t.e); else return;
+    } else nd = skin(d);
+    if (nd !== d) n.data = nd;
+  }
+  function sweep(node) {
+    if (node.nodeType === 3) { if (node.parentNode && node.parentNode.closest && node.parentNode.closest('#chess')) fixNode(node); return; }
+    if (node.nodeType !== 1 || !node.closest || !node.closest('#chess')) return;
+    var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null), x, list = [];
+    while ((x = w.nextNode())) list.push(x);
+    list.forEach(fixNode);
+  }
+  function watch() {
+    var ch = document.getElementById('chess'); if (!ch || !window.MutationObserver) return;
+    new MutationObserver(function (ms) {
+      if (T().id === 'hoot') return;
+      ms.forEach(function (m) { if (m.type === 'characterData') sweep(m.target); else Array.prototype.forEach.call(m.addedNodes, sweep); });
+    }).observe(ch, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  var st = document.createElement('style'); st.id = 'fvc-css';
+  st.textContent = '.fvc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.fvc-t{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 8px;border-radius:14px;border:2px solid var(--line,#ccc);background:var(--panel-2,var(--panel,#fff));color:inherit;font:inherit;cursor:pointer}.fvc-t small{opacity:.75;font-size:.72rem;line-height:1.25}.fvc-t .fvc-e{font-size:2rem;line-height:1}.fvc-t.on{border-color:var(--hue,#e4a64a);box-shadow:0 0 0 3px color-mix(in srgb,var(--hue,#e4a64a) 30%,transparent)}.fvc-say{margin:6px 0;padding:8px 10px;border-radius:12px;background:rgba(127,127,127,.12);font-size:.9rem}.fvc-lvd{margin:6px 0;font-size:.85rem;opacity:.85}.fvc-seg{flex-wrap:wrap}.fvc-deep{margin:8px 0;padding:10px 12px;border-radius:14px;border:2px solid rgba(96,165,250,.55);background:rgba(96,165,250,.1);text-align:left}.fvc-deep h4{margin:0 0 6px}.fvc-sec{margin:7px 0;line-height:1.4;font-size:.92rem}.fvc-voice{margin:6px 0 0;font-size:.88rem;opacity:.9}.fvc-deepbtn{margin:6px 0}';
+  document.head.appendChild(st);
+  window.fvCoach = { t: T, lv: LV, skin: skin, say: say, teachers: TEACHERS, levels: LEVELS, deepHtml: deepHtml, deepSync: deepSync, openSettings: openSettings, set: function (k, v) { S[k] = v; save(); } };
+})();
+/*COACH-END*/
   </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
@@ -37145,7 +37337,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (e.target.closest('[data-keep]')) keepGo();   // ▶
       else if (e.target.closest('[data-demo]')) demoGo();   // 🎬
       else if (e.target.closest('[data-demogood]')) demoGo(true);   // 🤖🆚🤖 the better move, played out
-      else if (e.target.closest('[data-tipsgo]')) tipsCard();   // 💡
+      else if (e.target.closest('[data-tipsgo]')) tipsCard();
+      else if (e.target.closest('[data-teach]')) window.fvCoach.openSettings({ openCard: openCard, mk: mk, closeCard: closeCard }, renderTip);   // 🎓
+      else if (e.target.closest('[data-deep]')) deepToggle(e.target.closest('[data-deep]').getAttribute('data-deep'));   // 🔎   // 💡
       else if (e.target.closest('[data-skipshow]')) skipShow();   // ⏭️
       else if (e.target.closest('[data-pw]') && game && game.pw) { var pwB = e.target.closest('[data-pw]'); pwUse(pwB.getAttribute('data-pw'), pwB.getAttribute('data-pwfrom')); }   // ⚡
       else if (e.target.closest('[data-pwcancel]') && game && game.pw) { game.pw.aim = null; render(); }
@@ -37901,10 +38095,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (r.mate < 0 && !(r.bestMate < 0)) return 'mated';   // it walks into a checkmate
       if (r.after && r.bestScore >= 300) return 'draw';   // stalemate (or another draw) when you were winning
       if (r.bestMate > 0 && r.bestMate <= 3 && !(r.mate > 0)) return 'missedmate';
-      if (loss >= (lim || 200) && (r.score < 300 || loss >= 400) && r.bestScore > -600) return 'blunder';
+      if (loss >= (lim ? lim * window.fvCoach.lv().blunder / 200 : window.fvCoach.lv().blunder) && (r.score < 300 || loss >= 400) && r.bestScore > -600) return 'blunder';
       return '';
     }
-    function fixOk(r) { return !!r && (r.after === 'checkmate' || (cp(r.bestScore) - cp(r.score) < 100 && !(r.mate < 0))); }   // close enough to the best move
+    function fixOk(r) { return !!r && (r.after === 'checkmate' || (cp(r.bestScore) - cp(r.score) < window.fvCoach.lv().fix && !(r.mate < 0))); }   // close enough to the best move
     function whyText(r, kind, who) {   // what goes wrong after that move (it reads right in a game AND when you practice it later)
       if (kind === 'mated') return 'Oh no! That lets ' + who + ' checkmate you' + (r.mate < -1 ? ' in ' + -r.mate + ' moves' : '') + '!';
       if (kind === 'draw') return ({ stalemate: 'That’s stalemate: ' + who + ' can’t move, but isn’t in check. So it’s a draw…', repetition: 'That’s the same position 3 times, so it’s a draw…',
@@ -37922,7 +38116,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var p = game.pr, n = game.moves.length - 1, before = game.moves.slice(0, n), you = game.you;
       var bk = game.fen ? [] : bookAt(before, you), own = you === 'w' ? Math.ceil(n / 2) : Math.floor(n / 2);   // own = how many moves you played before this one
       var hit = bk.filter(function (b) { return b.u[n] === x.uci; });
-      p.note = '';
+      p.note = ''; p.dargs = null; p.deepShow = false; p.deepHtml = null;
       var a = game.after, was = a ? a.mode : '';   // 🗺️ After the Opening: did you play what Coach Hoot showed?
       if (a) {
         var hitA = !!a.want && x.uci === a.want;
@@ -37961,6 +38155,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         if (!kind && r && r.uci && !(a && was)) {   // 🏷️ how good was it? (💎 ❗ ⭐ 👍 ✅ 📖 🤔)
           var xx = { i: n, r: r, kind: '', loss: cp(r.bestScore) - cp(r.score) }; xx.cls = classify(game, xx);
           p.last = xx.cls;
+          if (r.uci !== r.best && (xx.cls === 'inacc' || xx.cls === 'mist' || xx.cls === 'miss')) p.dargs = { before: game.moves.slice(0, n), fen: game.fen || null, mine: r.uci, best: r.best, mineSan: r.san, bestSan: r.bestSan };
           if (!p.note) p.note = xx.cls === 'inacc' ? '🤔 Inaccuracy: okay, but ' + r.bestSan + ' was better.' : xx.cls === 'mist' || xx.cls === 'miss' ? CLS[xx.cls][0] + ' ' + CLS[xx.cls][1] + ': ' + r.bestSan + ' was much better.' : clsWhy(xx, botName());
           if (xx.cls === 'inacc' || xx.cls === 'mist' || xx.cls === 'miss' || xx.cls === 'good') {   // 📐 why, in plain words
             var pw = posWhy(game.moves.slice(0, n), game.fen || null, r.uci, r.best, game.you);
@@ -37984,6 +38179,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var fx = p.fix = { kind: kind, why: why, bad: r.san, badUci: r.uci, best: best, bestSan: bestSan, ok: ok, also: lm.length ? lm.slice() : null, les: les ? les.id : null, lt: lt || '', tries: 0, say: '' };
       fx.sb = { before: game.moves.slice(0, -1), fen: game.fen || null, reply: (kind === 'blunder' || kind === 'mated') && r.reply ? r.reply : null, replySan: r.replySan || '',
         good: kind === 'book' ? '📖 That’s the move from your ' + les.n + ' lesson.' + (lt ? ' ' + lt : '') : goodText(r, who) };   // ↔️
+      fx.dargs = best ? { before: game.moves.slice(0, -1), fen: game.fen || null, mine: r.uci, best: best, mineSan: r.san, bestSan: bestSan } : null;
       fx.cat = impOf(r, kind); addImp(fx.cat);   // 📈 (and 🧠 which rule it breaks)
       if (best) { var pw0 = posWhy(game.moves.slice(0, -1), game.fen || null, r.uci, best, game.you); fx.pw = (pw0.bad ? pw0.bad + ' ' : '') + (pw0.good ? bestSan + ': ' + pw0.good : ''); }   // 📐
       game.arrows = r.reply && (kind === 'blunder' || kind === 'mated') ? ['!' + r.reply] : null;
@@ -38053,18 +38249,40 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       hint = { from: fx.best.slice(0, 2), to: fx.best.slice(2, 4) }; fx.hinted = true; sel = null; targets = [];
       fx.say = '💡 Move the piece on the blue square to the other blue square!'; render();
     }
-    function cbox(t) { return '<span class="chs-cbox"><span class="chs-av" aria-hidden="true">🦉</span><span class="chs-ct">' + esc(t) + '</span></span>'; }
+    function deepBox(o) {   // 🔎 “Tell me more”: a deeper look at why the better move is better
+      var d = o && o.dargs; if (!d) return '';
+      return '<button type="button" class="btn slim ghost fvc-deepbtn" data-deep="' + (o === game.pr ? 'p' : 'fx') + '">' + (o.deepShow ? '🙈 Hide the deep look' : '🔎 Tell me more: why is ' + esc(d.bestSan) + ' better?') + '</button>' + (o.deepShow ? (o.deepHtml || '<p class="chs-why">🤔 Let me think about it…</p>') : '');
+    }
+    function deepToggle(which) {
+      var o = which === 'p' ? game.pr : game.pr && game.pr.fix; if (!o || !o.dargs) return;
+      o.deepShow = !o.deepShow;
+      if (o.deepShow && !o.deepHtml) {
+        var a = o.dargs, g = game, my = ++deepTok;
+        askAt(a.before, { review: [a.mine, a.best], threat: true, time: 600, fen: a.fen }, function (r1) {
+          if (my !== deepTok || game !== g) return;
+          askAt(a.before, { review: [a.best], time: 400, fen: a.fen }, function (r2) {
+            if (my !== deepTok || game !== g || !r1) return;
+            var pw = { bad: '', good: '' }; try { pw = posWhy(a.before, a.fen, a.mine, a.best, g.you); } catch (e) {}
+            o.deepHtml = window.fvCoach.deepHtml({ r1: r1, r2: r2 || {}, pcs: viewAt(a.before, a.fen).pieces(), who: botName(), pw: pw, mine: a.mine, best: a.best, mineSan: a.mineSan, bestSan: a.bestSan });
+            save(); renderTip();
+          });
+        });
+      }
+      renderTip();
+    }
+    var deepTok = 0;
+    function cbox(t) { return '<span class="chs-cbox"><span class="chs-av" aria-hidden="true">' + window.fvCoach.t().e + '</span><span class="chs-ct">' + esc(t) + '</span></span>'; }
     function practiceTip() {   // 🦉 Coach Hoot's box under the board
       var p = game.pr, fx = p.fix;
       if (p.state === 'oops' && fx.demo) return cbox(fx.demo.text) + '<button type="button" class="btn slim ghost chs-skip" id="chs-skipShow" data-skipshow="1">⏭️ Skip</button>';   // 🎬
-      if (p.state === 'oops') return cbox(fx.why + (game.arrows ? '\n👀 The red arrow shows what ' + botName() + ' would do.' : '') + (fx.pw ? '\n📐 ' + fx.pw : '') + (fx.cat && MEM[fx.cat] ? '\n' + memFor(fx.cat) : '')) +
+      if (p.state === 'oops') return cbox(fx.why + window.fvCoach.say('oops') + (game.arrows ? '\n👀 The red arrow shows what ' + botName() + ' would do.' : '') + (fx.pw ? '\n📐 ' + fx.pw : '') + (fx.cat && MEM[fx.cat] ? '\n' + memFor(fx.cat) : '')) +
         (fx.sb && fx.sb.reply ? '<button type="button" class="btn slim chs-demogo" id="chs-demoGo" data-demo="1">' + (fx.watched ? '🔁 Watch it again' : '▶ Watch what happens') + '</button>' : '') +
         (fx.best ? '<button type="button" class="btn slim ghost chs-demogo" id="chs-demoGood" data-demogood="1">' + (fx.watchedGood ? '🔁 Watch the bots again' : '🤖🆚🤖 Watch bots play the better move') + '</button>' : '') +
         '<button type="button" class="btn slim chs-fixgo" id="chs-fixGo" data-fix="1">↩️ Take it back and try again</button>' +
         (game.mode === 'bot' ? '<button type="button" class="btn slim ghost chs-keepgo" id="chs-keepGo" data-keep="1">▶ Keep my move and play on</button>' : '') +
         (fx.sb && fx.best ? '<button type="button" class="btn slim ghost chs-sbsgo" id="chs-sbsGo" data-sbs="1">' + (fx.show ? '🙈 Hide the better move' : '🔍 Show me: my move vs the better move') + '</button>' +
           (fx.show ? sbsHtml({ before: fx.sb.before, fen: fx.sb.fen, bad: fx.badUci, badSan: fx.bad, best: fx.best, bestSan: fx.bestSan, reply: fx.sb.reply, replySan: fx.sb.replySan, who: botName(), view: game.you }) +
-            '<p class="chs-why good"><b>Why ' + esc(fx.bestSan) + ' is better:</b> ' + esc(fx.sb.good) + '</p>' : '') : '');
+            '<p class="chs-why good"><b>Why ' + esc(fx.bestSan) + ' is better:</b> ' + esc(fx.sb.good) + '</p>' : '') : '') + deepBox(fx);
       if (fx && p.state && p.state !== 'check') return cbox(p.state === 'try' ? '🦉 Hmm, let’s see…' : fx.say);
       var a = game.after;
       if (a) {   // 🗺️ After the Opening: the plan's next step, or what to do about a surprise
@@ -38072,7 +38290,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         return (t ? cbox(t) : '') + '<span class="chs-watch">🗺️ After the ' + esc(OPEN[a.id].n) + (a.moves.length ? ' · plan ' + afterDid() + '/' + a.moves.length : '') + '</span>';
       }
       var hi = !game.moves.length || (game.moves.length === 1 && game.you === 'b') ? 'Hoo! I’m Coach Hoot. I’ll watch your moves. If you make a big mistake, we’ll stop and practice a better move!' : '';
-      return coachOpenTip() + (p.note || hi ? cbox(p.note || hi) : '') + '<span class="chs-watch">🦉 Coach Hoot is watching' + (p.open ? ' · ' + esc(p.open) : '') + '</span> · <button type="button" class="chs-link" data-guide="1">📖 How do the pieces move?</button> · <button type="button" class="chs-link" data-tipsgo="1">💡 Tips</button>';
+      return coachOpenTip() + (p.note || hi ? cbox(p.note || hi) : '') + (p.dargs && p.note ? deepBox(p) : '') + '<span class="chs-watch">🦉 Coach Hoot is watching' + (p.open ? ' · ' + esc(p.open) : '') + '</span> · <button type="button" class="chs-link" data-guide="1">📖 How do the pieces move?</button> · <button type="button" class="chs-link" data-tipsgo="1">💡 Tips</button> · <button type="button" class="chs-link" data-teach="1">🎓 Teacher</button>';
     }
     function practiceResume() {   // back to a practice game: pick up where Coach Hoot was
       var p = game.pr;
@@ -38213,7 +38431,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (k === 'missedmate') return 'miss';
       if (k === 'mated' || k === 'draw' || (k === 'blunder' && loss >= 300)) return r.bestCap && r.bestCap !== 'P' && !(r.replyCap && r.replyCap !== 'P') && k === 'blunder' ? 'miss' : 'blund';
       if (k === 'blunder' || (!done && loss >= 200)) return r.bestCap && r.bestCap !== 'P' && !(r.replyCap && r.replyCap !== 'P') ? 'miss' : 'mist';
-      if (k === 'inacc' || (!done && loss >= 90)) return 'inacc';
+      if (k === 'inacc' || (!done && loss >= window.fvCoach.lv().inacc)) return 'inacc';
       if (loss <= 25) {
         var s = sacOf(g, x.i, r.uci);
         x.sac = s;
@@ -38644,9 +38862,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       });
     }
     function coachBot() {   // 🦉 Coach Hoot as a bot: plays about as well as you do (and watches your moves)
-      var gm = goodMatch(), c = BOT.coach || (BOT.coach = {});
+      var gm = goodMatch(window.fvCoach.lv().elo), c = BOT.coach || (BOT.coach = {});
       for (var k in gm) if (gm.hasOwnProperty(k)) c[k] = gm[k];
-      c.id = 'coach'; c.e = '🦉'; c.n = 'Coach Hoot'; c.hue = '#e4a64a'; c.coach = 1; c.resign = false;
+      c.id = 'coach'; c.e = window.fvCoach.t().e; c.n = window.fvCoach.t().n; c.hue = window.fvCoach.t().hue; c.coach = 1; c.resign = false;
       c.d = 'Your chess coach! Plays about as well as you (like ' + gm.n + ', ' + gm.elo + '), and stops the game to help when you make a big mistake.';
       c.hi = 'Hoo! Let’s play! If you make a big mistake, I’ll show you why, and what to play instead.';
       c.win = 'Good game! Tap 🔍 Game Review to see what to practice.'; c.lose = 'Hoo hoo! You beat your coach! I’m so proud!';
@@ -38655,7 +38873,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function openCoach() {
       var b = coachBot(), side = S.lastPick || 'w';
       openCard(function (c) {
-        c.appendChild(mk('div', 'chs-big', '🦉'));
+        c.appendChild(mk('div', 'chs-big', window.fvCoach.t().e));
         c.appendChild(mk('h3', null, 'Play Coach Hoot'));
         c.appendChild(mk('p', null, 'Coach Hoot plays about as well as you do (' + b.elo + '). When you make a big mistake, the game stops: Coach Hoot shows WHY it’s a mistake, and you can see your move and the better move side by side. Then you try again! (Coach games don’t change your rating.)'));
         var seg = mk('div', 'chs-seg');
@@ -38665,6 +38883,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           seg.appendChild(bt);
         });
         c.appendChild(seg);
+        var tcb = mk('button', 'chs-link', '🎓 Change teacher or level'); tcb.type = 'button'; tcb.id = 'chs-coachTeach'; tcb.addEventListener('click', function () { window.fvCoach.openSettings({ openCard: openCard, mk: mk, closeCard: closeCard }, openCoach); }); c.appendChild(tcb);
         var go = mk('button', 'btn', '▶ Play Coach Hoot'); go.type = 'button'; go.id = 'chs-coachGo';
         go.addEventListener('click', function () { S.lastPick = side; closeCard(); coachBot(); newGame('bot', 'coach', side, true); });
         c.appendChild(go);
@@ -41283,9 +41502,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
 
     // ---- the bot list ----
     function beaten() { return CHESS_BOTS.filter(function (b) { return S.rec[b.id] && S.rec[b.id].w; }).length; }
-    function goodMatch() {
+    function goodMatch(off) {
       var best = null, bd = 1e9;
-      CHESS_BOTS.forEach(function (b) { var d = Math.abs(b.elo - S.rating); if (d < bd) { bd = d; best = b; } });
+      CHESS_BOTS.forEach(function (b) { var d = Math.abs(b.elo - (S.rating + (off || 0))); if (d < bd) { bd = d; best = b; } });
       return best;
     }
     function showMenu() {
@@ -41327,6 +41546,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       learn.addEventListener('click', function (e) { var b = e.target.closest('[data-learn]'); if (!b) return; if (b.getAttribute('data-learn') === 'after') showAfterList(); else if (b.getAttribute('data-learn') === 'sug') suggestCard(); else if (b.getAttribute('data-learn') === 'find') findCard(); else if (b.getAttribute('data-learn') === 'pos') posList(); else if (b.getAttribute('data-learn') === 'tips') tipsCard(); else if (b.getAttribute('data-learn') === 'pz') pzHub(); else if (b.getAttribute('data-learn') === 'train') trainStart(); else if (b.getAttribute('data-learn') === 'ahead') aheadList(); else if (b.getAttribute('data-learn') === 'mem') memMenu(); else if (b.getAttribute('data-learn') === 'dream') dreamCard(); else showLessons(b.getAttribute('data-learn')); });
       m.appendChild(learn);
       var prh = mk('div', 'chs-tier'); prh.innerHTML = '<h3>🎯 Practice</h3><small>Fix your mistakes 🦉</small>'; m.appendChild(prh);
+      var tcw = window.fvCoach.t(), tlv = window.fvCoach.lv(), tcb = mk('button', 'chs-friend chs-teach'); tcb.type = 'button'; tcb.id = 'chs-teachBtn';
+      tcb.innerHTML = '<span class="chs-av" style="--hue:' + tcw.hue + '">' + tcw.e + '</span><span><b>Teacher &amp; Level</b><small>' + esc(tcw.n) + ' · ' + tlv.e + ' ' + esc(tlv.n) + '. Tap to change your teacher or how strict they are.</small></span>';
+      tcb.addEventListener('click', function () { window.fvCoach.openSettings({ openCard: openCard, mk: mk, closeCard: closeCard }, showMenu); }); m.appendChild(tcb);
       var cbn = mk('button', 'chs-friend chs-coach'); cbn.type = 'button'; cbn.id = 'chs-coachBtn';
       cbn.innerHTML = '<span class="chs-av" style="--hue:#e4a64a">🦉</span><span><b>Play Coach Hoot</b><small>Your coach plays about as well as you. Make a mistake and you see WHY, plus your move and the better move side by side!</small></span>';
       cbn.addEventListener('click', openCoach); m.appendChild(cbn);
@@ -41456,6 +41678,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     function leave() { cancelThinking(); clearTimeout(finish.tm); clearTimeout(lessonTm); clearTimeout(fixTm); clearTimeout(flipTm); clearInterval(clockIv); pauseClock(); dropGhost(); down = null; closeCard(); if (game) save(); }
     window.registerHook('chess', enter, leave);
+    window.fvRep = window.fvRep || {}; window.fvRep.posWhy = function (b, fen, m, x, y) { try { return posWhy(b, fen, m, x, y); } catch (e) { return { bad: '', good: '' }; } };
     window.__chess = {   // for the tests
       state: function () { return game; }, saved: function () { return S; }, fen: function () { return G && G.fen(); },
       load: function (fen, you, botId) { cancelThinking(); closeCard(); game = { mode: botId ? 'bot' : 'friend', bot: botId || null, pick: you || 'w', you: botId ? you || 'w' : null, orient: you || 'w', moves: [], sans: [], hints: 0, undos: 0, over: null, rated: false, fen: fen }; G.load(fen); orient = game.orient; last = null; sel = null; targets = []; hint = null; save(); showGame(); },
