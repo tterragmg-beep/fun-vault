@@ -17899,7 +17899,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     '#chess .chs-botc{transition:transform .15s,box-shadow .15s}#chess .chs-botc:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.2)}' +
     '#chess .chs-friend{transition:transform .15s,box-shadow .15s}#chess .chs-friend:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.16)}' +
     '#chess .chs-lbtn{transition:transform .15s,box-shadow .15s}#chess .chs-lbtn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.18)}' +
-    '#chess .chs-crowns{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 10%,transparent)}';
+    '#chess .chs-learnchip{display:block;text-align:left;margin:8px 0;white-space:normal;line-height:1.35}#chess .chs-crowns{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 10%,transparent)}';
   document.head.appendChild(st);
 })();
 /*POLISH-END*/
@@ -37731,7 +37731,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         if (game.practice) practiceSummary(c);   // 🎯 the mistakes you fixed, and what to practice next
         if (game.copen && OPEN[game.copen]) { var cl = mk('button', 'btn ghost', '📖 Learn the ' + OPEN[game.copen].n + ' (Coach’s tip)'); cl.type = 'button'; cl.id = 'chs-coachLearn'; cl.addEventListener('click', function () { var id = game.copen; closeCard(); startLesson('op', id); }); c.appendChild(cl); }
         reviewBtn(c);   // 🔍
-        var again = mk('button', 'btn', game.mode === 'friend' ? '🔁 Rematch (switch colors)' : game.after ? '🔁 Same opening again' : game.practice ? '🔁 Practice again' : '🔁 Play again'); again.type = 'button'; again.id = 'chs-again'; again.addEventListener('click', function () { closeCard(); rematch(); }); c.appendChild(again);
+        var again = mk('button', 'btn', game.mode === 'friend' ? '🔁 Rematch (switch colors)' : game.after ? '🔁 Same opening again' : game.practice ? '🔁 Practice again' : '🔁 Play again'); again.type = 'button'; again.id = 'chs-again';
+        var owed = game.learn && game.pr ? game.pr.mist.filter(function (mid) { var mm = mistById(mid); return mm && !mm.n; }) : [];   // 🎓 Learn mode: fix what you got wrong BEFORE the next game
+        if (owed.length) again.textContent = '🔒 Fix your ' + (owed.length === 1 ? 'mistake' : owed.length + ' mistakes') + ' first (then play again)';
+        again.addEventListener('click', function () { closeCard(); if (owed.length) { startDrill(owed); return; } rematch(); }); c.appendChild(again);
         var row = mk('div', 'chs-row');
         var pk = mk('button', 'btn ghost', game.mode === 'friend' ? '♟️ Menu' : game.practice ? '🎯 Practice' : '🤖 Bots'); pk.type = 'button'; pk.addEventListener('click', function () { closeCard(); showMenu(); });
         var look = mk('button', 'btn ghost', '👀 See board'); look.type = 'button'; look.addEventListener('click', closeCard);
@@ -37744,7 +37747,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (game && game.mode === 'friend') { var nm = game.names || ['Player 1', 'Player 2']; newDuel([nm[1], nm[0]], game.clock ? game.clock.base / 60000 : 0, !!game.flip); return; }   // 1v1: switch colors
       if (game && game.after && OPEN[game.after.id]) { startAfter(game.after.id, game.bot, game.after.r); return; }   // 🗺️ the same opening again
       if (game && game.vr) { var V0 = game.vr; startVariant(V0.id, game.bot, game.pick, V0.opt); return; }   // 🎲 the same mode again
-      if (game) newGame(game.mode, game.bot, game.pick, game.practice, null, null, game.tc);   // (⏱️ the same clock)
+      if (game) { var wasLearn = !!game.learn; newGame(game.mode, game.bot, game.pick, game.practice, null, null, game.tc); if (wasLearn && game) { game.learn = true; save(); } }   // (⏱️ the same clock)
     }
 
     // ---- buttons under the board ----
@@ -38626,7 +38629,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       askAt(before, { review: [x.uci].concat(lm), time: 700 }, function (r) {
         if (my !== token || !game || game.pr !== p || p.state !== 'check') return;
         p.state = null;
-        var kind = judge(r, was === 'surprise' ? 150 : 0), les = null, ok = null, best = r && r.best, bestSan = r && r.bestSan, lt = '';
+        var kind = judge(r, was === 'surprise' ? 150 : game.learn ? 100 : 0), les = null, ok = null, best = r && r.best, bestSan = r && r.bestSan, lt = '';
         if (r && lm.length && own >= 1) {   // 📖 you were playing an opening from your lessons… and left it
           var bi = 1;
           for (var i = 2; i < r.scores.length; i++) if (r.scores[i] != null && (r.scores[bi] == null || r.scores[i] > r.scores[bi])) bi = i;
@@ -42113,8 +42116,13 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         });
         c.appendChild(seg2);
         if (b.fast) c.appendChild(mk('p', 'chs-lnote', '⚡ Tip: pick ⚡ Bullet to play him at his favorite speed!'));
+        var learnKey = b.rp ? 'learnRp' : 'learnBot', learn = S[learnKey] != null ? !!S[learnKey] : !!b.rp;   // 🎓 Learn mode: the game stops when you slip, and you must fix it (on for the Real Players)
+        var lc = mk('button', 'chs-dchip chs-learnchip' + (learn ? ' on' : ''), ''); lc.type = 'button'; lc.id = 'chs-learnChip';
+        var lcText = function () { lc.className = 'chs-dchip chs-learnchip' + (learn ? ' on' : ''); lc.textContent = learn ? '🎓 Learn mode ON: the game stops when you blunder, you see why, and you must find the better move. (Rating doesn’t change.)' : '🎓 Learn mode OFF: a normal game that counts for your rating.'; };
+        lcText(); lc.addEventListener('click', function () { learn = !learn; S[learnKey] = learn; save(); lcText(); });
+        c.appendChild(lc);
         var go = mk('button', 'btn', '▶ Play ' + b.n); go.type = 'button'; go.id = 'chs-go';
-        go.addEventListener('click', function () { S.lastPick = side; S.tc = tc; closeCard(); newGame('bot', id, side, false, null, null, tc); });
+        go.addEventListener('click', function () { S.lastPick = side; S.tc = tc; closeCard(); newGame('bot', id, side, learn, null, null, tc); if (learn && game) { game.learn = true; save(); } });
         c.appendChild(go);
         var no = mk('button', 'btn ghost', 'Back'); no.type = 'button'; no.addEventListener('click', closeCard); c.appendChild(no);
       });
@@ -42166,6 +42174,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     window.fvRep = window.fvRep || {}; window.fvRep.posWhy = function (b, fen, m, x, y) { try { return posWhy(b, fen, m, x, y); } catch (e) { return { bad: '', good: '' }; } };
     window.__chess = {   // for the tests
       newGame: function () { return newGame.apply(null, arguments); },
+      finish: function () { return finish.apply(null, arguments); },
       state: function () { return game; }, saved: function () { return S; }, fen: function () { return G && G.fen(); },
       load: function (fen, you, botId) { cancelThinking(); closeCard(); game = { mode: botId ? 'bot' : 'friend', bot: botId || null, pick: you || 'w', you: botId ? you || 'w' : null, orient: you || 'w', moves: [], sans: [], hints: 0, undos: 0, over: null, rated: false, fen: fen }; G.load(fen); orient = game.orient; last = null; sel = null; targets = []; hint = null; save(); showGame(); },
       bots: CHESS_BOTS, book: CHESS_BOOK, engine: function () { return G; }, worker: function () { return worker; },
