@@ -16240,7 +16240,7 @@
   function rng(str) { var a = 2166136261; for (var i = 0; i < str.length; i++) { a ^= str.charCodeAt(i); a = Math.imul(a, 16777619); } a >>>= 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   var cache = {};
   // every bot has favourites: one it plays most games, one it plays sometimes, one it only plays now and then
-  var FIX = { stockfish: { w: [], e4: ['fishingpole'], d4: [] }, fisherman: { w: [], e4: ['fishingpole'], d4: [] } };   // 🎣 the fish bots love the Fishing Pole Gambit
+  var FIX = { champ: { w: ['ruy', 'catalan', 'english', 'italian', 'scotch', 'vienna', 'london', 'bird'], e4: ['sicilian', 'caro', 'petrov', 'french', 'najdorf', 'philidor', 'pirc', 'scandi'], d4: ['qgd', 'slav', 'kid', 'qga', 'dutch', 'albin', 'englund', 'budapest'] }, stockfish: { w: [], e4: ['fishingpole'], d4: [] }, fisherman: { w: [], e4: ['fishingpole'], d4: [] } };   // 🎣 the fish bots love the Fishing Pole Gambit
   function pets(bot) {
     if (FIX[bot.id]) return FIX[bot.id];
     if (cache[bot.id]) return cache[bot.id];
@@ -16250,9 +16250,31 @@
     return (cache[bot.id] = { w: take(function (r) { return r.side === 'w'; }, k), e4: take(function (r) { return r.side === 'b' && r.vs === 'e4'; }, k), d4: take(function (r) { return r.side === 'b' && r.vs === 'd4'; }, k) });
   }
   function choose(list) { if (!list || !list.length) return '-'; var p = Math.random(), acc = 0, share = 0.55; for (var i = 0; i < list.length - 1; i++) { acc += share; if (p < acc) return list[i]; share *= 0.5; } return list[list.length - 1]; }   // its main one most games, each next one about half as often
+  // 👽 Xylo knows EVERY Alien Gambit and Martian Gambit: as White it plays 1.e4, and when Black walks into one it follows the right lesson line, move by move
+  var ALIEN = ['alien', 'alienq', 'alienpawn', 'alienknight', 'martian'], AL = null;
+  function alienSeqs() {
+    if (AL) return AL;
+    var C = window.__chess; if (!C || !C.openings) return [];
+    var out = [];
+    C.openings.forEach(function (o) {
+      if (ALIEN.indexOf(o.id) < 0) return;
+      var main = o.line.map(function (m) { return m[0]; });
+      out.push(main);
+      (o.alts || []).forEach(function (a) { out.push(main.slice(0, a.at).concat(a.line.map(function (m) { return m[0]; }))); });
+    });
+    return (AL = out);
+  }
+  function alienMove(game, G) {
+    var n = game.moves.length; if (n % 2) return null;
+    var seqs = alienSeqs().filter(function (s) { if (s.length <= n) return false; for (var i = 0; i < n; i++) if (s[i] !== game.moves[i]) return false; return true; });
+    if (!seqs.length) return null;
+    var u = seqs[Math.floor(Math.random() * seqs.length)][n];
+    return G.sanOf(u) ? u : null;
+  }
   function move(bot, game, G) {
     if (!bot || (bot.sf && !FIX[bot.id]) || game.fen || game.mode !== 'bot') return null;
     var n = game.moves.length, side = game.you === 'w' ? 'b' : 'w';
+    if (bot.id === 'xylo' && side === 'w') { var am = alienMove(game, G); if (am) return am; }
     if (!game.rep) {
       var P = pets(bot);
       if (side === 'w' && n === 0) game.rep = choose(P.w);
@@ -17381,7 +17403,19 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     { id: 'robo', e: '🤖', n: 'Robo-Coach', hue: '#3b82f6', cry: 'BEEP', d: 'Loves numbers. Counts points and scores.', hi: 'BEEP BOOP! Robo-Coach online. I will calculate every move!',
       oops: ['ERROR FOUND. Let’s patch the bug!', 'BEEP! That move lost points. Recalculating…'], praise: ['BEEP BOOP! Great move detected!', 'Calculation complete: nice job!'], deep: ['Tip: count the points of every trade (P1 N3 B3 R5 Q9).'] },
     { id: 'lion', e: '🦁', n: 'Coach Leo', hue: '#eab308', cry: 'ROAR', d: 'Pumped up! Big cheers and big energy.', hi: 'ROAR! I’m Coach Leo! Let’s go, champion!',
-      oops: ['Shake it off, champ! Winners fix their mistakes!', 'You’ve got this! One better move and you’re back!'], praise: ['ROAR! That was AWESOME!', 'Champion move!'], deep: ['Next time you’ll nail it, champ!'] }
+      oops: ['Shake it off, champ! Winners fix their mistakes!', 'You’ve got this! One better move and you’re back!'], praise: ['ROAR! That was AWESOME!', 'Champion move!'], deep: ['Next time you’ll nail it, champ!'] },
+    { id: 'magnus', e: '🐐', n: 'Coach Magnus', hue: '#e0b84a', cry: 'Patience', d: 'The calm champion. Small advantages, patient plans, great endgames.', hi: 'Patience. I’m Coach Magnus. Let’s squeeze a tiny edge out of every position.',
+      oops: ['A small slip. Champions fix them quietly.', 'It happens. Let’s find the move that keeps things solid.'], praise: ['Precise. Very precise.', 'Quiet, strong, and correct. Nice.'], deep: ['Champion habit: when nothing is happening, improve your worst piece.'] },
+    { id: 'xylo', e: '👽', n: 'Coach Xylo', hue: '#a3e635', cry: 'Greetings', d: 'An alien from a satellite. Knows every Alien and Martian Gambit.', hi: 'Greetings, Earthling! I’m Coach Xylo. I will teach you out-of-this-world chess!',
+      oops: ['Earthling error detected! Let’s beam it away.', 'Bzzzt! Wrong planet. Try again!'], praise: ['Out of this world!', 'Your move has landed perfectly, Earthling!'], deep: ['Alien tip: before you move, check every piece of theirs that is looking at your pieces.'] },
+    { id: 'rookula', e: '🧛', n: 'Coach Rookula', hue: '#b91c1c', cry: 'Mwahaha', d: 'A spooky count who loves rooks and sneaky attacks.', hi: 'Mwahaha! I’m Coach Rookula. Rooks are my favorite. Let’s hunt!',
+      oops: ['A bite! Your piece was in danger. Mwahaha… I mean, oops!', 'Careful, my dear. Protect your pieces.'], praise: ['Delicious move!', 'Mwahaha! Even I am impressed.'], deep: ['Count’s secret: put your rooks on open files, where the action is.'] },
+    { id: 'plank', e: '🏴‍☠️', n: 'Captain Plank', hue: '#0ea5e9', cry: 'Arr', d: 'A pirate captain. Treasure hunts, captures and bold plans.', hi: 'Arr! I’m Captain Plank. Let’s sail for treasure (and checkmate)!',
+      oops: ['Arr! Ye left a piece unguarded, matey.', 'Shiver me timbers! Let’s try a safer course.'], praise: ['Arr! Fine sailing, matey!', 'That move be pure treasure!'], deep: ['Pirate rule: never leave treasure (your pieces) without a guard.'] },
+    { id: 'vera', e: '👸', n: 'Queen Vera', hue: '#ec4899', cry: 'Darling', d: 'Royal and sharp. Loves smart attacks and a strong queen.', hi: 'Darling, I’m Queen Vera. Let’s play like royalty.',
+      oops: ['A royal blunder, darling. We fix it with grace.', 'Not quite. Your queen deserves better!'], praise: ['Royally done!', 'A move fit for a queen.'], deep: ['Royal advice: don’t bring your queen out too early. Let the little ones go first.'] },
+    { id: 'oracle', e: '🔮', n: 'The Oracle', hue: '#9b7bff', cry: 'I foresee', d: 'Mysterious. Sees what your opponent is planning.', hi: 'I foresee… that you will play well. I am The Oracle.',
+      oops: ['I foresaw this mistake. Let me show you the future.', 'The crystal ball says: a better move exists.'], praise: ['Just as I foresaw!', 'The future looks bright.'], deep: ['Oracle’s vision: always ask what your opponent wants to do next.'] }
   ];
   var LEVELS = [
     { id: 'gentle', e: '🐣', n: 'Gentle', d: 'Only stops you for really big blunders. The coach plays easier.', blunder: 320, fix: 160, inacc: 140, great: 55, good: 200, elo: -250 },
@@ -17562,7 +17596,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   var POP = {};
   ('italian:8:-.4,ruy:8:.5,scotch:5:.2,qgambit:8:.3,london:9:-1.2,hippoatk:1:-1.5,vienna:4:-.2,english:6:1,kia:4:.5,stonewall:3:-.6,colle:4:-.6,torre:3:0,jobava:3:0,catalan:4:1.5,fourknights:4:-.2,bishops:4:-.4,trompowsky:3:0,rossolimo:5:.2,alapin:4:.2,advfrench:4:0,advcaro:4:0,ponziani:2:-.6,reti:5:1,bird:2:-.4,ruyexch:3:.4,larsen:2:.3,veresov:2:-.2,panov:4:0,' +
    'sicilian:9:.5,dragon:4:0,french:6:.2,caro:7:.3,scandi:5:-.8,alekhine:2:0,kid:5:.5,grunfeld:3:1.2,hippo:1:-1.5,modern:3:.2,lion:2:-.2,qgd:6:.5,slav:6:.4,nimzo:6:1,dutch:3:.2,pirc:4:0,petrov:4:.4,berlin:4:1.2,qid:3:1,benoni:2:.6,accel:3:.5,twoknights:5:-.8,qga:5:0,semislav:4:1,sveshnikov:3:1.2,bogo:2:.5,taimanov:3:.8,philidor:3:-.5,tarrasch:2:.3,vsenglish:4:0,vsreti:3:.2,vslondon:3:-.2,najdorf:6:1.3,' +
-   'scholar:4:-3,friedliver:4:-1.6,kingsgambit:3:-.8,evans:3:-.3,danish:3:-1.2,morra:3:.1,halloween:2:-1.2,legal:3:-1.8,scotchgambit:2:-.2,bdg:3:-.6,stafford:3:-1.6,englund:3:-1.6,shilling:2:-2.2,fishing:1:-1.5,budapest:2:-.2,albin:2:-.2,alien:1:-2,alienq:1:-2,alienpawn:1:-2,alienknight:1:-2,martian:1:-2,viennagambit:2:.2,urusov:1:0,maxlange:1:-.5,grandprix:3:0,latvian:2:-1.6,benko:3:1,marshall:2:1.6,schliemann:2:0,bishopsgambit:2:-.3,staunton:2:-.5,austrian:3:.2,fourpawns:2:.6,milnerbarry:2:.3,fantasy:2:-.3,traxler:2:-.6,falkbeer:2:-.2,winawer:4:.8,leningrad:3:1,chigorin:2:.4,scandibg4:2:-.8,goring:2:0,wing:2:0,blumenfeld:2:.4,scandigambit:2:-1,stopscholar:5:-.8')
+   'scholar:4:-3,friedliver:4:-1.6,kingsgambit:3:-.8,evans:3:-.3,danish:3:-1.2,morra:3:.1,halloween:2:-1.2,legal:3:-1.8,scotchgambit:2:-.2,bdg:3:-.6,stafford:3:-1.6,englund:3:-1.6,shilling:2:-2.2,fishing:1:-1.5,budapest:2:-.2,albin:2:-.2,alien:1:-2,alienq:1:-2,alienpawn:1:-2,alienknight:1:-2,martian:1:-2,viennagambit:2:.2,urusov:1:0,maxlange:1:-.5,grandprix:3:0,latvian:2:-1.6,benko:3:1,marshall:2:1.6,schliemann:2:0,bishopsgambit:2:-.3,staunton:2:-.5,austrian:3:.2,fourpawns:2:.6,milnerbarry:2:.3,fantasy:2:-.3,traxler:2:-.6,falkbeer:2:-.2,winawer:4:.8,leningrad:3:1,chigorin:2:.4,scandibg4:2:-.8,goring:2:0,wing:2:0,blumenfeld:2:.4,scandigambit:2:-1,stopscholar:5:-.8,bongcloud:.3:-2,blackbong:.2:-2,grob:.6:-1,durkin:.4:-1,desprez:.3:-1.5,orangutan:.5:-.5,cow:.4:-.5,foolsmate:.1:-3')
     .split(',').forEach(function (s) { var a = s.split(':'); POP[a[0]] = [+a[1], +a[2]]; });
 
   // ---- the opening tree: every position in our opening lessons, and which opening wants which move there ----
@@ -17613,7 +17647,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var elo = bot.elo, d = clamp((elo - 300) / 80, 0, 30) + (Math.random() * 4 - 2);
     return { depth: Math.max(0, Math.round(d)), follow: elo >= 1200 ? 1 : Math.max(.55, .6 + (elo - 300) / 2250) };
   }
-  function use(bot, game) { return !!bot && !!game && game.mode === 'bot' && on() && !bot.sf && bot.id !== 'kaos' && !game.pw; }
+  var CHARACTER = { xylo: 1, champ: 1 };   // 👽🐐 bots with their own openings (Xylo's alien gambits, Magnus’s repertoire): real-player mode leaves them alone
+  function use(bot, game) { return !!bot && !!game && game.mode === 'bot' && on() && !bot.sf && !CHARACTER[bot.id] && bot.id !== 'kaos' && !game.pw; }
   function book(bot, game, G) {   // a move from the opening, or null (= think for itself); undefined = not used here
     if (!use(bot, game) || bot.book === 0 || game.fen || game.vr) return undefined;
     var n = game.moves.length, hb = game.hb || (game.hb = start(bot));
@@ -17626,6 +17661,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
   function skipPet(bot, game) {   // real-player mode: a bot plays its pet opening in only some games (the rest follow what real players pick)
     if (!use(bot, game) || bot.book === 0 || game.fen || game.vr) return false;
+    if (bot.id === 'xylo') return false;   // 👽 Xylo always plays its Alien Gambits
     if (game.hpet === undefined) game.hpet = Math.random() < (bot.elo < 700 ? .5 : bot.elo < 1600 ? .35 : .25);
     return !game.hpet;
   }
@@ -17634,6 +17670,91 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   window.fvHuman = { on: on, setOn: setOn, use: use, skipPet: skipPet, book: book, moves: moves, choices: choices, tree: build, pop: POP };
 })();
 /*HUMAN-END*/
+
+/*CROWN-START*/
+(function () {   // 👑 the crowns row under the board
+  var st = document.createElement('style'); st.id = 'fv-crown-css';
+  st.textContent = '.chs-crowns{display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0 2px}.chs-crowns[hidden]{display:none}.chs-crown{font-size:1.5rem;transition:all .3s}.chs-crown.off{filter:grayscale(1);opacity:.25;transform:scale(.85)}.chs-crown.lose{animation:chsCrownLose .9s}@keyframes chsCrownLose{0%{filter:none;opacity:1;transform:scale(1.6) rotate(-18deg)}100%{filter:grayscale(1);opacity:.25;transform:scale(.85)}}.chs-cwl{font-size:.8rem;opacity:.7;margin-right:4px}.chs-crowns small{opacity:.7;margin-left:8px;font-size:.78rem}.chs-crowned{text-align:center}.chs-crowned .chs-crown{font-size:1.9rem}';
+  document.head.appendChild(st);
+})();
+/*CROWN-END*/
+
+/*TRAIN-START*/
+(function () {   // 🏆 Pro Training Plan + 🏁 Endgame Gym
+  var KEY = 'funvault-protrain';
+  var ENDS = [
+    { id: 'kq', e: '👸', n: 'King + Queen vs King', fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', goal: 'Checkmate!', tip: 'Build a box with your queen, walk your king up to help, and ALWAYS check you are not stalemating them.' },
+    { id: 'kr', e: '🏰', n: 'King + Rook vs King', fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1', goal: 'Checkmate!', tip: 'Use the rook to cut the king off, then bring your king close. Mate comes on the edge of the board.' },
+    { id: 'rr', e: '🪜', n: 'Two Rooks: the Ladder Mate', fen: '8/8/4k3/8/8/8/8/R3K2R w - - 0 1', goal: 'Checkmate!', tip: 'One rook checks, the other steps one row higher. Climb the ladder to the edge, like stairs.' },
+    { id: 'bb', e: '⛪', n: 'Two Bishops vs King', fen: '8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1', goal: 'Checkmate!', tip: 'Put the bishops side by side on neighboring diagonals to make a wall, then push the king to a corner.' },
+    { id: 'kp', e: '♟️', n: 'King + Pawn: Win by Promoting', fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1', goal: 'Promote your pawn and win!', tip: 'Keep your king IN FRONT of your pawn. When the kings face each other, the one NOT to move has the opposition.' },
+    { id: 'lu', e: '🌉', n: 'Lucena: the Bridge', fen: '1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1', goal: 'Promote and win!', tip: 'The most famous rook endgame. Build a “bridge”: slide your rook to the 4th row, then use it to shield your king from checks.' }
+  ];
+  var PLAN = [
+    { id: 't', e: '🧩', n: 'Tactics: a few puzzles every day', why: 'Coaches say seeing tactics fast (forks, pins, free pieces) wins more games than anything else when you are learning.', go: '#chs-trainBtn' },
+    { id: 'm', e: '🔍', n: 'Fix a mistake from your games', why: 'Pros say look at the games you LOST. Finding why you lost, and fixing it, teaches more than a win.', go: '#chs-mistBtn' },
+    { id: 'e', e: '🏁', n: 'One endgame drill', why: 'Endgames come up in every game. Knowing a few basic ones makes you calm when pieces come off.', go: 'ends' },
+    { id: 'o', e: '📖', n: 'Learn or review one opening', why: 'Know a few ideas in one opening you really play, not lots of memorized moves.', go: '[data-learn="op"]' },
+    { id: 'k', e: '🧠', n: 'Think Like a Pro', why: 'Slow down: look at what they threaten, list your moves, then check the safest one before you play.', go: '#chs-thinkBtn' },
+    { id: 'v', e: '📍', n: 'Square Memory (see the board in your head)', why: 'Knowing every square by heart makes it easier to read moves, plan ahead, and even play blindfold.', go: '#chs-memBtn' },
+    { id: 's', e: '🐢', n: 'Play one slow, careful game', why: 'Pros recommend longer games to practice thinking, then reviewing them afterwards.', go: '#chs-pracBtn' }
+  ];
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function load() { var o; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o || {}; if (!o.days) o.days = {}; return o; }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function streak(o) {   // days in a row (ending today or yesterday) with 3 or more things ticked
+    var n = 0, d = new Date(), t0 = true;
+    for (var i = 0; i < 400; i++) {
+      var k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), c = o.days[k] ? Object.keys(o.days[k]).length : 0;
+      if (c >= 3) n++; else if (!(t0)) break;
+      t0 = false; d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function botFor(H) { var b = H.bots.filter(function (x) { return !x.sf && x.elo >= 1000; })[0] || H.bots[H.bots.length >> 1]; return b.id; }
+  function endgames(H) {
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      c.appendChild(H.mk('div', 'chs-big', '🏁'));
+      c.appendChild(H.mk('h3', null, 'Endgame Gym'));
+      c.appendChild(H.mk('p', null, 'Pros say: learn the basic endgames. Each one starts with just a few pieces. You are White, and the bot defends!'));
+      ENDS.forEach(function (x) {
+        var b = H.mk('button', 'chs-friend', ''); b.type = 'button'; b.setAttribute('data-end', x.id);
+        b.innerHTML = '<span class="chs-av" style="--hue:#ef4444">' + x.e + '</span><span><b>' + esc(x.n) + '</b><small>🎯 ' + esc(x.goal) + ' · ' + esc(x.tip) + '</small></span>';
+        b.addEventListener('click', function () { H.start(x.fen, 'w', botFor(H)); });
+        c.appendChild(b);
+      });
+      var back = H.mk('button', 'btn ghost', 'Back'); back.type = 'button'; back.addEventListener('click', function () { plan(H); }); c.appendChild(back);
+    });
+  }
+  function plan(H) {
+    var o = load(), t = today(), done = o.days[t] || {};
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      c.appendChild(H.mk('div', 'chs-big', '🏆'));
+      c.appendChild(H.mk('h3', null, 'Pro Training Plan'));
+      c.appendChild(H.mk('p', null, 'Strong players and coaches often give the same advice. Do a little of each, a little every day. Tick 3 or more today to keep your streak 🔥'));
+      var cnt = Object.keys(done).length;
+      c.appendChild(H.mk('p', 'fvx-thn', '🔥 Streak: ' + streak(o) + (streak(o) === 1 ? ' day' : ' days') + ' · Today: ' + cnt + ' of ' + PLAN.length + ' done'));
+      PLAN.forEach(function (x) {
+        var row = H.mk('div', 'fvx-plan' + (done[x.id] ? ' done' : ''), '');
+        row.innerHTML = '<button type="button" class="fvx-tick" data-tick="' + x.id + '" aria-label="Tick ' + esc(x.n) + '">' + (done[x.id] ? '✅' : '⬜') + '</button><span><b>' + x.e + ' ' + esc(x.n) + '</b><small>' + esc(x.why) + '</small></span><button type="button" class="btn slim" data-go="' + x.id + '">Go</button>';
+        row.querySelector('[data-tick]').addEventListener('click', function () { var q = load(); q.days[t] = q.days[t] || {}; if (q.days[t][x.id]) delete q.days[t][x.id]; else q.days[t][x.id] = 1; save(q); plan(H); });
+        row.querySelector('[data-go]').addEventListener('click', function () { if (x.go === 'ends') { endgames(H); return; } H.open(x.go); });
+        c.appendChild(row);
+      });
+      var en = H.mk('button', 'btn', '🏁 Open the Endgame Gym'); en.type = 'button'; en.id = 'chs-endBtn'; en.addEventListener('click', function () { endgames(H); }); c.appendChild(en);
+      var no = H.mk('button', 'btn ghost', 'Close'); no.type = 'button'; no.addEventListener('click', H.closeCard); c.appendChild(no);
+    });
+  }
+  window.fvTrain = { hub: plan, endgames: endgames, ends: ENDS, plan: PLAN };
+  var st = document.createElement('style'); st.id = 'fv-train-css';
+  st.textContent = '.fvx-plan{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 7px;background:var(--panel-2)}.fvx-plan.done{opacity:.7}.fvx-plan>span{flex:1;display:grid;gap:2px}.fvx-plan small{color:var(--muted);font-size:.8rem}.fvx-tick{font-size:1.4rem;background:none;border:0;cursor:pointer;padding:0 2px}' +
+    '.chs-tool.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 24%,var(--panel))}.chs-board.drawing{outline:3px dashed #f59e0b;outline-offset:2px}.chs-board{-webkit-touch-callout:none}.chs-arrows[data-mine]{color:rgba(245,158,11,.88)}.chs-sq.umk::after{content:"";position:absolute;inset:3px;border:3px solid rgba(245,158,11,.9);border-radius:50%;pointer-events:none}';
+  document.head.appendChild(st);
+})();
+/*TRAIN-END*/
   </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
@@ -17715,10 +17836,12 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         <button class="btn slim" id="chs-rematch" type="button">🔁 Play again</button>
         <button class="btn slim ghost" id="chs-pick" type="button">🤖 Pick a bot</button>
       </div>
+      <div class="chs-crowns" id="chs-crowns" hidden></div>
       <div class="chs-tools" id="chs-tools">
         <button class="chs-tool" id="chs-hint" type="button"><span>💡</span>Hint</button>
         <button class="chs-tool" id="chs-undo" type="button"><span>↩️</span>Undo</button>
         <button class="chs-tool" id="chs-restart" type="button" hidden><span>🔁</span>Restart</button>
+        <button class="chs-tool" id="chs-arrowBtn" type="button" title="Draw arrows on the board (on a computer you can also right-click and drag)"><span>✏️</span>Arrows</button>
         <button class="chs-tool" id="chs-flip" type="button"><span>🔄</span>Flip</button>
         <button class="chs-tool" id="chs-beat" type="button" hidden><span>🛡️</span>Beat it</button>
         <button class="chs-tool" id="chs-draw" type="button"><span>🤝</span>Draw</button>
@@ -33708,7 +33831,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 'oracle', e: '🔮', n: 'The Oracle', elo: 2500, hue: '#9b7bff', d: 'A calm defender. Sees your plans before you even think of them.', book: 1, resign: true,
         hi: 'I already know your next move…', win: 'Just as I foresaw.', lose: 'I did not see THAT coming!',
         s: { time: 1500 } },
-      { id: 'xylo', e: '👽', n: 'Xylo', elo: 2600, hue: '#a3e635', d: 'Learned chess from a satellite. Plays out-of-this-world moves.', book: 1, resign: true,
+      { id: 'xylo', e: '👽', n: 'Xylo', elo: 2600, hue: '#a3e635', d: 'Learned chess from a satellite. Plays out-of-this-world moves. Knows every 👽 Alien Gambit and 🛸 Martian Gambit!', book: 1, resign: true,
         hi: 'Greetings, Earthling. Prepare for chess.', win: 'Earth chess: conquered.', lose: 'Earthling… you are worthy.',
         s: { time: 1800, attack: 10 } },
       { id: 'twister', e: '🌪️', n: 'Twister', elo: 2700, hue: '#7fd1c7', d: 'Turns every game into a wild storm of sacrifices and attacks.', book: 1, resign: true,
@@ -33720,7 +33843,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 'bulletking', e: '⚡', n: 'The Bullet King', elo: 2850, hue: '#38bdf8', fast: 1, d: 'Inspired by the speed-chess streamers. Plays lightning fast, attacks like crazy, and LOVES ⚡ bullet. Try him with a clock!', book: 1, resign: true,
         hi: 'Bullet? LET’S GOOO!', win: 'Too fast! Gotta be quicker than that!', lose: 'Okay okay… you’re actually really good!',
         s: { time: 1400, attack: 12 } },
-      { id: 'champ', e: '🐐', n: 'The Champion', elo: 2900, hue: '#e0b84a', d: 'Inspired by the world champions. Calm, patient, and squeezes every tiny advantage until you crack. Amazing in the endgame.', book: 1, resign: true,
+      { id: 'champ', e: '🐐', n: 'Magnus', elo: 2900, hue: '#e0b84a', d: 'Inspired by the world champion Magnus Carlsen. Calm, patient, and squeezes every tiny advantage until you crack. Amazing in the endgame.', book: 1, resign: true,
         hi: 'Let’s play a long, careful game.', win: 'A tiny edge was all I needed.', lose: 'That was world-champion chess. Respect!',
         s: { time: 3200 } },
       { id: 'void', e: '🌌', n: 'The Void', elo: 3000, hue: '#7c6cff', d: 'Nobody has ever beaten it. Can you?', book: 1, resign: true,
@@ -36326,7 +36449,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         ["b1c3", "White develops."],
         ["f8c5", "Your bishop aims at f2."],
         ["f1e2", "White gets ready to castle."],
-        ["e8g8", "Castle. You’re safe and ready to attack."]] }
+        ["e8g8", "Castle. You’re safe and ready to attack."]] },
+      {"id": "bongcloud", "e": "🤡", "n": "“Bongcloud Attack” (joke!)", "side": "w", "deadly": 1, "joke": 1, "d": "🤡 JOKE OPENING: just for laughs! On move 2 your KING strolls out into the middle. It looks silly because it IS silly.", "plan": [["It’s a joke! Kings belong tucked away safe. Never try this in a serious game.", ""], ["If Black fights for the center, your king is in trouble. You can’t castle anymore!", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["e2e4", "Pawn to e4. So far, so normal."], ["e7e5", "Black copies you."], ["e1e2", "🤡 THE BONGCLOUD! Your king steps out to e2. Everybody laughs. (Please don’t do this in a real game!)"], ["e8e7", "Black does the SAME silly thing! Two kings in the middle."], ["e2f3", "Your king keeps walking. It’s a parade!"], ["e7f6", "Black’s king follows. Funniest game ever."]], "alts": [{"at": 3, "line": [["d7d5", "Black doesn’t laugh. Black fights for the center and your king feels the heat!"], ["e4d5", "You take the pawn."], ["d8d5", "Black’s queen takes back and hits g2 right away. Your king can’t castle, so ouch!"], ["g1f3", "Knight to f3 blocks the attack. Now you have to play carefully. This is why it’s only a joke!"]]}]},
+      {"id": "blackbong", "e": "🤡", "n": "“Black Bongcloud” (joke!)", "side": "b", "deadly": 1, "joke": 1, "d": "🤡 JOKE OPENING: Black copies the king walk! You’ll see why this is only a joke: White just eats a free pawn.", "plan": [["It’s a joke! Never leave your pawn hanging so your king can go for a walk.", ""], ["Protect e5 with Nc6, THEN castle. Easy.", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["e2e4", "White plays e4."], ["e7e5", "You copy."], ["g1f3", "White attacks your e5 pawn."], ["e8e7", "🤡 THE BLACK BONGCLOUD! Your king walks out and forgets the pawn. Silly!"], ["f3e5", "White grabs the free pawn. That’s what happens!"], ["d7d6", "You kick the knight… but you’re already a pawn down."], ["e5f3", "The knight goes home. White is up a pawn and your king is stuck in the middle."]]},
+      {"id": "grob", "e": "🤪", "n": "“Grob Attack” (g4, joke-ish!)", "side": "w", "deadly": 1, "joke": 1, "d": "🤡 JOKE-ISH OPENING: 1.g4 looks like a prank! It opens up your own king. It can catch people by surprise, but strong players love to punish it.", "plan": [["It’s mostly for fun: g4 weakens the squares around your king.", ""], ["Use your bishop on g2 to aim down the long diagonal.", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["g2g4", "1.g4?! Your pawn jumps out. Very silly!"], ["d7d5", "Black takes the center, the smart way."], ["f1g2", "Your bishop hits d5 and the whole long diagonal."], ["c8g4", "Black grabs the free pawn!"], ["c2c4", "Now d5 is attacked twice: by your pawn and your bishop. Black must be careful!"], ["c7c6", "Black protects d5 with c6."]], "alts": [{"at": 3, "line": [["c7c6", "Black says “no thanks” to the pawn and plays a calm c6."], ["h2h3", "You protect g4 with h3."], ["e7e5", "Black grabs the center."], ["d2d3", "Solid: you open the diagonal for your other bishop."]]}]},
+      {"id": "durkin", "e": "🧂", "n": "“Sodium Attack” (Na3, joke!)", "side": "w", "deadly": 1, "joke": 1, "d": "🤡 JOKE OPENING: 1.Na3 puts your knight on the edge. Remember: a knight on the rim is dim! It’s called the Sodium Attack (like salt!).", "plan": [["It’s a joke: the knight on a3 does almost nothing for now.", ""], ["Hurry it back toward the center with c4 and Nc2.", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["b1a3", "1.Na3?! A knight on the rim is dim! 🧂"], ["e7e5", "Black takes the center."], ["c2c4", "You fight for the center too."], ["g8f6", "Black develops."], ["a3c2", "Your knight finally comes back toward the middle."], ["d7d5", "Black takes more center."]], "alts": [{"at": 1, "line": [["d7d5", "Black takes the center."], ["d2d4", "You take the center too."], ["g8f6", "Black develops."], ["g1f3", "A normal developing move. Now the Na3 can head to c2 later."]]}]},
+      {"id": "desprez", "e": "🚀", "n": "“Desprez Opening” (h4, joke!)", "side": "w", "deadly": 1, "joke": 1, "d": "🤡 JOKE OPENING: 1.h4 and then your ROOK jumps out to h3! A rook lift on move 2 looks super silly.", "plan": [["It’s a joke: rooks usually wait until the game opens up.", ""], ["Your pawn on h4 can’t go back, so it’s a bit of a weakness.", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["h2h4", "1.h4?! The edge pawn jumps out."], ["d7d5", "Black takes the center."], ["h1h3", "🤡 ROOK LIFT! The rook flies out to h3 on move 2."], ["e7e5", "Black grabs even more center."], ["h3g3", "The rook slides over to g3."], ["c8e6", "Black develops a nice bishop."]]},
+      {"id": "orangutan", "e": "🦧", "n": "“Orangutan” (b4, 1.b4)", "side": "w", "deadly": 1, "joke": 1, "d": "🤡 FUNNY NAME: 1.b4 is really called the Orangutan! 🦧 It’s a real opening, just a little weird and fun.", "plan": [["The b4 pawn is a bait: Black can take it with the bishop.", ""], ["Your bishop on b2 aims at e5 and Black’s whole kingside.", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["b2b4", "1.b4! The ORANGUTAN opening. Yes, really! 🦧"], ["e7e5", "Black takes the center."], ["c1b2", "Your bishop aims at e5."], ["f8b4", "Black takes the b4 pawn."], ["b2e5", "You take e5, so the pawns are traded."], ["g8f6", "Black develops. The game is wide open."]]},
+      {"id": "cow", "e": "🐮", "n": "“Cow Opening” (Nh3, joke!)", "side": "w", "deadly": 1, "joke": 1, "d": "🤡 JOKE OPENING: 1.Nh3 puts your knight on the edge. People call it the COW opening. Moo! 🐮", "plan": [["It’s a joke, but it’s not terrible: the knight can come to f4 later.", ""], ["Build with g3 and f4 to fight for the center.", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["g1h3", "1.Nh3?! The knight goes to the edge. Moo! 🐮"], ["d7d5", "Black takes the center."], ["g2g3", "You make room for your bishop."], ["e7e5", "Black grabs more space."], ["f2f4", "You hit the e5 pawn!"], ["e5f4", "Black takes."], ["h3f4", "The knight takes back and lands on a great square. Not so silly after all!"]]},
+      {"id": "foolsmate", "e": "🃏", "n": "“Fool’s Mate” (the fastest checkmate!)", "side": "b", "deadly": 1, "joke": 1, "mate": 1, "d": "🤡 JOKE OPENING: the shortest game in chess! You can only win like this if White plays the two silliest moves ever. (It almost never happens!)", "plan": [["It’s a joke: it only works if White plays f3 and g4.", ""], ["Keep your king’s diagonal closed. Don’t push f and g pawns early.", ""], ["Remember: it’s a JOKE opening. Real players use it for laughs, and strong players punish it. For a real game, play something serious!", ""]], "line": [["f2f3", "White plays f3?! It opens the diagonal to the king."], ["e7e5", "You take the center."], ["g2g4", "White plays g4?? THE silliest move! 🤡"], ["d8h4", "QUEEN TO H4: CHECKMATE in 2 moves! The king has no escape."]]}
     ];
     // checkmate patterns: find the checkmate (n = in how many moves), or "drill" = checkmate a lone king against the computer
     // tests = positions for the test against the AI afterwards (all different from the lesson; each try uses a new one, sometimes flipped):
@@ -36869,6 +37000,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function renderBoard(anim) {
       var b = $('board'), pcs = G.pieces(), chk = !game.over || game.over.reason === 'checkmate' ? (G.inCheck() ? G.kingSquare(G.turn()) : null) : null, h = '';
       b.className = 'chs-board t-' + S.theme;
+      if (uGame !== game) { uGame = game; uArrows = []; uMarks = []; dr = null; }   // ✏️ your own arrows belong to one game
       var fogS = game && game.vr && game.vr.id === 'fog' && !game.over ? fogSet() : null, hill = game && game.vr && game.vr.id === 'koth';   // 🌫️ ⛰️
       var pwAim = game && game.pw && game.pw.aim && !game.over ? pwAimSquares() : {};   // ⚡
       for (var i = 0; i < 64; i++) {
@@ -36894,6 +37026,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           if (game.pw.aim && game.pw.aim.picks.indexOf(n) >= 0) cls += ' pwp';
         }
         if (preSel === n) cls += ' presel';
+        if (uMarks && uMarks.indexOf(n) >= 0) cls += ' umk';   // ✏️ a circle you drew
         if (fogS && !fogS[n]) { cls = cls.replace(/ last| chk/g, '') + ' fog'; pc = null; }
         if (hill && /^[de][45]$/.test(n)) cls += ' hill';
         pc = shownPiece(n, pc);
@@ -36909,7 +37042,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       b.innerHTML = h;
       if (game && game.tour) { var stp = planOf(OPEN[game.lesson])[game.tour.step]; if (stp && stp[1]) b.insertAdjacentHTML('beforeend', arrowsSvg(stp[1].split(' '), game.tour.idx)); }
       else if (game && game.arrows && game.arrows.length) b.insertAdjacentHTML('beforeend', arrowsSvg(game.arrows, 0));   // 🎯 practice: red = what goes wrong, green = the move to play
-      if (nope && nope.arrows.length && Date.now() < nope.until) b.insertAdjacentHTML('beforeend', arrowsSvg(nope.arrows, 0).replace('<svg', '<svg data-nope="1"'));   // 🚫 who is stopping you
+      if (nope && nope.arrows.length && Date.now() < nope.until) b.insertAdjacentHTML('beforeend', arrowsSvg(nope.arrows, 0).replace('<svg', '<svg data-nope="1"'));
+      var ua = (uArrows || []).slice(); if (dr && dr.to && dr.to !== dr.s) ua.push(dr.s + dr.to);
+      if (ua.length) b.insertAdjacentHTML('beforeend', arrowsSvg(ua, 0).replace('<svg', '<svg data-mine="1"'));   // ✏️ orange arrows you drew   // 🚫 who is stopping you
       if (anim && anim.from) {
         var sz = b.clientWidth / 8, slide = function (from, to) {
           var el = b.querySelector('[data-sq="' + to + '"] .chs-p'); if (!el) return;
@@ -37021,7 +37156,20 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (game.over) { $('rematch').textContent = game.mode === 'friend' ? '🔁 Rematch' : '🔁 Play again'; $('pick').textContent = game.mode === 'friend' ? '♟️ Menu' : '🤖 Pick a bot'; }
     }
     function humanTurn() { return game.mode === 'friend' || G.turn() === game.you; }
+    // 👑 crowns: you start every game against a bot with 3. Each hint or undo costs 1 (you always keep at least 1). Win with more crowns = a prouder win!
+    function crownGame() { return !!game && game.mode === 'bot' && !game.practice && !game.after; }
+    function crownsOf() { return game && game.crowns != null ? game.crowns : 3; }
+    function loseCrown() { if (!crownGame()) return; var c = crownsOf(); if (c > 1) { game.crowns = c - 1; game.crownLost = Date.now() + 1200; } else game.crowns = 1; }
+    function crownRow(n) { var h = ''; for (var i = 0; i < 3; i++) h += '<span class="chs-crown' + (i < n ? '' : ' off') + '">👑</span>'; return h; }
+    function renderCrowns() {
+      var el = $('crowns'); if (!el) return;
+      var show = crownGame() && !game.over; el.hidden = !show; if (!show) return;
+      var c = crownsOf(), h = '<span class="chs-cwl">Crowns</span>';
+      for (var i = 0; i < 3; i++) h += '<span class="chs-crown' + (i < c ? '' : ' off') + (game.crownLost > Date.now() && i === c ? ' lose' : '') + '">👑</span>';
+      el.innerHTML = h + '<small>' + (c > 1 ? '💡 hint or ↩️ undo = lose 1' : 'You always keep 1 👑') + '</small>';
+    }
     function renderTools() {
+      renderCrowns();
       if (game.mode === 'pz') {
         $('undo').hidden = $('draw').hidden = $('resign').hidden = $('restart').hidden = true; $('hint').hidden = false; $('beat').hidden = true;
         $('menuBtn').innerHTML = '<span>🧩</span>Puzzles'; $('hint').disabled = !!game.pz.done || !!game.busy || !!game.show; $('hint').classList.remove('busy'); return;
@@ -37159,9 +37307,17 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         var cancel = mk('button', 'btn ghost', 'Cancel'); cancel.type = 'button'; cancel.addEventListener('click', function () { closeCard(); unselect(); }); card.appendChild(cancel);
       });
     }
+    var uArrows = [], uMarks = [], uGame = null, dr = null, drawOn = false;   // ✏️ your own arrows and circles
     var boardEl = $('board');
     boardEl.addEventListener('pointerdown', function (e) {
-      if (!game || (e.button != null && e.button > 0)) return;
+      if (!game) return;
+      if (e.button === 2 || (drawOn && (e.button == null || e.button === 0))) {   // ✏️ right-click (or Arrows mode): drag to draw an arrow, tap a square to circle it
+        var ds = sqAt(e.clientX, e.clientY);
+        if (ds) { dr = { s: ds, to: ds, id: e.pointerId }; try { boardEl.setPointerCapture(e.pointerId); } catch (x) {} }
+        e.preventDefault(); return;
+      }
+      if (e.button != null && e.button > 0) return;
+      if (uArrows && (uArrows.length || uMarks.length)) { uArrows = []; uMarks = []; renderBoard(); }   // ✏️ a plain tap wipes your drawings
       var n = sqAt(e.clientX, e.clientY); if (!n) return;
       if (actx && actx.state === 'suspended') try { actx.resume(); } catch (x) {}
       down = { s: n, x: e.clientX, y: e.clientY, id: e.pointerId, wasSel: sel === n, moved: false, drag: false };
@@ -37201,6 +37357,25 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       unselect();
     });
     boardEl.addEventListener('pointercancel', function () { if (down && down.moved) { dropGhost(); renderBoard(); } down = null; });
+    boardEl.addEventListener('pointermove', function (e) { if (!dr || e.pointerId !== dr.id) return; var n = sqAt(e.clientX, e.clientY); if (n && n !== dr.to) { dr.to = n; renderBoard(); } });
+    boardEl.addEventListener('pointerup', function (e) {   // ✏️ done drawing: same square = circle, other square = arrow (draw it again to erase it)
+      if (!dr || e.pointerId !== dr.id) return;
+      var d = dr, n = sqAt(e.clientX, e.clientY) || d.to; dr = null;
+      if (n === d.s) { var mi = uMarks.indexOf(n); if (mi >= 0) uMarks.splice(mi, 1); else uMarks.push(n); }
+      else { var u = d.s + n, ai = uArrows.indexOf(u); if (ai >= 0) uArrows.splice(ai, 1); else uArrows.push(u); }
+      renderBoard();
+    });
+    boardEl.addEventListener('pointercancel', function () { if (dr) { dr = null; renderBoard(); } });
+    boardEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    var arB = $('arrowBtn');
+    function arrowUI() { arB.classList.toggle('on', drawOn); arB.innerHTML = '<span>✏️</span>' + (drawOn ? 'Drawing' : 'Arrows'); boardEl.classList.toggle('drawing', drawOn); }
+    arB.addEventListener('click', function () { drawOn = !drawOn; if (drawOn) { sel = null; targets = []; hint = null; renderBoard(); } arrowUI(); });
+    // ⏩ tap anywhere on the screen and your premove stops (tapping the board while the bot thinks is how you SET one)
+    document.addEventListener('pointerdown', function (e) {
+      if (!game || !(game.pre || preSel)) return;
+      if (boardEl.contains(e.target) && canPre()) return;
+      preCancel(game.preAt ? '⏩ Premove stopped.' : '');
+    }, true);
     // Phones: after a tap, the browser also sends a "click" where the finger was. If the tap opened a pop-up
     // (like 👑 Promote your pawn), that click landed on the pop-up's dark background and closed it at once.
     // The board only uses pointer events, so it never needs those clicks.
@@ -37219,6 +37394,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (clockOn() && !game.over) { if (left != null) game.clock[mover] = left + (game.clock.inc || 0); game.clock.at = Date.now(); }   // the other player's clock starts (🔥 + the increment)
       game.moves.push(x.uci); game.sans.push(x.san);
       last = { from: x.from, to: x.to }; sel = null; targets = []; hint = null; hintBusy = false;
+      uArrows = []; uMarks = [];   // ✏️
       var st = G.status(), chk = G.inCheck(), watch = !!game.practice && !byBot && st !== 'checkmate';   // 🎯 Coach Hoot checks your move before the bot answers
       var vw = game.vr && st !== 'checkmate' ? varAfter(x, mover) : '';   // 🎲 did the twist win it?
       if (vw) { finish('variant', vw); sound(vw === game.you ? 'win' : 'move'); }
@@ -37338,6 +37514,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function finish(reason, winner) {
       var res = reason === 'checkmate' ? (G.turn() === 'w' ? 'b' : 'w') : (reason === 'resign' || reason === 'botresign' || reason === 'time' || reason === 'variant') ? (winner || 'd') : 'd';
       game.over = { res: res, reason: reason };
+      if (crownGame() && res === game.you && !game.crownsGot) { game.crownsGot = crownsOf(); S.crowns = (S.crowns || 0) + game.crownsGot; }   // 👑 win = keep your crowns
       token++; thinking = false; hintBusy = false; sel = null; targets = []; hint = null;
       if (game.pr) { game.pr.state = null; game.arrows = null; }
       if (game.pw && game.pw.boss && res === game.you) {
@@ -37367,6 +37544,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         c.appendChild(mk('div', 'chs-big', draw ? '🤝' : bot && !won ? '😢' : '🏆'));
         c.appendChild(mk('h3', null, draw ? 'It’s a draw!' : bot ? (won ? 'You won!' : bot.n + ' won') : (o.res === 'w' ? '⚪ ' : '⚫ ') + duelName(o.res) + ' wins!'));
         c.appendChild(mk('p', null, reasonText()));
+        if (won && game.crownsGot) { var cr = mk('p', 'chs-crowned'); cr.innerHTML = crownRow(game.crownsGot) + '<br><b>' + (game.crownsGot === 3 ? 'Perfect! No help needed!' : game.crownsGot === 2 ? 'Great job, only a little help!' : 'You won! Try for more crowns next time.') + '</b> <small>👑 ' + (S.crowns || 0) + ' crowns collected</small>'; c.appendChild(cr); }
         if (game.mode === 'friend') c.appendChild(mk('p', 'chs-dscore', scoreText()));
         if (bot) {
           c.appendChild(mk('p', 'chs-quote', bot.e + ' “' + (draw ? 'Good game! Let’s call it even.' : won ? bot.lose : bot.win) + '”'));
@@ -37417,7 +37595,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       ask({ time: 800 }, function (r) {
         if (my !== token) return;
         hintBusy = false;
-        if (r && r.uci) { hint = { from: r.uci.slice(0, 2), to: r.uci.slice(2, 4) }; game.hints = (game.hints || 0) + 1; sel = null; targets = []; save(); }
+        if (r && r.uci) { hint = { from: r.uci.slice(0, 2), to: r.uci.slice(2, 4) }; game.hints = (game.hints || 0) + 1; loseCrown(); sel = null; targets = []; save(); }
         render();
       });
     });
@@ -37429,7 +37607,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       cancelThinking(); clearTimeout(finish.tm); clearTimeout(flipTm); pauseClock();
       for (var i = 0; i < n; i++) { G.undo(); game.moves.pop(); game.sans.pop(); }
       if (game.mode === 'friend') { if (game.flip) orient = game.orient = G.turn(); resumeClock(); }
-      game.undos = (game.undos || 0) + 1; game.botScore = null;
+      game.undos = (game.undos || 0) + 1; loseCrown(); game.botScore = null;
       if (game.after) { game.after.mode = ''; game.after.want = null; game.after.text = ''; game.arrows = null; setTimeout(adviseNow, 30); }
       var lu = game.moves[game.moves.length - 1]; last = lu ? { from: lu.slice(0, 2), to: lu.slice(2, 4) } : null;
       sel = null; targets = []; hint = null;
@@ -37762,7 +37940,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var back = mk('button', 'chs-pill', '← Back'); back.type = 'button'; back.id = 'chs-lessonsBack'; back.addEventListener('click', showMenu); m.appendChild(back);
       var head = mk('div', 'panel chs-lhead');
       head.innerHTML = (view === 'op' ? '<div class="chs-big">📖</div><h2>Openings</h2><p>The first moves of the game, the way great players do it. You play the moves, and Coach Hoot 🦉 explains why each one is good.</p>' :
-        view === 'dead' ? '<div class="chs-big">💀</div><h2>Deadly Openings</h2><p>Gambits and traps that can win in a flash! Learn them to surprise your opponents… and so they never work on YOU.</p>' :
+        view === 'dead' ? '<div class="chs-big">💀</div><h2>Deadly Openings</h2><p>Gambits and traps that can win in a flash! Learn them to surprise your opponents… and so they never work on YOU. 🤡 The ones with “quotation marks” are JOKE openings, just for fun!</p>' :
         view === 'counter' ? '<div class="chs-big">🛡️</div><h2>Counters</h2><p>How to beat tricky gambits and traps when someone plays them against YOU. The best answers are hard to find on the spot, so learn them now!</p>' :
         '<div class="chs-big">♚</div><h2>Checkmates</h2><p>Learn famous checkmate patterns, then find the checkmate yourself! At the end, practice checkmating a lone king.</p>') +
         '<p class="chs-lnote">🧪 After each lesson, 🤖 Test Bot tests you with no hints. ' + (view === 'mate' ? 'Make a mistake and you try again.' : 'It plays 3 rounds: the main line and 2 surprises 😮. Get 2 of 3 right!') + ' Pass to earn your ⭐<br><b>' + esc(learnedText(view)) + '</b></p>';
@@ -38211,7 +38389,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (!BOOKS) {
         BOOKS = [];
         CHESS_OPENINGS.forEach(function (L) {
-          if (L.any) return;
+          if (L.any || L.joke) return;   // 🤡 joke openings aren’t “real opening moves” for the coach
           for (var r = 0; r < routes(L); r++) { var ln = routeOf(L, r); BOOKS.push({ L: L, u: ln.map(function (x) { return x[0]; }), t: ln.map(function (x) { return x[1]; }) }); }
         });
       }
@@ -39147,7 +39325,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     function sugButton(L, why) {
       var lv = S.learn['op:' + L.id] || 0, b = mk('button', 'chs-sugb'); b.type = 'button'; b.setAttribute('data-sugop', L.id);
-      b.innerHTML = '<span class="chs-sugn">' + L.e + ' <b>' + esc(L.n) + '</b>' + (L.deadly ? ' <small>💀</small>' : '') + (lv >= 2 ? ' ⭐' : '') + '</span><small>' + esc(L.d) + '</small>' + (why ? '<small class="chs-sugrs">' + esc(why) + '</small>' : '') + '<span class="chs-suggo">📖 Learn it ▶</span>';
+      b.innerHTML = '<span class="chs-sugn">' + L.e + ' <b>' + esc(L.n) + '</b>' + (L.joke ? ' <small>🤡 joke</small>' : L.deadly ? ' <small>💀</small>' : '') + (lv >= 2 ? ' ⭐' : '') + '</span><small>' + esc(L.d) + '</small>' + (why ? '<small class="chs-sugrs">' + esc(why) + '</small>' : '') + '<span class="chs-suggo">📖 Learn it ▶</span>';
       b.addEventListener('click', function () { closeCard(); if (lv) lessonChoice('op', L); else startLesson('op', L.id); });
       return b;
     }
@@ -39505,7 +39683,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           hits.sort(function (a, b) { var an = a.n.toLowerCase().indexOf(q), bn = b.n.toLowerCase().indexOf(q); return (an < 0 ? 99 : an) - (bn < 0 ? 99 : bn); });
           hits.slice(0, q ? 30 : 12).forEach(function (L) {
             var lv = S.learn['op:' + L.id] || 0, b = mk('button', 'chs-sugb'); b.type = 'button'; b.setAttribute('data-find', L.id);
-            b.innerHTML = '<span class="chs-sugn">' + L.e + ' <b>' + esc(L.n) + '</b>' + (lv >= 2 ? ' ⭐' : '') + '</span><small>' + (L.counter ? '🛡️ Counter' : L.deadly ? '💀 Deadly' : '📖 Opening') + ' · ' + (L.side === 'w' ? '⚪ You play White' : '⚫ You play Black') + (L.pro ? ' · 🏆 Pro favorite' : '') + '</small>';
+            b.innerHTML = '<span class="chs-sugn">' + L.e + ' <b>' + esc(L.n) + '</b>' + (lv >= 2 ? ' ⭐' : '') + '</span><small>' + (L.counter ? '🛡️ Counter' : L.joke ? '🤡 Joke' : L.deadly ? '💀 Deadly' : '📖 Opening') + ' · ' + (L.side === 'w' ? '⚪ You play White' : '⚫ You play Black') + (L.pro ? ' · 🏆 Pro favorite' : '') + '</small>';
             b.addEventListener('click', function () { closeCard(); if (lv) lessonChoice('op', L); else startLesson('op', L.id); });
             res.appendChild(b);
           });
@@ -41713,6 +41891,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (window.fvRep && window.fvRep.school) { var sb = mk('button', 'chs-friend'); sb.type = 'button'; sb.id = 'chs-schoolBtn'; sb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">📚</span><span><b>How-To School</b><small>Learn how to trade pieces, defend your pieces and attack like a champion. Short lessons, then you try it!</small></span>'; sb.addEventListener('click', function () { window.fvRep.school({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, pz: function (q) { pzStart(q); } }); }); m.appendChild(sb); }
       if (window.fvRep && window.fvRep.yourMoveHub) { var yb = mk('button', 'chs-friend'); yb.type = 'button'; yb.id = 'chs-ymBtn'; yb.innerHTML = '<span class="chs-av" style="--hue:#10b981">🎲</span><span><b>Jerome Gambit</b><small>Your Move! After the opening, YOU decide where to move. No arrows! Practice what to do next.</small></span>'; yb.addEventListener('click', function () { window.fvRep.yourMoveHub({ openCard: openCard, mk: mk, closeCard: closeCard, piece: pieceSvg, theme: function () { return S.theme; }, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }); }); m.appendChild(yb); }
       if (window.fvRep && window.fvRep.thinkHub) { var kb = mk('button', 'chs-friend'); kb.type = 'button'; kb.id = 'chs-thinkBtn'; kb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🧠</span><span><b>Think Like a Pro</b><small>See how the greats think before they move, then practice the same routine in lots of different positions.</small></span>'; kb.addEventListener('click', function () { window.fvThink.hub(); }); m.appendChild(kb); }
+      if (window.fvTrain) { var trb = mk('button', 'chs-friend'); trb.type = 'button'; trb.id = 'chs-proTrainBtn'; trb.innerHTML = '<span class="chs-av" style="--hue:#ef4444">🏆</span><span><b>Pro Training Plan</b><small>The training the pros recommend: a daily plan, 🏁 Endgame Gym and more. Keep a streak!</small></span>'; trb.addEventListener('click', function () { window.fvTrain.hub({ openCard: openCard, mk: mk, closeCard: closeCard, S: S, save: save, bots: CHESS_BOTS, start: function (fen, side, botId) { closeCard(); newGame('bot', botId, side, false, fen); }, open: function (id) { closeCard(); var bn = document.querySelector(id); if (bn) bn.click(); } }); }); m.appendChild(trb); }
       var kb = mk('button', 'chs-friend chs-bossb'); kb.type = 'button'; kb.id = 'chs-bossBtn';
       kb.innerHTML = '<span class="chs-av" style="--hue:#7c3aed">👑</span><span><b>Final Boss: King Kaos</b><small>' + (S.kaosWin ? '🏆 Beaten on ' + esc(S.kaosWin) + '! Try a harder level?' : 'The king who ate every rulebook. Can you beat him? (With or without your powers!)') + '</small></span>';
       kb.addEventListener('click', bossCard); m.appendChild(kb);
@@ -41813,6 +41992,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     window.registerHook('chess', enter, leave);
     window.fvRep = window.fvRep || {}; window.fvRep.posWhy = function (b, fen, m, x, y) { try { return posWhy(b, fen, m, x, y); } catch (e) { return { bad: '', good: '' }; } };
     window.__chess = {   // for the tests
+      newGame: function () { return newGame.apply(null, arguments); },
       state: function () { return game; }, saved: function () { return S; }, fen: function () { return G && G.fen(); },
       load: function (fen, you, botId) { cancelThinking(); closeCard(); game = { mode: botId ? 'bot' : 'friend', bot: botId || null, pick: you || 'w', you: botId ? you || 'w' : null, orient: you || 'w', moves: [], sans: [], hints: 0, undos: 0, over: null, rated: false, fen: fen }; G.load(fen); orient = game.orient; last = null; sel = null; targets = []; hint = null; save(); showGame(); },
       bots: CHESS_BOTS, book: CHESS_BOOK, engine: function () { return G; }, worker: function () { return worker; },
