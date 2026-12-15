@@ -16271,9 +16271,27 @@
     var u = seqs[Math.floor(Math.random() * seqs.length)][n];
     return G.sanOf(u) ? u : null;
   }
+  // 🧑 Real Player bots can be told to play ANY opening from the lessons: they follow its main line and its side lines (as long as you keep playing the other side's moves)
+  var OSEQ = {};
+  function openSeqs(id) {
+    if (OSEQ[id]) return OSEQ[id];
+    var C = window.__chess, out = [];
+    ((C && C.openings) || []).forEach(function (o) {
+      if (o.id !== id) return;
+      var main = o.line.map(function (m) { return m[0]; }); out.push(main);
+      (o.alts || []).forEach(function (a) { out.push(main.slice(0, a.at).concat(a.line.map(function (m) { return m[0]; }))); });
+    });
+    return (OSEQ[id] = out);
+  }
+  function openMove(id, game, G) {
+    var n = game.moves.length, cand = openSeqs(id).filter(function (q) { return q.length > n && q.slice(0, n).join(' ') === game.moves.join(' '); });
+    if (!cand.length) return null;
+    var u = cand[(Math.random() * cand.length) | 0][n]; return G.sanOf(u) ? u : null;
+  }
   function move(bot, game, G) {
     if (!bot || (bot.sf && !FIX[bot.id]) || game.fen || game.mode !== 'bot') return null;
     var n = game.moves.length, side = game.you === 'w' ? 'b' : 'w';
+    if (bot.rp && bot.open && bot.open !== 'any') { var om = openMove(bot.open, game, G); if (om) return om; return null; }   // 🧑 its chosen opening (then it plays like a real player)
     if (bot.id === 'xylo' && side === 'w') { var am = alienMove(game, G); if (am) return am; }
     if (!game.rep) {
       var P = pets(bot);
@@ -17648,7 +17666,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     return { depth: Math.max(0, Math.round(d)), follow: elo >= 1200 ? 1 : Math.max(.55, .6 + (elo - 300) / 2250) };
   }
   var CHARACTER = { xylo: 1, champ: 1 };   // 👽🐐 bots with their own openings (Xylo's alien gambits, Magnus’s repertoire): real-player mode leaves them alone
-  function use(bot, game) { return !!bot && !!game && game.mode === 'bot' && on() && !bot.sf && !CHARACTER[bot.id] && bot.id !== 'kaos' && !game.pw; }
+  function use(bot, game) { return !!bot && !!game && game.mode === 'bot' && (on() || bot.rp) && !bot.sf && !CHARACTER[bot.id] && bot.id !== 'kaos' && !game.pw; }
   function book(bot, game, G) {   // a move from the opening, or null (= think for itself); undefined = not used here
     if (!use(bot, game) || bot.book === 0 || game.fen || game.vr) return undefined;
     var n = game.moves.length, hb = game.hb || (game.hb = start(bot));
@@ -17661,11 +17679,12 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
   function skipPet(bot, game) {   // real-player mode: a bot plays its pet opening in only some games (the rest follow what real players pick)
     if (!use(bot, game) || bot.book === 0 || game.fen || game.vr) return false;
+    if (bot.rp) return bot.open === 'any' || !bot.open;   // 🧑 Real Players: any opening = only what real players pick; otherwise the opening you chose
     if (bot.id === 'xylo') return false;   // 👽 Xylo always plays its Alien Gambits
     if (game.hpet === undefined) game.hpet = Math.random() < (bot.elo < 700 ? .5 : bot.elo < 1600 ? .35 : .25);
     return !game.hpet;
   }
-  function moves(bot, game) { return use(bot, game) && bot.elo < 1800 && !game.pw; }   // real-player mistakes (the stronger bots just think hard)
+  function moves(bot, game) { return use(bot, game) && (bot.elo < 1800 || bot.rp) && !game.pw; }   // real-player mistakes (the stronger bots just think hard)
 
   window.fvHuman = { on: on, setOn: setOn, use: use, skipPet: skipPet, book: book, moves: moves, choices: choices, tree: build, pop: POP };
 })();
@@ -17813,6 +17832,77 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 /*MENU-END*/
+
+/*REAL-START*/
+(function () {   // 🧑 Real Players: bots you can set to ANY rating, that play the way real players at that rating play, in any opening
+  var KEY = 'funvault-realplayers';
+  var NAMES = [['Sam', '🧑‍🎓', '#4db6ff', 800], ['Riley', '🧑‍💻', '#a78bfa', 1100], ['Jordan', '🧑‍🍳', '#fb923c', 1400], ['Casey', '🧑‍🎨', '#34d399', 1700], ['Morgan', '🧑‍🚀', '#f472b6', 2000], ['Avery', '🧑‍🏫', '#fbbf24', 2400]];
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  var saved = load();
+  var bots = NAMES.map(function (n, i) {
+    var id = 'rp' + (i + 1), sv = saved[id] || {};
+    return { id: id, e: n[1], n: n[0] + ' (real player)', elo: sv.elo || n[3], hue: n[2], d: '', book: 1, resign: true, rp: 1, open: sv.open || 'any', s: { depth: 3, noise: 40 },
+      hi: 'Good luck, have fun!', win: 'Good game! Want a rematch?', lose: 'Well played! You got me.' };
+  });
+  function nearest(elo) {   // the strength settings of the regular bot closest to this rating
+    var all = ALL || (window.__chess && window.__chess.bots) || [], best = null, bd = 1e9;
+    all.forEach(function (b) { if (b.sf || !b.s) return; var d = Math.abs(b.elo - elo); if (d < bd) { bd = d; best = b; } });
+    return best;
+  }
+  function openName(id) { var o = ((window.__chess && window.__chess.openings) || []).filter(function (q) { return q.id === id; })[0]; return o ? o.e + ' ' + o.n : ''; }
+  function apply(b) {
+    var nb = nearest(b.elo); if (nb) { b.s = Object.assign({}, nb.s); delete b.s.attack; b.fast = false; }
+    b.d = '🧑 A real-player bot rated ' + b.elo + '. It only plays the kinds of moves real players at this rating play, mistakes and all. ' + (b.open && b.open !== 'any' ? 'Opening: ' + openName(b.open) + '.' : 'It can play any opening.');
+  }
+  function persist() { var o = {}; bots.forEach(function (b) { o[b.id] = { elo: b.elo, open: b.open }; }); save(o); }
+  var ALL = null;
+  function init(BOT, list) { ALL = list; bots.forEach(function (b) { apply(b); BOT[b.id] = b; }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function hub(H) {
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      c.appendChild(H.mk('div', 'chs-big', '🧑'));
+      c.appendChild(H.mk('h3', null, 'Real Players'));
+      c.appendChild(H.mk('p', null, 'Six players you can set to ANY rating. They only play the kinds of moves real players at that rating play, in any opening you pick. Slide to change how good they are!'));
+      var ops = ((window.__chess && window.__chess.openings) || []).slice().sort(function (a, b) { return a.n < b.n ? -1 : 1; });
+      bots.forEach(function (b) {
+        var row = H.mk('div', 'fvr-row', ''); row.setAttribute('data-rp', b.id);
+        row.innerHTML = '<div class="fvr-top"><span class="chs-av" style="--hue:' + b.hue + '">' + b.e + '</span><b>' + esc(b.n.replace(' (real player)', '')) + '</b><span class="chs-elo fvr-elo" style="--hue:' + b.hue + '">Elo ' + b.elo + '</span></div>' +
+          '<input type="range" class="fvr-sl" min="400" max="2900" step="50" value="' + b.elo + '" aria-label="Rating for ' + esc(b.n) + '">' +
+          '<select class="fvr-op" aria-label="Opening for ' + esc(b.n) + '"><option value="any">🎲 Any opening (real players’ favorites)</option>' + ops.map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === b.open ? ' selected' : '') + '>' + esc(o.e + ' ' + o.n) + '</option>'; }).join('') + '</select>' +
+          '<button type="button" class="btn slim fvr-play">▶ Play ' + esc(b.n.replace(' (real player)', '')) + '</button>';
+        var sl = row.querySelector('.fvr-sl'), el = row.querySelector('.fvr-elo'), op = row.querySelector('.fvr-op');
+        sl.addEventListener('input', function () { b.elo = +sl.value; el.textContent = 'Elo ' + b.elo; apply(b); persist(); });
+        op.addEventListener('change', function () { b.open = op.value; apply(b); persist(); });
+        row.querySelector('.fvr-play').addEventListener('click', function () { apply(b); H.play(b.id); });
+        c.appendChild(row);
+      });
+      c.appendChild(H.mk('p', 'fvx-thn', 'These bots are a model of how real players at each rating play. They are not copies of real people’s games.'));
+      var no = H.mk('button', 'btn ghost', 'Close'); no.type = 'button'; no.addEventListener('click', H.closeCard); c.appendChild(no);
+    });
+  }
+  window.fvReal = { bots: bots, init: init, hub: hub, apply: apply };
+  var st = document.createElement('style'); st.id = 'fv-real-css';
+  st.textContent = '.fvr-row{display:grid;gap:8px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 9px;background:var(--panel-2)}.fvr-top{display:flex;align-items:center;gap:10px}.fvr-top b{flex:1;font-family:var(--font-display)}.fvr-sl{width:100%;accent-color:var(--accent)}.fvr-op{width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit}';
+  document.head.appendChild(st);
+})();
+/*REAL-END*/
+
+/*POLISH-START*/
+(function () {   // ✨ chess look: a lifted board, friendlier buttons, a clearer "your move"
+  var st = document.createElement('style'); st.id = 'fv-polish-css';
+  st.textContent = '#chess .chs-board{border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);overflow:hidden}' +
+    '#chess .chs-tool{box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s,border-color .12s}#chess .chs-tool:not(:disabled):hover{border-color:var(--accent);box-shadow:0 4px 10px rgba(0,0,0,.2)}' +
+    '#chess .chs-status{font-family:var(--font-display);font-size:1.2rem;letter-spacing:.2px}' +
+    '#chess .chs-sq.sel{box-shadow:inset 0 0 0 4px rgba(255,255,255,.75)}#chess .chs-sq.dot::after{transform:scale(1.15)}' +
+    '#chess .chs-botc{transition:transform .15s,box-shadow .15s}#chess .chs-botc:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.2)}' +
+    '#chess .chs-friend{transition:transform .15s,box-shadow .15s}#chess .chs-friend:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.16)}' +
+    '#chess .chs-lbtn{transition:transform .15s,box-shadow .15s}#chess .chs-lbtn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.18)}' +
+    '#chess .chs-crowns{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 10%,transparent)}';
+  document.head.appendChild(st);
+})();
+/*POLISH-END*/
   </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
@@ -36730,6 +36820,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
     function pick(a) { return a[(Math.random() * a.length) | 0]; }
     var BOT = {}; CHESS_BOTS.forEach(function (b) { BOT[b.id] = b; });
+    if (window.fvReal) window.fvReal.init(BOT, CHESS_BOTS);   // 🧑 the Real Players
     var TIERS = [
       { t: 'Beginner', e: '🐣', hi: 650, d: 'Just learning' }, { t: 'Casual', e: '🙂', hi: 1150, d: 'Knows the basics' },
       { t: 'Club', e: '🏅', hi: 1700, d: 'Pretty good!' }, { t: 'Expert', e: '🔥', hi: 2300, d: 'Really tough' },
@@ -41973,6 +42064,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (window.fvRep && window.fvRep.yourMoveHub) { var yb = mk('button', 'chs-friend'); yb.type = 'button'; yb.id = 'chs-ymBtn'; yb.innerHTML = '<span class="chs-av" style="--hue:#10b981">🎲</span><span><b>Jerome Gambit</b><small>Your Move! After the opening, YOU decide where to move. No arrows! Practice what to do next.</small></span>'; yb.addEventListener('click', function () { window.fvRep.yourMoveHub({ openCard: openCard, mk: mk, closeCard: closeCard, piece: pieceSvg, theme: function () { return S.theme; }, newEngine: function () { return FVChessEngine(4); }, openings: CHESS_OPENINGS, learned: function (L) { return S.learn['op:' + L.id] >= 1 ? 1 : 0; } }); }); m.appendChild(yb); }
       if (window.fvRep && window.fvRep.thinkHub) { var kb = mk('button', 'chs-friend'); kb.type = 'button'; kb.id = 'chs-thinkBtn'; kb.innerHTML = '<span class="chs-av" style="--hue:#f59e0b">🧠</span><span><b>Think Like a Pro</b><small>See how the greats think before they move, then practice the same routine in lots of different positions.</small></span>'; kb.addEventListener('click', function () { window.fvThink.hub(); }); m.appendChild(kb); }
       if (window.fvTrain) { var trb = mk('button', 'chs-friend'); trb.type = 'button'; trb.id = 'chs-proTrainBtn'; trb.innerHTML = '<span class="chs-av" style="--hue:#ef4444">🏆</span><span><b>Pro Training Plan</b><small>The training the pros recommend: a daily plan, 🏁 Endgame Gym and more. Keep a streak!</small></span>'; trb.addEventListener('click', function () { window.fvTrain.hub({ openCard: openCard, mk: mk, closeCard: closeCard, S: S, save: save, bots: CHESS_BOTS, start: function (fen, side, botId) { closeCard(); newGame('bot', botId, side, false, fen); }, open: function (id) { closeCard(); var bn = document.querySelector(id); if (bn) bn.click(); } }); }); m.appendChild(trb); }
+      if (window.fvReal) { var rpb = mk('button', 'chs-friend'); rpb.type = 'button'; rpb.id = 'chs-realBtn'; rpb.innerHTML = '<span class="chs-av" style="--hue:#38bdf8">🧑</span><span><b>Real Players</b><small>Six bots you can set to ANY rating. They play like real players at that rating, in any opening you pick.</small></span>'; rpb.addEventListener('click', function () { window.fvReal.hub({ openCard: openCard, mk: mk, closeCard: closeCard, play: function (id) { closeCard(); openBot(id); } }); }); m.appendChild(rpb); }
       var kb = mk('button', 'chs-friend chs-bossb'); kb.type = 'button'; kb.id = 'chs-bossBtn';
       kb.innerHTML = '<span class="chs-av" style="--hue:#7c3aed">👑</span><span><b>Final Boss: King Kaos</b><small>' + (S.kaosWin ? '🏆 Beaten on ' + esc(S.kaosWin) + '! Try a harder level?' : 'The king who ate every rulebook. Can you beat him? (With or without your powers!)') + '</small></span>';
       kb.addEventListener('click', bossCard); m.appendChild(kb);
