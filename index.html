@@ -16426,7 +16426,7 @@
     if (pool.length < 3) pool = pool.concat(same.filter(function (t) { return !fair(t); }), other.filter(function (t) { return !fair(t); }));
     for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
     var opts = pool.slice(0, 3).map(function (t) { return { t: t, ok: 0 }; }); opts.splice(Math.floor(Math.random() * (opts.length + 1)), 0, { t: right, ok: 1 });
-    var tries = 0;
+    var tries = 0, answered = false;   // (not an attribute on the card: the card element is reused, so it would stay “done” on the next try)
     openCard(function (c) {
       c.appendChild(mk('div', 'chs-big', '🧠'));
       c.appendChild(mk('h3', null, 'One last question!'));
@@ -16435,9 +16435,9 @@
       opts.forEach(function (o) {
         var b = mk('button', 'fvx-pur', o.t); b.type = 'button'; b.setAttribute('data-purpose', o.ok ? '1' : '0');
         b.addEventListener('click', function () {
-          if (c.getAttribute('data-done')) return;
+          if (answered) return;
           if (!o.ok) { tries++; b.disabled = true; b.classList.add('no'); msg.textContent = '❌ Not that one. Think about what your moves were doing, and try again!'; return; }
-          c.setAttribute('data-done', '1'); b.classList.add('yes');
+          answered = true; b.classList.add('yes');
           msg.textContent = (tries ? '✅ That’s it! ' : '🌟 Yes, first try! ') + 'Now you know the moves AND why you play them.';
           setTimeout(done, 1500);
         });
@@ -40071,12 +40071,23 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     function planBotMove(after) {   // Test Bot answers like a real player would, then we look at the position again
       game.busy = true; render();
-      var my = token;
-      ask({ depth: 3, time: 350 }, function (r) {
+      var my = token, mvs = G.moves(), all = mvs.map(function (m) { return m.uci; });
+      ask({ review: all, time: 450 }, function (r) {   // 🤫 Test Bot plays QUIET moves (no grabbing, no checks) unless a quiet move is clearly worse
         if (my !== token || !isTest()) return;
+        var uci = r && r.best || null;
+        if (r && r.scores && uci) {
+          var top = cp(r.bestScore), bq = null, bs = -1e9;
+          all.forEach(function (u, i) {
+            var m = mvs[i], s = G.sanOf(u) || '';
+            if (m.capture || m.promo || /[x+#=]/.test(s) || r.scores[i] == null) return;
+            var v = cp(r.scores[i]) + (m.castle ? 12 : (m.piece === 'N' || m.piece === 'B') ? 8 : (m.piece === 'P' && /^[de]/.test(u)) ? 4 : 0);
+            if (v > bs) { bs = v; bq = u; }
+          });
+          if (bq && top - bs < 80) uci = bq;
+        }
         lessonTm = setTimeout(function () {
           if (my !== token || !isTest()) return;
-          var cb = r && r.uci ? pieceAt(r.uci.slice(2, 4)) : '', x = r && r.uci ? applyMove(r.uci) : null;
+          var cb = uci ? pieceAt(uci.slice(2, 4)) : '', x = uci ? applyMove(uci) : null;
           if (x && cb) x.__cap = cb.charAt(1);
           if (!x || G.status()) { game.planQ = null; game.busy = false; roundEnd(true); return; }
           after(x);
@@ -40096,7 +40107,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         var good = function () {
           applyMove(uci, dragged); game.planTac++; game.planNeed = null; game.planSafe = null;
           flash('✅ ' + pick(['Good answer!', 'Smart!', 'Yes, that was urgent!']));
-          if (G.status() || game.planTac >= 3) { game.planQ = null; roundEnd(true); return; }
+          if (G.status() || game.planTac >= 1) { game.planQ = null; roundEnd(true); return; }   // (only ONE thing to deal with per round)
           planBotMove(function (x) { planAskNext(x, false); });
         };
         if (uci === need.best) { good(); return; }
@@ -42509,6 +42520,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     window.__chess = {   // for the tests
       newGame: function () { return newGame.apply(null, arguments); },
       skins: function () { return skinsCard(); },
+      startTest: function (k, id, at, ver, rounds) { return startTest(k, id, at, ver, rounds); }, lessonMove: function (u) { return lessonMove(u); },
       finish: function () { return finish.apply(null, arguments); },
       state: function () { return game; }, saved: function () { return S; }, fen: function () { return G && G.fen(); },
       load: function (fen, you, botId) { cancelThinking(); closeCard(); game = { mode: botId ? 'bot' : 'friend', bot: botId || null, pick: you || 'w', you: botId ? you || 'w' : null, orient: you || 'w', moves: [], sans: [], hints: 0, undos: 0, over: null, rated: false, fen: fen }; G.load(fen); orient = game.orient; last = null; sel = null; targets = []; hint = null; save(); showGame(); },
