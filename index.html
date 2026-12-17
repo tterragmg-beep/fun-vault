@@ -14261,6 +14261,13 @@
   .chs-tool span { font-size: 1.15rem; line-height: 1.2; }
   .chs-tool:active { transform: scale(0.95); }
   .chs-tool:disabled { opacity: 0.38; cursor: default; transform: none; }
+.chs-mv b[data-ply] { cursor: pointer; }
+.chs-mv b.fut { opacity: 0.4; }
+.chs-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chs-tool { min-height: 62px; padding: 9px 2px 8px; border-radius: 16px; font-size: 0.82rem; justify-content: center; }
+.chs-tool span { font-size: 1.6rem; line-height: 1.15; }
+.chs-tool[hidden] { display: none; }
+@media (min-width: 700px) { .chs-tools { grid-template-columns: repeat(5, 1fr); } }
   .chs-tool.busy span { animation: chspulse 0.5s ease-in-out infinite alternate; }
   .chs-moves { margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; max-height: 118px; overflow-y: auto; font: 500 0.86rem/1.8 var(--font-mono); }
   .chs-moves:empty::before { content: 'Moves will show up here.'; color: var(--muted); font-family: var(--font-body); }
@@ -18315,7 +18322,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       <div class="chs-crowns" id="chs-crowns" hidden></div>
       <div class="chs-tools" id="chs-tools">
         <button class="chs-tool" id="chs-hint" type="button"><span>💡</span>Hint</button>
-        <button class="chs-tool" id="chs-undo" type="button"><span>↩️</span>Undo</button>
+        <button class="chs-tool" id="chs-undo" type="button"><span>◀️</span>Back</button>
+        <button class="chs-tool" id="chs-fwd" type="button" hidden><span>▶️</span>Next</button>
         <button class="chs-tool" id="chs-restart" type="button" hidden><span>🔁</span>Restart</button>
         <button class="chs-tool" id="chs-arrowBtn" type="button" title="Draw arrows on the board (on a computer you can also right-click and drag)"><span>✏️</span>Arrows</button>
         <button class="chs-tool" id="chs-flip" type="button"><span>🔄</span>Flip</button>
@@ -37670,7 +37678,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         if (game.mode === 'bot') { t = r === 'd' ? '🤝 Draw' : r === game.you ? '🏆 You won!' : '😢 ' + BOT[game.bot].n + ' won'; if (r !== 'd') cls += r === game.you ? ' win' : ' lose'; }
         else t = r === 'd' ? '🤝 Draw' : (r === 'w' ? '⚪ ' : '⚫ ') + duelName(r) + ' wins!';
         t += ' · ' + reasonText();
-      } else if (game.mode === 'friend') t = (G.turn() === 'w' ? '⚪ ' : '⚫ ') + duelName(G.turn()) + '’s turn' + (G.inCheck() ? ' · Check!' : '');
+      } else if (viewing()) t = '👀 Looking back: move ' + game.moves.length + ' of ' + (game.moves.length + game.fwd.length) + ' · ▶️ Next goes on' + (crownGame() ? ' · a different move = lose 1 👑' : '');
+      else if (game.mode === 'friend') t = (G.turn() === 'w' ? '⚪ ' : '⚫ ') + duelName(G.turn()) + '’s turn' + (G.inCheck() ? ' · Check!' : '');
       else if (game.practice && game.flash && Date.now() < game.flashT) t = game.flash;   // ✅ Much better!
       else if (thinking) t = '🤔 ' + BOT[game.bot].n + ' is thinking…';
       else if (G.turn() === game.you) t = G.inCheck() ? '⚠️ Check! Save your king!' : hintBusy ? '💡 Finding a good move…' : game.after && AFTERST[game.after.mode] ? AFTERST[game.after.mode] : 'Your move';
@@ -37679,6 +37688,36 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (game.over) { $('rematch').textContent = game.mode === 'friend' ? '🔁 Rematch' : '🔁 Play again'; $('pick').textContent = game.mode === 'friend' ? '♟️ Menu' : '🤖 Pick a bot'; }
     }
     function humanTurn() { return game.mode === 'friend' || G.turn() === game.you; }
+    // ◀️ ▶️ looking back: step through the moves already played. game.fwd keeps the moves "in the future", so nothing is lost until you play a DIFFERENT move.
+    function viewing() { return !!game && !!game.fwd && game.fwd.length > 0; }
+    function viewGo(p) {
+      if (!game || game.over || game.show || game.mode === 'lesson' || game.mode === 'drill' || game.mode === 'pz' || (game.pr && game.pr.state)) return;
+      var all = game.moves.concat(game.fwd || []), allS = game.sans.concat(game.fwdS || []);
+      p = Math.max(0, Math.min(all.length, p));
+      if (p === game.moves.length) return;
+      var wasLive = !viewing();
+      cancelThinking(); clearTimeout(finish.tm); clearTimeout(flipTm);
+      if (wasLive) pauseClock();
+      while (game.moves.length > p) { G.undo(); game.moves.pop(); game.sans.pop(); }
+      while (game.moves.length < p) { var x = G.move(all[game.moves.length]); if (!x) break; game.moves.push(x.uci); game.sans.push(x.san); }
+      game.fwd = all.slice(game.moves.length); game.fwdS = allS.slice(game.moves.length);
+      var lu = game.moves[game.moves.length - 1]; last = lu ? { from: lu.slice(0, 2), to: lu.slice(2, 4) } : null;
+      sel = null; targets = []; hint = null; hintBusy = false; nope = null; uArrows = []; uMarks = []; game.botScore = null;
+      if (game.mode === 'friend' && game.flip) orient = game.orient = G.turn();
+      var live = !game.fwd.length;
+      if (live) { game.fwd = []; game.fwdS = []; resumeClock(); }
+      if (game.after) { game.after.mode = ''; game.after.want = null; game.after.text = ''; game.arrows = null; if (live) setTimeout(adviseNow, 30); }
+      sound('move'); save(); render();
+      if (live) botTurn();
+    }
+    function viewPlay(uci, dragged) {   // you moved while looking at an old position
+      if (game.fwd[0] === uci) { viewGo(game.moves.length + 1); return; }   // the same move as before: it's just ▶️
+      game.fwd = []; game.fwdS = [];   // a DIFFERENT move: the game changes from here
+      game.undos = (game.undos || 0) + 1; loseCrown(); game.botScore = null;
+      if (game.after) { game.after.mode = ''; game.after.want = null; game.after.text = ''; game.arrows = null; }
+      resumeClock();
+      playMove(uci, false, dragged);
+    }
     // 👑 crowns: you start every game against a bot with 3. Each hint or undo costs 1 (you always keep at least 1). Win with more crowns = a prouder win!
     function crownGame() { return !!game && game.mode === 'bot' && !game.practice && !game.after; }
     function crownsOf() { return game && game.crowns != null ? game.crowns : 3; }
@@ -37689,32 +37728,31 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var show = crownGame() && !game.over; el.hidden = !show; if (!show) return;
       var c = crownsOf(), h = '<span class="chs-cwl">Crowns</span>';
       for (var i = 0; i < 3; i++) h += '<span class="chs-crown' + (i < c ? '' : ' off') + (game.crownLost > Date.now() && i === c ? ' lose' : '') + '">👑</span>';
-      el.innerHTML = h + '<small>' + (c > 1 ? '💡 hint or ↩️ undo = lose 1' : 'You always keep 1 👑') + '</small>';
+      el.innerHTML = h + '<small>' + (c > 1 ? '💡 hint = lose 1 · ◀️ Back is free!' : 'You always keep 1 👑') + '</small>';
     }
     function renderTools() {
       renderCrowns();
       if (game.mode === 'pz') {
-        $('undo').hidden = $('draw').hidden = $('resign').hidden = $('restart').hidden = true; $('hint').hidden = false; $('beat').hidden = true;
+        $('undo').hidden = $('fwd').hidden = $('draw').hidden = $('resign').hidden = $('restart').hidden = true; $('hint').hidden = false; $('beat').hidden = true;
         $('menuBtn').innerHTML = '<span>🧩</span>Puzzles'; $('hint').disabled = !!game.pz.done || !!game.busy || !!game.show; $('hint').classList.remove('busy'); return;
       }
       var over = !!game.over, ht = humanTurn(), dr = game.mode === 'drill', les = game.mode === 'lesson' || dr, ps = game.pr && game.pr.state;
       $('beat').hidden = game.mode !== 'bot' || !window.fvRep || !window.fvRep.help; $('beat').disabled = over;   // 🛡️ not sure how to answer the bot's opening? tap it
-      $('undo').hidden = $('draw').hidden = $('resign').hidden = les; $('restart').hidden = game.mode !== 'lesson'; $('hint').hidden = les && game.phase === 'test' && !game.tour;
+      $('undo').hidden = $('draw').hidden = $('resign').hidden = les; $('fwd').hidden = les || over || !viewing(); $('restart').hidden = game.mode !== 'lesson'; $('hint').hidden = les && game.phase === 'test' && !game.tour;
       $('menuBtn').innerHTML = dr || game.practice ? '<span>🎯</span>Practice' : les ? '<span>📚</span>Lessons' : game.mode === 'friend' ? '<span>♟️</span>Menu' : '<span>🤖</span>Bots';
       if (dr) { $('hint').disabled = ps !== 'fix'; $('hint').classList.remove('busy'); return; }
       if (les) { $('hint').disabled = game.tour ? !planWant() || !!game.tour.busy : !!game.busy || !!game.done || hintBusy; $('hint').classList.toggle('busy', hintBusy); return; }
       $('hint').disabled = over || !ht || thinking || hintBusy || (!!ps && ps !== 'fix'); $('hint').classList.toggle('busy', hintBusy);
-      $('undo').disabled = over || !!ps || !game.moves.length || (game.mode === 'bot' && !thinking && game.moves.length < 2);
-      $('draw').disabled = over || !!ps || !game.moves.length || (game.mode === 'bot' && (!ht || thinking));
-      $('resign').disabled = over || !!ps;
+      $('undo').disabled = over || !!ps || !game.moves.length;
+      $('draw').disabled = over || !!ps || !game.moves.length || viewing() || (game.mode === 'bot' && (!ht || thinking));
+      $('resign').disabled = over || !!ps || viewing();
     }
     function renderMoves() {
-      var h = '', n = game.sans.length;
-      for (var i = 0; i < n; i += 2) {
-        h += '<span class="chs-mv"><i>' + (i / 2 + 1) + '.</i><b' + (i === n - 1 ? ' class="now"' : '') + '>' + esc(game.sans[i]) + '</b>' +
-          (i + 1 < n ? ' <b' + (i + 1 === n - 1 ? ' class="now"' : '') + '>' + esc(game.sans[i + 1]) + '</b>' : '') + '</span>';
-      }
+      var h = '', n = game.sans.length, all = game.sans.concat(game.fwdS || []), tot = all.length;
+      var bm = function (i) { return '<b data-ply="' + (i + 1) + '"' + (i === n - 1 ? ' class="now"' : i >= n ? ' class="fut"' : '') + '>' + esc(all[i]) + '</b>'; };
+      for (var i = 0; i < tot; i += 2) h += '<span class="chs-mv"><i>' + (i / 2 + 1) + '.</i>' + bm(i) + (i + 1 < tot ? ' ' + bm(i + 1) : '') + '</span>';
       var el = $('moves'); el.innerHTML = h; el.scrollTop = el.scrollHeight;
+      var nw = el.querySelector('.now'); if (nw && tot > n) el.scrollTop = Math.max(0, nw.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - el.clientHeight / 2);
     }
     function renderTip() {
       var el = $('tip');
@@ -37904,7 +37942,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     // The board only uses pointer events, so it never needs those clicks.
     boardEl.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
-    function userMove(uci, dragged) { nope = null; if (game.mode === 'pz') pzMove(uci, dragged); else if (game.tour) planMove(uci, dragged); else if (game.pr && game.pr.state === 'fix') fixMove(uci, dragged); else if (game.mode === 'lesson') lessonMove(uci, dragged); else playMove(uci, false, dragged); }
+    function userMove(uci, dragged) { nope = null; if (game.mode === 'pz') pzMove(uci, dragged); else if (game.tour) planMove(uci, dragged); else if (game.pr && game.pr.state === 'fix') fixMove(uci, dragged); else if (game.mode === 'lesson') lessonMove(uci, dragged); else if (viewing()) viewPlay(uci, dragged); else playMove(uci, false, dragged); }
     function playMove(uci, byBot, dragged) {
       var mover = G.turn(), left = clockOn() && !game.over && game.clock.at ? clockLeft(mover) : null;
       if (left != null && left <= 0) { flagFall(mover); return true; }   // ⏰ too late: the time ran out before this move
@@ -37954,8 +37992,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       return u && G.sanOf(u) ? u : null;
     }
     function fullMoves() { return +G.fen().split(' ')[5] || 1; }
+    function obviousR(r) {   // is the bot's move one that anybody would see? (mate in 1, or a small piece taking a much bigger one)
+      if (!r || !r.uci) return false;
+      if (r.mate > 0 && r.mate <= 1) return true;
+      var cp = pieceAt(r.uci.slice(2, 4)), mp = pieceAt(r.uci.slice(0, 2)); if (!cp || !mp) return false;
+      var V = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+      return V[cp.charAt(1)] >= 3 && V[cp.charAt(1)] > V[mp.charAt(1)];
+    }
     function botTurn() {
-      if (!game || game.over || game.mode !== 'bot' || G.turn() === game.you || thinking || (game.pr && game.pr.state)) return;
+      if (!game || game.over || game.mode !== 'bot' || G.turn() === game.you || thinking || viewing() || (game.pr && game.pr.state)) return;
       var bot = BOT[game.bot], my = ++token, t0 = Date.now(), wait0 = bot.elo < 1800 ? 450 + Math.random() * 650 : bot.fast ? 150 : 250, bs = bot.s;
       var bk0 = bookMove(bot), timed = clockOn();
       if (window.fvRep && !game.vr && !game.pw) bs = window.fvRep.weak(bot, game, bs, CHESS_BOTS, say);   // 🎯 you countered its opening: it plays worse for a while
@@ -37973,14 +38018,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         bs = Object.assign({}, bs); if (bs.time || bot.elo >= 1800) bs.time = Math.max(80, Math.min(bs.time || 900, budget * 0.85));
       }
       if (!timed && S.pace !== 'fast' && !(navigator.webdriver && window.__chessPace !== 'real')) {   // 🐢 no clock: still think like a real person
-        var lmR = G.moves(), toR = game.moves.length ? game.moves[game.moves.length - 1].slice(2, 4) : '', nR = game.moves.length, w;
-        if (bk0) w = 600 + Math.random() * 1000;   // an opening move it knows
-        else if (lmR.length === 1) w = 500 + Math.random() * 400;   // only one move
-        else if (toR && lmR.some(function (m) { return m.to === toR && m.capture; }) && Math.random() < 0.7) w = 700 + Math.random() * 800;   // a recapture
+        var lmR = G.moves(), toR = game.moves.length ? game.moves[game.moves.length - 1].slice(2, 4) : '', nR = game.moves.length, w, qk = 0;
+        if (bk0) { w = 450 + Math.random() * 700; qk = 1; }   // an opening move it knows (quick)
+        else if (lmR.length === 1) { w = 300 + Math.random() * 300; qk = 1; }   // only one move: instant-ish
+        else if (G.inCheck() && lmR.length <= 2) { w = 400 + Math.random() * 400; qk = 1; }   // check with two ways out: obvious
+        else if (toR && lmR.some(function (m) { return m.to === toR && m.capture; }) && Math.random() < 0.9) { w = 350 + Math.random() * 450; qk = 1; }   // a recapture: quick
         else { w = (1000 + Math.random() * 2600) * (nR < 12 ? 0.6 : 1) * (bot.elo >= 1800 ? 1.25 : 1); if (Math.random() < 0.12) w += 2000 + Math.random() * 2500; }   // (sometimes a long think)
         if (bot.fast) w *= 0.5;
         if (game.practice) w *= 0.6;   // (Coach Hoot already took a moment to check your move)
-        wait0 = Math.max(wait0, w);
+        wait0 = qk ? w : Math.max(wait0, w);
       } else if (game.practice) wait0 = Math.min(wait0, 300);   // (Coach Hoot already took a moment to check your move)
       thinking = true; renderSides(); renderStatus(); renderTools();
       var done = function (uci, r) {
@@ -38003,6 +38049,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         ask(bs, function (r) {
           if (my !== token) return;
           if (!r || !r.uci || !G.sanOf(r.uci)) { var lm = G.moves(); if (lm.length) done(pick(lm).uci, null); return; }
+          if (obviousR(r)) wait0 = Math.min(wait0, 350 + Math.random() * 350);   // grabbing a big piece / mate in 1: no need to ponder
           done(r.uci, r);
         });
       };
@@ -38125,19 +38172,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         render();
       });
     });
-    $('undo').addEventListener('click', function () {
+    $('undo').addEventListener('click', function () {   // ◀️ Back: just LOOK at the move before (nothing changes, no crown lost)
       if (game && game.pw) { game.flash = '⚡ No take-backs in Illegal Chess!'; game.flashT = Date.now() + 1800; render(); return; }
       if (!game || game.over || !game.moves.length) return;
-      var n = game.mode === 'bot' && !thinking ? 2 : 1;
-      if (n > game.moves.length) return;
-      cancelThinking(); clearTimeout(finish.tm); clearTimeout(flipTm); pauseClock();
-      for (var i = 0; i < n; i++) { G.undo(); game.moves.pop(); game.sans.pop(); }
-      if (game.mode === 'friend') { if (game.flip) orient = game.orient = G.turn(); resumeClock(); }
-      game.undos = (game.undos || 0) + 1; loseCrown(); game.botScore = null;
-      if (game.after) { game.after.mode = ''; game.after.want = null; game.after.text = ''; game.arrows = null; setTimeout(adviseNow, 30); }
-      var lu = game.moves[game.moves.length - 1]; last = lu ? { from: lu.slice(0, 2), to: lu.slice(2, 4) } : null;
-      sel = null; targets = []; hint = null;
-      save(); render(); botTurn();
+      viewGo(game.moves.length - 1);
+    });
+    $('fwd').addEventListener('click', function () { if (viewing()) viewGo(game.moves.length + 1); });
+    $('moves').addEventListener('click', function (ev) {   // tap any move in the list to look at that moment
+      var bt = ev.target && ev.target.closest ? ev.target.closest('b[data-ply]') : null;
+      if (bt && game && !game.over) viewGo(+bt.getAttribute('data-ply'));
     });
     $('flip').addEventListener('click', function () { if (!game) return; orient = game.orient = orient === 'w' ? 'b' : 'w'; save(); render(); });
     $('beat').addEventListener('click', function () {   // 🛡️ what opening is the bot playing, and how do I beat it?
@@ -39591,7 +39634,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     function openBox(g, it) {   // 📖 your opening went wrong? Do you already know a better one (or is there a new one to learn)?
       if (!g || g.mode !== 'bot' || g.fen || g.after || g.vr) return null;
-      var bad = it.filter(function (x) { return x.s === g.you && x.i < 16 && (x.cls === 'mist' || x.cls === 'miss' || x.cls === 'blund'); })[0];
+      var lost = !!g.over && g.over.res !== 'd' && g.over.res !== g.you, drew = !!g.over && g.over.res === 'd', lim = lost ? 22 : 16;   // (you lost? then a slip a bit later in the opening counts too)
+      var bad = it.filter(function (x) { return x.s === g.you && x.i < lim && (x.cls === 'mist' || x.cls === 'miss' || x.cls === 'blund'); })[0] || (lost || drew ? it.filter(function (x) { return x.s === g.you && x.i < lim && x.cls === 'inacc'; })[0] : null);
       if (!bad) return null;
       var bi = bad.i, V = viewAt(g.moves.slice(0, bi), g.fen), badSan = bad.r && bad.r.san || V.sanOf(g.moves[bi]) || '', bestSan = bad.r && bad.r.bestSan || '';
       var cands = [];
@@ -39608,8 +39652,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var lv = function (c) { return S.learn['op:' + c.L.id] || 0; };
       cands.sort(function (a, b) { return (lv(b) >= 2 ? 100 : lv(b) * 10) + lvlFit(b.L) + (b.L.pro ? 1 : 0) - ((lv(a) >= 2 ? 100 : lv(a) * 10) + lvlFit(a.L) + (a.L.pro ? 1 : 0)); });
       var box = mk('div', 'chs-psum chs-imp chs-openadv'); box.id = 'chs-openAdv';
-      box.appendChild(mk('p', 'chs-imph', '📖 Your opening'));
-      box.appendChild(mk('p', null, '🦉 Your opening went wrong on move ' + (Math.floor(bi / 2) + 1) + ': you played ' + badSan + (bestSan && bestSan !== badSan ? ', but ' + bestSan + ' was better' : '') + '.'));
+      box.appendChild(mk('p', 'chs-imph', lost ? '😢 You lost because of your opening' : drew ? '🤝 Your opening made it hard' : '📖 Your opening'));
+      box.appendChild(mk('p', null, '🦉 ' + (lost ? 'The game went wrong because of your opening: it slipped' : 'Your opening went wrong') + ' on move ' + (Math.floor(bi / 2) + 1) + ': you played ' + badSan + (bestSan && bestSan !== badSan ? ', but ' + bestSan + ' was better' : '') + '.'));
       var btn = function (t, f, id) { var b2 = mk('button', 'btn', t); b2.type = 'button'; b2.id = id; b2.addEventListener('click', function () { closeCard(); f(); }); box.appendChild(b2); };
       var c0 = cands[0];
       if (c0) {
@@ -42323,7 +42367,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function clockLeft(c) { var k = game.clock, t = k[c]; if (k.at && !game.over && G.turn() === c) t -= Date.now() - k.at; return Math.max(0, t); }
     function fmtClock(ms) { if (ms < 10000) return (Math.floor(ms / 100) / 10).toFixed(1); var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
     function pauseClock() { if (clockOn() && game.clock.at && !game.over) { var c = G.turn(); game.clock[c] = clockLeft(c); game.clock.at = null; } }
-    function resumeClock() { if (clockOn() && !game.over && game.moves.length && !game.clock.at) game.clock.at = Date.now(); }   // the clock starts after White's first move
+    function resumeClock() { if (clockOn() && !game.over && game.moves.length && !game.clock.at && !viewing()) game.clock.at = Date.now(); }   // the clock starts after White's first move
     function tickClock() {
       if (!clockOn() || game.over || $('game').hidden) return;
       [].forEach.call(root.querySelectorAll('.chs-clock'), function (el) {
