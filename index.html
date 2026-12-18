@@ -36994,11 +36994,17 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     //   ai = the AI's move first (a mistake that lets you use the pattern), n = checkmate in how many, limit = most moves allowed
     var CHESS_MATES = [
       { id: 'backrank', e: '🧱', n: 'Back-Rank Mate', d: 'The king is stuck behind its own pawns, so a rook or queen on the back row is checkmate!', tests: [{ fen: '3r2k1/5ppp/8/8/8/8/5PPP/4R1K1 b - - 0 1', ai: 'd8d2', n: 1 }, { fen: '2r3k1/pb3ppp/1p6/8/8/1P3N2/P4PPP/4R1K1 b - - 0 1', ai: 'c8c2', n: 1 }, { fen: '6k1/2q2ppp/8/8/8/8/1P3PPP/3Q2K1 b - - 0 1', ai: 'c7c2', n: 1 }], parts: [
-        { fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', n: 1 }, { fen: '1k6/ppp5/8/8/8/8/8/K3Q3 w - - 0 1', n: 1 }] },
+        { fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', n: 1 }, { fen: '1k6/ppp5/8/8/8/8/8/K3Q3 w - - 0 1', n: 1 },
+        { fen: '2r3k1/5ppp/8/3Q4/8/8/5PPP/3R2K1 w - - 0 1', n: 2, say: 'BUILDUP: their rook guards the back row. Pull it away with a queen sacrifice!', done: 'You got rid of the guard with a sacrifice!' },
+        { fen: '3r2k1/5ppp/8/8/Q7/8/5PPP/4R1K1 w - - 0 1', n: 2, say: 'BUILDUP: your queen is far away but eyes the back row. Sacrifice your rook so she can checkmate!', done: 'Rook sacrifice, then back-rank mate!' }] },
       { id: 'kiss', e: '💋', n: 'Queen Kiss Mate', d: 'Put your queen right next to the enemy king, protected by your own king. The king can’t take it!', tests: [{ fen: '6k1/Q7/5K2/8/8/8/8/8 b - - 0 1', ai: 'g8h8', n: 1 }, { fen: '2k5/7Q/2K5/8/8/8/8/8 b - - 0 1', ai: 'c8b8', n: 1 }, { fen: '3k4/p7/3K4/8/Q7/8/P7/8 b - - 0 1', ai: 'a7a6', n: 1 }], parts: [
         { fen: '7k/8/6K1/8/8/8/8/Q7 w - - 0 1', n: 1 }, { fen: '3k4/7Q/3K4/8/8/8/8/8 w - - 0 1', n: 1 }] },
       { id: 'smother', e: '🐴', n: 'Smothered Mate', d: 'The king is surrounded by its own pieces, so a knight can checkmate it all by itself!', tests: [{ fen: 'k3r3/pp6/8/3N4/8/8/5PPP/6K1 b - - 0 1', ai: 'e8b8', n: 1 }, { fen: '7k/6pp/5n2/4N3/8/8/5PPP/6K1 b - - 0 1', ai: 'f6g8', n: 1 }, { fen: '5r1k/pp4pp/8/q3N3/8/8/PP3PPP/3Q2K1 b - - 0 1', ai: 'f8g8', n: 1 }], parts: [
-        { fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1', n: 1 }] },
+        { fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1', n: 1, say: 'The king is boxed in by its own rook and pawns. Which piece can jump in?' },
+        { fen: 'r5rk/pp4pp/8/4N3/8/8/PP3PPP/6K1 w - - 0 1', n: 1, say: 'Same trick, more pieces on the board. Find the knight jump!', done: 'The king’s own pieces trapped it!' },
+        { fen: '5r1k/6pp/7N/8/8/1Q6/8/6K1 w - - 0 1', n: 2, say: 'BUILDUP: the rook is guarding the corner. Sacrifice your queen on g8! The rook HAS to take it, and then…', done: 'A queen sacrifice, then a smothered mate!' },
+        { fen: '5rk1/5Npp/8/8/8/1Q6/8/6K1 w - - 0 1', n: 3, say: 'BUILDUP: your knight is on f7. Move it away with a DOUBLE check (knight + queen) to push the king into the corner. Then use the queen trick!', done: 'The king got pushed into the corner and smothered!' },
+        { fen: '5r1k/6pp/8/4N3/8/1Q6/8/6K1 w - - 0 1', n: 4, say: 'The big one! Check with the knight, double check, queen sacrifice, smothered mate. Start with the knight on f7!', done: 'That’s Philidor’s Legacy: a famous combination from 1749!' }] },
       { id: 'arabian', e: '🌙', n: 'Arabian Mate', d: 'A rook and a knight team up to trap the king in the corner. The knight protects the rook!', tests: [{ fen: '3r3k/1R6/5Npp/8/8/8/6PP/6K1 b - - 0 1', ai: 'd8d2', n: 1 }, { fen: '7k/1R6/6p1/8/4N3/8/6PP/6K1 b - - 0 1', ai: 'g6g5', n: 2 }], parts: [
         { fen: '7k/1R6/5N2/8/8/8/8/7K w - - 0 1', n: 1 }] },
       { id: 'anastasia', e: '🦄', n: 'Anastasia’s Mate', d: 'A knight blocks the king’s escape squares, and a rook checkmates it on the edge.', tests: [{ fen: '8/4N1pk/8/3r4/8/4R3/5PPP/6K1 b - - 0 1', ai: 'd5d2', n: 1 }, { fen: '8/pp2N1pk/8/8/R2n4/8/5PPP/6K1 b - - 0 1', ai: 'd4c2', n: 1 }], parts: [
@@ -37009,6 +37015,19 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         { fen: '3rkr2/8/8/8/8/8/Q7/6K1 w - - 0 1', n: 1 }] },
       { id: 'damiano', e: '⚔️', n: 'Damiano’s Mate', d: 'A pawn protects your queen right in front of the castled king.', tests: [{ fen: '5rk1/pp3p2/5nP1/8/8/7Q/PP3P2/6K1 b - - 0 1', ai: 'f6d5', n: 1 }, { fen: '5rk1/1p3p2/p5P1/3q4/8/7Q/PP3PP1/6K1 b - - 0 1', ai: 'b7b5', n: 1 }], parts: [
         { fen: '5rk1/5p2/6P1/8/8/8/8/6KQ w - - 0 1', n: 1 }] },
+      { id: 'opera', e: '🎭', n: 'Opera Mate', d: 'A rook checks on the back row, and a bishop protects it and covers the king’s last escape square. Paul Morphy played it at the opera in 1858!', tests: [{ fen: '4k3/p4p2/8/6B1/8/8/8/3R2K1 b - - 0 1', ai: 'a7a6', n: 1 }, { fen: 'r1b1k3/1p3p2/8/6B1/8/8/5PPP/3R2K1 b - - 0 1', ai: 'b7b6', n: 1 }, { fen: '4k3/p1pn1p2/8/6B1/8/1Q6/5PPP/3R2K1 b - - 0 1', ai: 'a7a6', n: 2 }], parts: [
+        { fen: '4k3/5p2/8/6B1/8/8/8/3R2K1 w - - 0 1', n: 1, say: 'The bishop covers the escape square. Where does the rook go?' },
+        { fen: 'r1b1k3/1p3p2/8/6B1/8/8/5PPP/3R2K1 w - - 0 1', n: 1, say: 'Their rook and bishop can’t reach d8. Same idea!' },
+        { fen: '4k3/p1pn1p2/8/6B1/8/1Q6/5PPP/3R2K1 w - - 0 1', n: 2, say: 'BUILDUP: a knight stands in the way. Sacrifice your queen on b8 to pull it away!', done: 'Morphy’s famous queen sacrifice!' }] },
+      { id: 'lolli', e: '🍭', n: 'Lolli’s Mate', d: 'Your queen captures next to the king, and a pawn protects her. The king can’t take, so it’s checkmate!', tests: [{ fen: '5rk1/p4ppp/5P1Q/8/8/8/8/6K1 b - - 0 1', ai: 'a7a6', n: 1 }, { fen: 'r4rk1/5ppp/5P1Q/8/8/8/5PPP/6K1 b - - 0 1', ai: 'a8b8', n: 1 }, { fen: '3r2k1/5ppp/5P1Q/8/8/8/8/6K1 b - - 0 1', ai: 'd8e8', n: 1 }], parts: [
+        { fen: '5rk1/5ppp/5P1Q/8/8/8/8/6K1 w - - 0 1', n: 1, say: 'Your pawn on f6 protects g7. Which piece can capture there?' },
+        { fen: 'r4rk1/5ppp/5P1Q/8/8/8/5PPP/6K1 w - - 0 1', n: 1, say: 'Look for the protected square next to the king.' }] },
+      { id: 'morphy', e: '🎩', n: 'Morphy’s Mate', d: 'A bishop on the long diagonal covers the corner, and a rook checks on the g-file. The king has nowhere to go!', tests: [{ fen: '5rk1/pp3p1p/8/8/8/3R4/1B6/6K1 b - - 0 1', ai: 'a7a6', n: 1 }, { fen: 'r4rk1/pp3p1p/2n5/8/8/3R4/1B3PPP/6K1 b - - 0 1', ai: 'b7b6', n: 1 }, { fen: '2r2rk1/5p1p/p7/8/8/3R4/1B6/6K1 b - - 0 1', ai: 'a6a5', n: 1 }], parts: [
+        { fen: '5rk1/pp3p1p/8/8/8/3R4/1B6/6K1 w - - 0 1', n: 1, say: 'The bishop looks at the corner. Slide the rook to check!' },
+        { fen: 'r4rk1/pp3p1p/2n5/8/8/3R4/1B3PPP/6K1 w - - 0 1', n: 1, say: 'Same idea with more pieces around.' }] },
+      { id: 'double', e: '✌️', n: 'Double Check Mate', d: 'Two of your pieces give check at the same time! You can’t block or capture two attackers, so the king has to run, and sometimes it can’t.', tests: [{ fen: '3rkb2/3p3p/8/8/4N3/8/8/4R1K1 b - - 0 1', ai: 'h7h6', n: 1 }, { fen: '3rkr2/5p1p/8/8/4N3/8/8/4R1K1 b - - 0 1', ai: 'h7h5', n: 1 }, { fen: '3rkq2/5p2/p7/8/4N3/8/8/4R1K1 b - - 0 1', ai: 'a6a5', n: 1 }], parts: [
+        { fen: '3rkb2/3p4/8/8/4N3/8/8/4R1K1 w - - 0 1', n: 1, say: 'Your knight is hiding your rook! Move the knight so BOTH of them check.' },
+        { fen: '3rkr2/5p2/8/8/4N3/8/8/4R1K1 w - - 0 1', n: 1, say: 'Move the knight with check. The rook attacks too!' }] },
       { id: 'scholar', e: '🎓', n: 'Scholar’s Mate', d: 'Your queen and bishop team up on f7, the weakest square at the start of the game.', tests: [{ fen: 'rnbqk1nr/pppp1ppp/8/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3', ai: 'b8c6', n: 1, nomirror: 1 }, { fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', ai: 'c6d4', n: 1, nomirror: 1 }, { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3', ai: 'c6d4', n: 1, nomirror: 1 }], parts: [
         { fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', n: 1 }] },
       { id: 'fool', e: '🤡', n: 'Fool’s Mate', d: 'The fastest checkmate in chess! White made two weak pawn moves. You’re Black: punish them!', tests: [{ fen: 'rnbqkbnr/pppp1ppp/8/4p3/5P2/8/PPPPP1PP/RNBQKBNR w KQkq - 0 2', ai: 'g2g4', n: 1, nomirror: 1 }, { fen: 'rnbqkbnr/pppp1ppp/4p3/8/5P2/8/PPPPP1PP/RNBQKBNR w KQkq - 0 2', ai: 'g2g4', n: 1, nomirror: 1 }, { fen: 'rnbqkbnr/pppp1ppp/4p3/8/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2', ai: 'g2g4', n: 1, nomirror: 1 }, { fen: 'rnbqkbnr/ppp2ppp/3p4/4p3/8/P4P2/1PPPP1PP/RNBQKBNR w KQkq - 0 3', ai: 'g2g4', n: 1, nomirror: 1 }], parts: [
@@ -38339,6 +38358,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var my = ++token;
       ask({ depth: 2 * game.left - 1, time: 3000 }, function (r) {   // does this still force checkmate?
         if (my !== token || !game || game.mode !== 'lesson') return;
+        if (r && r.uci && !r.mate && r.depth === 0 && game.left >= 2) { forcedReply(r.uci, my); return; }   // only one legal reply: the engine skips searching
         if (r && r.uci && r.mate < 0 && -r.mate <= game.left - 1) {
           lessonTm = setTimeout(function () {
             if (my !== token) return;
@@ -38348,6 +38368,23 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           }, 450);
         } else { game.busy = false; undoSoon('❌ Close, but the king can escape. Try again!'); }
       });
+    }
+    function forcedReply(uci, my) {   // the opponent has just one legal move (like Rxg8 after a queen sacrifice): play it, then check we still mate
+      lessonTm = setTimeout(function () {
+        if (my !== token || !game || game.mode !== 'lesson') return;
+        applyMove(uci); game.left--;
+        ask({ depth: Math.max(1, 2 * game.left - 1), time: 3000 }, function (r2) {
+          if (my !== token || !game || game.mode !== 'lesson') return;
+          if (r2 && r2.uci && r2.mate > 0 && r2.mate <= game.left) {
+            game.busy = false;
+            coachSays('Good! The king had to move. Now finish it: checkmate in ' + game.left + (game.left === 1 ? '!' : ' moves!'));
+            render();
+          } else {
+            G.undo(); game.moves.pop(); game.sans.pop(); game.left++; game.busy = false;
+            undoSoon('❌ Close, but the king can escape. Try again!');
+          }
+        });
+      }, 450);
     }
     function undoSoon(msg) {   // show the wrong move for a moment, then take it back
       game.busy = true; game.wrong++; sound('wrong'); flash(msg); render();
@@ -38389,14 +38426,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       game.part = i; game.fen = P.fen; game.moves = []; game.sans = []; game.wrong = 0; game.busy = false; game.flash = ''; game.left = P.drill ? 0 : P.n;
       G.load(P.fen); game.you = G.turn(); game.orient = orient = game.you;
       last = null; sel = null; targets = []; hint = null;
-      coachSays((intro ? intro + '\n👉 ' : '👉 ') + (P.drill ? 'Checkmate the lone king. The computer will try to run away!' : 'Find checkmate' + (P.n === 1 ? ' in 1 move!' : ' in ' + P.n + ' moves!') + (game.you === 'b' ? ' (You’re Black this time.)' : '')));
+      coachSays((intro ? intro + '\n👉 ' : '👉 ') + (P.drill ? 'Checkmate the lone king. The computer will try to run away!' : 'Find checkmate' + (P.n === 1 ? ' in 1 move!' : ' in ' + P.n + ' moves!') + (game.you === 'b' ? ' (You’re Black this time.)' : '')) + (!P.drill && P.say ? '\n💡 ' + P.say : ''));
       showGame();
     }
     function partDone() {
       var L = MATE[game.lesson];
       game.busy = true; sound('win'); flash('🎉 Checkmate!');
       if (game.part + 1 < L.parts.length) {
-        coachSays('🎉 Checkmate! ' + pick(['Hoo hoo, nicely done!', 'You’re a natural!', 'Brilliant!']) + ' Here’s another one…');
+        coachSays('🎉 Checkmate! ' + (L.parts[game.part].done || pick(['Hoo hoo, nicely done!', 'You’re a natural!', 'Brilliant!'])) + ' Here’s another one…');
         render();
         var my = token;
         lessonTm = setTimeout(function () { if (my !== token || !game || game.mode !== 'lesson') return; setupPart(game.part + 1, ''); }, 2200);
@@ -38410,7 +38447,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (!(S.learn[key] >= 1)) S.learn[key] = 1;
       game.done = true; game.busy = false; save();
       if (kind === 'op') sound('win');
-      var said = kind === 'op' ? (game.coach || '').replace(/^👉 /, '') + '\n' : '';
+      var said = kind === 'op' ? (game.coach || '').replace(/^👉 /, '') + '\n' : (L.parts[game.part] && L.parts[game.part].done ? L.parts[game.part].done + '\n' : '');
       coachSays(said + '🎉 ' + pick(['Hoo hoo! Wonderful work!', 'You’re getting really good at this!', 'A true chess scholar!']) + (hasPlan ? '\n🗺️ Now YOU play what to do NEXT…' : '\n🧪 Next: a test against 🤖 Test Bot!'));
       render();
       var my = token;
@@ -38866,6 +38903,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var my = ++token;
       ask({ depth: 2 * game.left - 1, time: 3000 }, function (r) {   // does this still force checkmate?
         if (my !== token || !isTest()) return;
+        if (r && r.uci && !r.mate && r.depth === 0 && game.left >= 2) { testForced(r.uci, my); return; }   // only one legal reply
         if (r && r.uci && r.mate < 0 && -r.mate <= game.left - 1) {
           lessonTm = setTimeout(function () {
             if (my !== token || !isTest()) return;
@@ -38875,6 +38913,23 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           }, 600);
         } else testWrong('❌ That lets my king escape!');
       });
+    }
+    function testForced(uci, my) {   // I have just one legal move: play it, then check you still mate
+      lessonTm = setTimeout(function () {
+        if (my !== token || !isTest()) return;
+        applyMove(uci); game.left--;
+        ask({ depth: Math.max(1, 2 * game.left - 1), time: 3000 }, function (r2) {
+          if (my !== token || !isTest()) return;
+          if (r2 && r2.uci && r2.mate > 0 && r2.mate <= game.left) {
+            game.busy = false;
+            coachSays('Eek! I got away… for now. Checkmate me in ' + game.left + (game.left === 1 ? '!' : ' moves!'));
+            render();
+          } else {
+            G.undo(); game.moves.pop(); game.sans.pop(); game.left++;
+            testWrong('❌ That lets my king escape!');
+          }
+        });
+      }, 600);
     }
     function testWrong(msg) {   // checkmate tests: show the wrong move for a moment, take it back, then show the right one in blue
       game.busy = true; sound('wrong'); flash(msg); render();
