@@ -18278,6 +18278,193 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   window.fvTune = { panel: panel, get: function () { return T; }, apply: apply };
 })();
 /*TUNE-END*/
+
+/*QOL*/
+// ✨ Quality-of-life for the WHOLE Vault: ⭐ favorites, 🕑 jump back in, 🎲 surprise me, ⚙️ settings (sound, buzz, calm, big text, screen awake), 💾 backup & restore, ✨ update banner
+(function () {
+  var KEY = 'funvault-qol-v1', Q = {};
+  try { Q = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { Q = {}; }
+  Q.fav = Q.fav || []; Q.recent = Q.recent || [];
+  ['sound', 'vib', 'awake'].forEach(function (k) { if (Q[k] == null) Q[k] = 1; });
+  ['calm', 'big'].forEach(function (k) { if (Q[k] == null) Q[k] = 0; });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(Q)); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  // ---------- 🎨 styles ----------
+  var st = document.createElement('style');
+  st.textContent = [
+    'html { -webkit-tap-highlight-color: transparent; } body { overscroll-behavior-y: contain; }',
+    'button, a, [role=button], input, select, textarea, summary, label { touch-action: manipulation; }',
+    ':focus-visible { outline: 3px solid var(--accent, #7c5cff); outline-offset: 2px; }',
+    'html.fvq-big { font-size: 118%; }',
+    'html.fvq-calm *, html.fvq-calm *::before, html.fvq-calm *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }',
+    '#home .hero { position: relative; }',
+    '#fvq-gear { position: absolute; right: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line, rgba(128,128,128,.35)); background: color-mix(in srgb, var(--fg, #fff) 8%, transparent); color: inherit; font-size: 1.35rem; cursor: pointer; display: grid; place-items: center; }',
+    '#fvq-gear:active { transform: scale(.94); }',
+    '.fvq-star { position: absolute; top: 8px; right: 10px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; font-size: 1.4rem; line-height: 1; cursor: pointer; border-radius: 50%; opacity: .55; user-select: none; }',
+    '.fvq-star.on { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,200,0,.7)); } .fvq-star:hover { opacity: 1; }',
+    '#vault-grid .card { position: relative; }',
+    '.fvq-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }',
+    '.fvq-row .lbl { font-weight: 700; font-size: .85rem; opacity: .75; margin-right: 2px; }',
+    '.fvq-chip { font: inherit; font-weight: 700; font-size: .9rem; padding: 9px 14px; min-height: 42px; border-radius: 999px; border: 1px solid var(--line, rgba(128,128,128,.4)); background: color-mix(in srgb, var(--fg, #fff) 8%, transparent); color: inherit; cursor: pointer; }',
+    '.fvq-chip:active { transform: scale(.96); } .fvq-chip.hot { background: var(--accent, #7c5cff); color: #fff; border-color: transparent; }',
+    '.fvq-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 14px; }',
+    '.fvq-sheet { width: min(440px, 100%); max-height: 88vh; overflow: auto; background: var(--bg, #1b1b25); color: var(--fg, #fff); border: 1px solid var(--line, rgba(128,128,128,.4)); border-radius: 20px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }',
+    '.fvq-sheet { position: relative; } .fvq-x { position: sticky; float: right; top: 0; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line, rgba(128,128,128,.4)); background: var(--bg, #1b1b25); color: inherit; font-size: 1.1rem; cursor: pointer; }',
+    '.fvq-sheet h3 { margin: 0 0 4px; font-size: 1.3rem; } .fvq-sheet p { margin: 4px 0 10px; opacity: .8; font-size: .92rem; }',
+    '.fvq-tog { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; font: inherit; font-weight: 700; padding: 13px 14px; min-height: 52px; margin: 6px 0; border-radius: 14px; border: 1px solid var(--line, rgba(128,128,128,.4)); background: color-mix(in srgb, var(--fg, #fff) 6%, transparent); color: inherit; cursor: pointer; text-align: left; }',
+    '.fvq-tog b { padding: 4px 12px; border-radius: 999px; background: rgba(128,128,128,.3); font-size: .85rem; } .fvq-tog.on b { background: #22a559; color: #fff; }',
+    '.fvq-sheet textarea { width: 100%; min-height: 70px; box-sizing: border-box; border-radius: 12px; padding: 10px; font: .8rem monospace; background: rgba(128,128,128,.12); color: inherit; border: 1px solid var(--line, rgba(128,128,128,.4)); }',
+    '.fvq-msg { min-height: 1.3em; font-weight: 700; margin: 6px 0; }',
+    '.fvq-banner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9998; background: #22a559; color: #fff; font-weight: 800; padding: 13px 18px; border-radius: 999px; border: 0; box-shadow: 0 8px 28px rgba(0,0,0,.4); cursor: pointer; font-family: inherit; font-size: .95rem; }'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  // ---------- 🔊 sound, 📳 buzz, 🐢 calm, 🔠 big text ----------
+  var masters = [];
+  try {
+    var AN = window.AudioNode && AudioNode.prototype, oc = AN && AN.connect;
+    if (oc && window.AudioDestinationNode) AN.connect = function (dest) {   // every sound goes through one volume knob
+      try {
+        if (dest instanceof AudioDestinationNode) {
+          var ctx = dest.context;
+          if (!ctx.__fvm) { ctx.__fvm = ctx.createGain(); ctx.__fvm.gain.value = Q.sound ? 1 : 0; oc.call(ctx.__fvm, dest); masters.push(ctx.__fvm); }
+          var rest = [].slice.call(arguments, 1); return oc.apply(this, [ctx.__fvm].concat(rest));
+        }
+      } catch (e) {}
+      return oc.apply(this, arguments);
+    };
+    var op = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { try { if (!Q.sound) { this.muted = true; this.__fvmuted = true; } else if (this.__fvmuted) { this.muted = false; this.__fvmuted = false; } } catch (e) {} return op.apply(this, arguments); };
+    if (window.speechSynthesis) { var osp = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = function (u) { if (Q.sound) return osp(u); }; }
+    if (navigator.vibrate) { var ov = navigator.vibrate.bind(navigator); navigator.vibrate = function () { return Q.vib ? ov.apply(null, arguments) : false; }; }
+  } catch (e) {}
+  function applyAll() {
+    var h = document.documentElement; h.classList.toggle('fvq-big', !!Q.big); h.classList.toggle('fvq-calm', !!Q.calm);
+    masters.forEach(function (g) { try { g.gain.value = Q.sound ? 1 : 0; } catch (e) {} });
+    if (!Q.sound && window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
+    keepAwake();
+  }
+
+  // ---------- 🔆 keep the screen awake while you play ----------
+  var lock = null;
+  function playing() { var a = document.querySelector('.screen.active'); return a && a.id !== 'home'; }
+  function keepAwake() {
+    try {
+      if (Q.awake && playing() && !document.hidden) { if (!lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }, function () {}); }
+      else if (lock) { lock.release(); lock = null; }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', keepAwake);
+
+  // ---------- ⭐ favorites + 🕑 jump back in + 🎲 surprise me ----------
+  var grid = $('vault-grid'), cards = grid ? [].slice.call(grid.querySelectorAll(':scope > .card[data-goto]')) : [];
+  cards.forEach(function (c, i) { c.dataset.o = i; var s = mk('span', 'fvq-star', '☆'); s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Favorite'); s.title = 'Favorite'; s.dataset.g = c.getAttribute('data-goto'); c.appendChild(s); });
+  function nameOf(g) { var c = grid && grid.querySelector('[data-goto="' + g + '"]'); var h = c && c.querySelector('h2'); return h ? h.textContent : g; }
+  function iconOf(g) { var c = grid && grid.querySelector('[data-goto="' + g + '"]'); var ic = c && c.querySelector('.icon'); return ic ? ic.cloneNode(true) : null; }
+  function paintStars() { cards.forEach(function (c) { var s = c.querySelector('.fvq-star'), on = Q.fav.indexOf(s.dataset.g) >= 0; s.textContent = on ? '⭐' : '☆'; s.classList.toggle('on', on); s.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+  function sortCards() {
+    var sorted = cards.slice().sort(function (a, b) {
+      var fa = Q.fav.indexOf(a.getAttribute('data-goto')), fb = Q.fav.indexOf(b.getAttribute('data-goto'));
+      if ((fa >= 0) !== (fb >= 0)) return fa >= 0 ? -1 : 1;
+      if (fa >= 0) return fa - fb;
+      return a.dataset.o - b.dataset.o;
+    });
+    sorted.forEach(function (c) { grid.appendChild(c); });
+  }
+  function toggleFav(g) { var i = Q.fav.indexOf(g); if (i >= 0) Q.fav.splice(i, 1); else Q.fav.push(g); save(); paintStars(); sortCards(); }
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('.fvq-star'); if (!s) return;
+    e.preventDefault(); e.stopPropagation(); toggleFav(s.dataset.g);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var s = e.target && e.target.classList && e.target.classList.contains('fvq-star') ? e.target : null;
+    if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); toggleFav(s.dataset.g); }
+  }, true);
+
+  var row = mk('div', 'fvq-row'); row.id = 'fvq-row';
+  var vs = document.querySelector('#home .vs-bar'); if (vs && vs.parentNode) vs.parentNode.insertBefore(row, vs);
+  function paintRow() {
+    row.textContent = '';
+    var rec = Q.recent.filter(function (g) { return grid && grid.querySelector('[data-goto="' + g + '"]'); }).slice(0, 3);
+    if (rec.length) { row.appendChild(mk('span', 'lbl', '🕑 Jump back in:')); rec.forEach(function (g) { var b = mk('button', 'fvq-chip', nameOf(g)); b.type = 'button'; b.addEventListener('click', function () { var c = grid.querySelector('[data-goto="' + g + '"]'); if (c) c.click(); }); row.appendChild(b); }); }
+    var sb = mk('button', 'fvq-chip hot', '🎲 Surprise me'); sb.type = 'button'; sb.id = 'fvq-surprise';
+    sb.addEventListener('click', function () { var pool = cards.filter(function (c) { return !c.hidden && c.offsetParent !== null; }); if (!pool.length) pool = cards; var last = Q.recent[0], opts = pool.filter(function (c) { return c.getAttribute('data-goto') !== last; }); var pick = (opts.length ? opts : pool)[Math.floor(Math.random() * (opts.length ? opts : pool).length)]; if (pick) pick.click(); });
+    row.appendChild(sb);
+  }
+  var homeY = 0, curScreen = 'home';
+  function onScreen() {   // which screen is showing now?
+    var a = document.querySelector('.screen.active'); var id = a ? a.id : 'home'; if (id === curScreen) return;
+    if (curScreen === 'home') homeY = window.scrollY;
+    curScreen = id;
+    if (id === 'home') { paintRow(); setTimeout(function () { window.scrollTo(0, homeY); }, 30); }
+    else if (grid && grid.querySelector('[data-goto="' + id + '"]')) { Q.recent = [id].concat(Q.recent.filter(function (g) { return g !== id; })).slice(0, 6); save(); }
+    keepAwake();
+  }
+  try { new MutationObserver(onScreen).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+
+  // ---------- ⚙️ settings + 💾 backup ----------
+  var hero = document.querySelector('#home .hero'), gear = mk('button', null, '⚙️'); gear.id = 'fvq-gear'; gear.type = 'button'; gear.setAttribute('aria-label', 'Settings'); gear.title = 'Settings';
+  if (hero) hero.appendChild(gear);
+  function snapshot() { var d = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^(funvault-|fv_|fv-)/.test(k)) d[k] = localStorage.getItem(k); } return JSON.stringify({ v: 1, app: 'fun-vault', at: new Date().toISOString(), data: d }); }
+  function restore(txt) {
+    var o; try { o = JSON.parse(txt.trim()); } catch (e) { return 'That doesn’t look like a save code. Copy the WHOLE thing!'; }
+    if (!o || o.app !== 'fun-vault' || !o.data || typeof o.data !== 'object') return 'That isn’t a Fun Vault save.';
+    var n = 0; Object.keys(o.data).forEach(function (k) { if (/^(funvault-|fv_|fv-)/.test(k) && typeof o.data[k] === 'string') { try { localStorage.setItem(k, o.data[k]); n++; } catch (e) {} } });
+    return n ? n : 'Nothing to restore in that save.';
+  }
+  function openSettings() {
+    var ov = mk('div', 'fvq-modal'), sh = mk('div', 'fvq-sheet'); ov.appendChild(sh); ov.id = 'fvq-modal'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    function close() { ov.remove(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    var xb = mk('button', 'fvq-x', '✖'); xb.type = 'button'; xb.setAttribute('aria-label', 'Close'); xb.addEventListener('click', close); sh.appendChild(xb);
+    sh.appendChild(mk('h3', null, '⚙️ Settings'));
+    sh.appendChild(mk('p', null, 'These work in every game in the Vault.'));
+    [['sound', '🔊 Sound & voices'], ['vib', '📳 Buzz (vibration)'], ['awake', '🔆 Keep the screen on while I play'], ['calm', '🐢 Calm mode (less movement)'], ['big', '🔠 Bigger text']].forEach(function (t) {
+      var b = mk('button', 'fvq-tog' + (Q[t[0]] ? ' on' : '')); b.type = 'button'; b.id = 'fvq-t-' + t[0]; b.appendChild(mk('span', null, t[1])); var s = mk('b', null, Q[t[0]] ? 'ON' : 'OFF'); b.appendChild(s);
+      b.addEventListener('click', function () { Q[t[0]] = Q[t[0]] ? 0 : 1; save(); b.classList.toggle('on', !!Q[t[0]]); s.textContent = Q[t[0]] ? 'ON' : 'OFF'; applyAll(); });
+      sh.appendChild(b);
+    });
+    var h2 = mk('h3', null, '💾 Back up my progress'); h2.style.marginTop = '16px'; sh.appendChild(h2);
+    sh.appendChild(mk('p', null, 'Saves ALL your games (chess lessons, crowns, scores…). Use it to move to a new phone, or just to be safe.'));
+    var msg = mk('div', 'fvq-msg'); msg.id = 'fvq-msg';
+    var ta = mk('textarea'); ta.id = 'fvq-code'; ta.placeholder = 'Your save code shows here. To restore, paste a save code here and tap Restore.'; ta.setAttribute('aria-label', 'Save code');
+    var r1 = mk('div', 'fvq-row'); r1.style.margin = '6px 0';
+    var cp = mk('button', 'fvq-chip hot', '📋 Copy my save code'); cp.type = 'button'; cp.id = 'fvq-copy';
+    cp.addEventListener('click', function () { var s = snapshot(); ta.value = s; var done = function () { msg.textContent = '✅ Copied! Keep it somewhere safe.'; }; try { navigator.clipboard.writeText(s).then(done, function () { ta.select(); try { document.execCommand('copy'); done(); } catch (e) { msg.textContent = 'Select the code and copy it by hand 👇'; } }); } catch (e) { ta.select(); msg.textContent = 'Select the code and copy it by hand 👇'; } });
+    var dl = mk('button', 'fvq-chip', '⬇️ Save a file'); dl.type = 'button'; dl.id = 'fvq-file';
+    dl.addEventListener('click', function () { try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([snapshot()], { type: 'application/json' })); a.download = 'fun-vault-backup.json'; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = '✅ Saved a backup file.'; } catch (e) { msg.textContent = 'Couldn’t save a file here. Use Copy instead.'; } });
+    var rs = mk('button', 'fvq-chip', '♻️ Restore'); rs.type = 'button'; rs.id = 'fvq-restore';
+    rs.addEventListener('click', function () {
+      if (!ta.value.trim()) { msg.textContent = 'Paste your save code in the box first 👆'; return; }
+      if (rs.dataset.sure !== '1') { rs.dataset.sure = '1'; rs.textContent = '⚠️ Tap again to replace my saves'; return; }
+      var res = restore(ta.value); rs.dataset.sure = ''; rs.textContent = '♻️ Restore';
+      if (typeof res === 'number') { msg.textContent = '✅ Restored ' + res + ' saves! Reloading…'; setTimeout(function () { location.reload(); }, 900); } else msg.textContent = '❌ ' + res;
+    });
+    var pf = mk('input'); pf.type = 'file'; pf.accept = '.json,application/json'; pf.hidden = true; pf.id = 'fvq-pick';
+    pf.addEventListener('change', function () { var f = pf.files && pf.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { ta.value = String(rd.result || ''); msg.textContent = 'Loaded the file. Tap Restore.'; }; rd.readAsText(f); });
+    var lf = mk('button', 'fvq-chip', '📂 Open a file'); lf.type = 'button'; lf.addEventListener('click', function () { pf.click(); });
+    [cp, dl, lf, rs].forEach(function (b) { r1.appendChild(b); });
+    sh.appendChild(r1); sh.appendChild(ta); sh.appendChild(msg); sh.appendChild(pf);
+    var x = mk('button', 'fvq-chip', '✔️ Done'); x.type = 'button'; x.id = 'fvq-done'; x.addEventListener('click', close); x.style.marginTop = '8px'; sh.appendChild(x);
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+    document.body.appendChild(ov);
+  }
+  gear.addEventListener('click', openSettings);
+
+  // ---------- ✨ “a new version is ready” ----------
+  function ver() { return fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length')) : null; }).catch(function () { return null; }); }
+  var base = null; try { ver().then(function (v) { base = v; }); } catch (e) {}
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !base || $('fvq-banner')) return;
+    ver().then(function (v) { if (v && v !== base && !$('fvq-banner')) { var b = mk('button', 'fvq-banner', '✨ New update! Tap to refresh'); b.id = 'fvq-banner'; b.type = 'button'; b.addEventListener('click', function () { location.reload(); }); document.body.appendChild(b); } });
+  });
+
+  paintStars(); sortCards(); paintRow(); applyAll();
+  window.fvQol = { get: function () { return Q; }, snapshot: snapshot, restore: restore, open: openSettings, toggleFav: toggleFav };
+})();
+/*QOL-END*/
   </script>
   <!-- ================= BEAT BATTLE ================= -->
   <section id="beat" class="screen bb">
