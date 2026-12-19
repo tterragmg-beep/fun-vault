@@ -16974,7 +16974,7 @@
     if (tax) { L.money -= tax; L.taxPaid = (L.taxPaid || 0) + tax; parts.push((o.rz ? '👑 kingdom taxes ' : '🏛️ taxes ') + o.cr(-tax)); }
     if (L.age >= 18 && !L.jail) {
       var mouths = 0; try { mouths = o.kids().filter(function (k) { return k.age < 18; }).length; } catch (e) {}
-      food = Math.round(((o.rz ? 1800 : 2400) + mouths * 800) * (L.mode === 'hard' ? 1.25 : 1));
+      food = Math.round((4200 + mouths * 800) * (L.mode === 'hard' ? 1.25 : 1));
       if (L.money >= food) { L.money -= food; parts.push('🍞💧 food and water ' + o.cr(-food) + (mouths ? ' (you + ' + mouths + (mouths === 1 ? ' kid)' : ' kids)') : '')); }
       else {
         var paid = Math.max(0, Math.floor(L.money)); L.money -= paid;
@@ -22588,6 +22588,23 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (hooks[name] && hooks[name].enter) hooks[name].enter();
     }
     window.go = go;
+    // 🖼️ show a game screen inside another page (Overclock's Games panel)
+    var emb = null;
+    window.fvEmbedOpen = function (name, box, onClose) {
+      var s = screens[name]; if (!s || emb || !box) return false;
+      emb = { name: name, s: s, parent: s.parentNode, next: s.nextSibling, onClose: onClose };
+      box.appendChild(s); s.classList.add('active', 'embedded');
+      if (hooks[name] && hooks[name].enter) hooks[name].enter();
+      return true;
+    };
+    window.fvEmbedClose = function () {
+      if (!emb) return false; var e = emb; emb = null;
+      try { if (hooks[e.name] && hooks[e.name].leave) hooks[e.name].leave(); } catch (x) {}
+      e.s.classList.remove('active', 'embedded'); e.parent.insertBefore(e.s, e.next);
+      if (e.onClose) try { e.onClose(); } catch (x) {}
+      return true;
+    };
+    window.fvBackToGames = function () { if (!window.fvEmbedClose()) go('rig'); };
     window.addEventListener('popstate', function () { if (current !== 'home') go('home', true); });
 
     // Offer a one-tap install where the browser supports it (Chrome, Edge, Samsung Internet).
@@ -25604,7 +25621,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       a.innerHTML = img + '<span><span class="sd-t">' + esc(d.title) + '</span><span class="sd-p"><span class="sd-off' + (s >= 75 ? ' big' : s === 0 ? ' zero' : '') + '">' + (s ? '-' + s + '%' : '0%') + '</span>' +
         (s ? '<span class="sd-was">' + esc(money(d.normalPrice)) + '</span>' : '') + '<span class="sd-now">' + esc(money(d.salePrice)) + '</span></span>' +
         (d.steamRatingText ? '<span class="sd-r">👍 ' + esc(d.steamRatingText) + (d.steamRatingPercent && +d.steamRatingPercent ? ' (' + esc(d.steamRatingPercent) + '%)' : '') + (pop(d) ? ' · 🔥 ' + bigNum(pop(d)) + ' reviews' : '') + '</span>' : '') + '</span>';
-      return a;
+      return window.fvWatchWrap ? window.fvWatchWrap(a, d) : a;
     }
     function show() {   // draw the list (only the first `run.shown`, so phones stay fast; ⬇️ shows more)
       var L = $('list'), list = sortList(run.got), n = Math.min(list.length, run.shown);
@@ -28780,7 +28797,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
 
     function blank(first, last, district, world) {
       var d = NH.districts[district] || NH.districts[0];
-      return { v: 1, world: world || 'cyber', lid: Date.now().toString(36) + R(100, 999), logTotal: 0, gen: 1, born: world === 'rezero' ? 400 + R(0, 20) : 2088 + R(0, 20), first: first, last: last, age: 0, alive: true,
+      return { v: 1, gig: (window.fvGigLife && window.fvGigLife()) ? 1 : 0, world: world || 'cyber', lid: Date.now().toString(36) + R(100, 999), logTotal: 0, gen: 1, born: world === 'rezero' ? 400 + R(0, 20) : 2088 + R(0, 20), first: first, last: last, age: 0, alive: true,
         st: { happy: R(60, 90), health: R(70, 100), smarts: R(20, 85), style: R(20, 85) },
         money: 0, fame: 0, good: 0, mischief: 0, district: district, tier: d.tier, people: [], nextId: 1,
         school: null, hsGrade: null, edu: 'none', major: null, uni: null, job: null, lastJob: null, everJob: false, retired: false, pension: 0,
@@ -29427,7 +29444,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       award('firstlife');
       graves.unshift({ n: L.first + ' ' + L.last, b: L.born, a: L.age, c: cause, r: L.ribbon, w: netWorth(), g: L.gen || 1, wd: L.world });
       graves = graves.slice(0, 30);
-      try { if (window.fvLifeDone) window.fvLifeDone({ age: L.age, gen: L.gen || 1, cause: cause, name: L.first + ' ' + L.last }); } catch (e) {}   // 💵 Overclock life gigs
+      try { if (window.fvLifeDone && L.gig) window.fvLifeDone({ age: L.age, gen: L.gen || 1, cause: cause, name: L.first + ' ' + L.last }); } catch (e) {}   // 💵 Overclock life gigs
       saveGraves(); save();
       showDead();
     }
@@ -31930,6 +31947,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     // ---- 🔑 codes and 👑 premium ----
     function codeSheet(back) {
+      if (window.fvGigLife && window.fvGigLife()) { sheet('🔑 Codes', function (c) { note(c, '🚫 Codes are turned off during an Overclock gig! Finish this life first.'); if (back) opt(c, '←', 'Back', '', back); }); return; }
       sheet('🔑 Codes', function (c) {
         note(c, premium ? '👑 Premium is on! You have God Mode, the Time Machine, a Guardian Angel, and premium stuff to buy.' : premiumOwned ? '👑 Premium is off, so you’re playing without its benefits. Turn it back on below anytime.' : 'Got a secret code? Type it here to unlock extras.');
         var f = mk('form', 'lf-codeform'), inp = mk('input'), b = mk('button', 'btn', 'Redeem');
@@ -31950,6 +31968,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       try { $('code').focus({ preventScroll: true }); } catch (e) {}
     }
     function redeem(raw, back) {
+      if (window.fvGigLife && window.fvGigLife()) return;
       var code = String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!code) return;
       if (CODES[code] === 'premium') {
@@ -32154,6 +32173,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     });
     useWorld();
     window.registerHook('life', function () {
+      var gigNow = !!(window.fvGigLife && window.fvGigLife());   // 🕹️ Overclock gigs: no codes, no premium, no custom lives
+      if (gigNow) { if (!window.__lfHold) window.__lfHold = { p: premium, a: allAch, c: customOn }; premium = false; allAch = false; customOn = false; }
+      else if (window.__lfHold) { premium = window.__lfHold.p; allAch = window.__lfHold.a; customOn = window.__lfHold.c; window.__lfHold = null; }
+      try { $('codes').hidden = gigNow; } catch (e) {}
       useWorld();
       if (L && L.alive) { view('life'); render(); nextEvent(); } else worldsView();
     }, function () { abortBattle(); closeCard(); });
@@ -33546,7 +33569,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         '.rg-gcard[aria-pressed="true"]{background:color-mix(in srgb,var(--rg-a) 18%,var(--panel-2));border-color:var(--rg-a)}' +
         '.rg-gcard:focus-visible{outline:3px solid var(--accent);outline-offset:2px}' +
         '.rg-gsec{display:flex;flex-direction:column;gap:8px;margin-top:6px}.rg-gsec[hidden]{display:none}' +
-        '.rg-botlist{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto;padding-right:2px}.rg-gcpu{font-size:.8rem;margin:2px 0 0;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--rg-a) 10%,var(--panel-2));border:1px dashed var(--rg-a)}';
+        '.screen.embedded>.topbar{display:none}.screen.embedded{padding:0}.rg-embed[hidden]{display:none}.rg-embbar{margin-bottom:8px}.rg-botlist{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto;padding-right:2px}.rg-gcpu{font-size:.8rem;margin:2px 0 0;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--rg-a) 10%,var(--panel-2));border:1px dashed var(--rg-a)}';
       document.head.appendChild(hubCss);
 
       var HUB = [['cup', '🏁', 'Stronger PC'], ['bug', '🐛', 'Bug Hunt'], ['sport', '🏟️', 'Sports'], ['chess', '♟️', 'Chess'], ['life', '🧬', 'Lifetimes']];
@@ -33629,8 +33652,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         });
         updBots();
         var armed = gigsLoad().armed;
-        setT(hub.st.lifeTxt, (armed ? '✅ Gig entered! Live a life and get paid when it ends. ' : 'Entry ' + money(lifeFee()) + '. ') + 'Age 30 pays ' + money(lifePay(30, 1)) + ', age 60 ' + money(lifePay(60, 1)) + ', age 90 ' + money(lifePay(90, 1)) + '. Later generations pay a bonus.');
-        if (hub.lifeBtn) { setT(hub.lifeBtn, armed ? '🧬 Play' : '🧬 ' + money(lifeFee())); hub.lifeBtn.disabled = !armed && S.money < lifeFee(); }
+        setT(hub.st.lifeTxt, (armed ? '✅ Gig entered! Start a NEW life right here. You get paid when it ends. ' : 'Entry ' + money(lifeFee()) + '. No cheat codes in gigs. Food and water cost $4,200 a year. ') + 'Age 30 pays ' + money(lifePay(30, 1)) + ', age 60 ' + money(lifePay(60, 1)) + ', age 90 ' + money(lifePay(90, 1)) + '. Later generations pay a bonus.');
+        if (hub.lifeBtn) { setT(hub.lifeBtn, armed ? '🧬 Play here' : '🧬 ' + money(lifeFee())); hub.lifeBtn.disabled = !armed && S.money < lifeFee(); }
         var lg = S.gigLast || 'No gigs yet. Go play some chess or live a life!'; setT(hub.st.last1, lg); setT(hub.st.last2, lg);
       }
       // open the right game by itself when something starts
@@ -33669,16 +33692,34 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           b.textContent = why; b.disabled = why !== go;
         });
       }
+      // 🖼️ chess and Lifetimes open right inside the Games panel
+      hub.emb = {};
+      function embedOpen(name) {
+        var sec = hub.secs[name]; if (!sec || !window.fvEmbedOpen) return false;
+        var box = hub.emb[name];
+        if (!box) {
+          box = el('div', 'rg-embed'); box.id = 'rg-embed-' + name;
+          var bar = el('button', 'btn ghost slim rg-embbar', '⬅️ Back to Games'); bar.type = 'button'; bar.addEventListener('click', function () { window.fvBackToGames(); }); box.appendChild(bar);
+          sec.appendChild(box); hub.emb[name] = box;
+        }
+        [].forEach.call(sec.children, function (c) { if (c !== box) c.hidden = true; });
+        box.hidden = false;
+        var ok = window.fvEmbedOpen(name, box, function () { [].forEach.call(sec.children, function (c) { c.hidden = false; }); box.hidden = true; });
+        if (!ok) { [].forEach.call(sec.children, function (c) { c.hidden = false; }); box.hidden = true; return false; }
+        try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        return true;
+      }
+      window.fvGigLife = function () { return !!gigsLoad().armed; };
       function gigPlay(id) {
         var B = window.__chess && window.__chess.bots.filter(function (b) { return b.id === id; })[0]; if (!B) return;
         var fee = chessFee(B); if (S.money < fee) { say('💸 You need ' + money(fee) + ' to enter a game against ' + B.n + '.', 'warn'); return; }
         S.money -= fee; save(); render(true); say('♟️ You paid ' + money(fee) + ' to play ' + B.e + ' ' + B.n + '. Good luck!', 'good');
-        window.fvGigBot = id; window.go('chess');
+        window.fvGigBot = id; if (!embedOpen('chess')) window.go('chess');
       }
       function lifeEnter() {
-        var o = gigsLoad(); if (o.armed) { window.go('life'); return; }
+        var o = gigsLoad(); if (o.armed) { if (!embedOpen('life')) window.go('life'); return; }
         var fee = lifeFee(); if (S.money < fee) { say('💸 You need ' + money(fee) + ' to enter a Lifetimes gig.', 'warn'); return; }
-        S.money -= fee; o.armed = 1; gigsSave(o); save(); render(true); say('🧬 You paid ' + money(fee) + ' to enter a Lifetimes gig. When your life ends, you get paid!', 'good'); window.go('life');
+        S.money -= fee; o.armed = 1; gigsSave(o); save(); render(true); say('🧬 You paid ' + money(fee) + ' to enter a Lifetimes gig. Start a NEW life. When it ends, you get paid!', 'good'); if (!embedOpen('life')) window.go('life');
       }
       // ---------- 🏁 competition in every paying game ----------
       function rpois(l) { var L = Math.exp(-l), k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L && k < 25); return k - 1; }
@@ -33756,7 +33797,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       window.__rig.bugRivals = bugRivals; window.__rig.lifeRivals = lifeRivals; window.__rig.gigPlay = gigPlay; window.__rig.buildBots = buildBots;
       try { buildHub(); } catch (e) {}
 
-    window.registerHook('rig', enter, leave);
+    window.registerHook('rig', enter, function () { try { window.fvEmbedClose && window.fvEmbedClose(); } catch (e) {} leave(); });
   })();
 </script>
 <script>
@@ -39577,7 +39618,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           var gi = window.fvGigInfo ? window.fvGigInfo(game.bot, draw ? 'd' : won ? 'w' : 'l', game.moves.length) : null;
           c.appendChild(mk('p', 'chs-quote', '💵 ' + (gi ? gi.text : 'Overclock pays you for this game.')));
           c.appendChild(mk('p', null, '📂 This game is saved in your chess games. Tap 🔍 to see what went wrong, or review it any time!'));
-          var gb2 = mk('button', 'btn', '🕹️ Back to Games'); gb2.type = 'button'; gb2.id = 'chs-gigBack'; gb2.addEventListener('click', function () { closeCard(); window.go('rig'); }); c.appendChild(gb2);
+          var gb2 = mk('button', 'btn', '🕹️ Back to Games'); gb2.type = 'button'; gb2.id = 'chs-gigBack'; gb2.addEventListener('click', function () { closeCard(); window.fvBackToGames(); }); c.appendChild(gb2);
           var gb3 = mk('button', 'btn ghost', '👀 See board'); gb3.type = 'button'; gb3.addEventListener('click', closeCard); c.appendChild(gb3);
           return;
         }
@@ -39689,7 +39730,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (e.target.closest('[data-skip]') && game && game.mode === 'drill' && game.pr && game.pr.state === 'fix') drillNext();
     });
     $('rematch').addEventListener('click', rematch);
-    $('pick').addEventListener('click', function () { if (game && game.gig) { window.go('rig'); return; } showMenu(); });
+    $('pick').addEventListener('click', function () { if (game && game.gig) { window.fvBackToGames(); return; } showMenu(); });
 
     // ---- 🎓 lessons with Coach Hoot, then a test against 🤖 Test Bot ----
     // S.learn['op:italian']: 1 = you did the lesson (the test is still left), 2 = you passed the test too (⭐)
@@ -45420,6 +45461,184 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     g.forEach(function (x) { var sp = document.createElement('span'); sp.textContent = x.e; sp.title = x.t; desk.appendChild(sp); });
   }
   setInterval(upd, 700);
+})();
+
+</script>
+<script>
+// ============ ⭐ Steam watchlist: mark a game and get told when it goes on sale ============
+(function () {
+  var KEY = 'funvault-steamwatch-v1', API = 'https://www.cheapshark.com/api/1.0/', GO = 'https://www.cheapshark.com/redirect?dealID=';
+  var sec = document.getElementById('steam'), ctl = sec && sec.querySelector('.sd-controls');
+  if (!sec || !ctl) return;
+  var W = { list: [], at: 0, told: {} };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.list) { W.list = sv.list; W.at = sv.at || 0; W.told = sv.told || {}; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(v) { v = +v; return v === 0 ? 'FREE' : '$' + v.toFixed(2); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var GOALS = [[1, 'Any sale'], [25, '25%+ off'], [50, '50%+ off'], [75, '75%+ off']];
+  function find(gid) { for (var i = 0; i < W.list.length; i++) if (String(W.list[i].gid) === String(gid)) return W.list[i]; return null; }
+  function onSale(g) { return g.sale > 0 && g.sale >= (g.goal || 1) && g.deal; }
+  function saleList() { return W.list.filter(onSale); }
+
+  // ---- looks
+  var css = document.createElement('style');
+  css.textContent = '.sw-panel{display:flex;flex-direction:column;gap:8px}.sw-alert{padding:9px 11px;border-radius:12px;font-weight:700;background:color-mix(in srgb,var(--c9) 22%,var(--panel-2));border:1px solid var(--c9)}' +
+    '.sw-add{display:flex;gap:6px}.sw-add .btn{flex:0 0 auto;width:auto}.sw-add input{flex:1 1 0;width:auto;min-width:0;font:inherit;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg)}' +
+    '.sw-row{display:grid;grid-template-columns:72px 1fr auto;gap:9px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}' +
+    '.sw-row.hot{border-color:var(--c9);background:color-mix(in srgb,var(--c9) 14%,var(--panel-2))}.sw-row img,.sw-row .sw-ph{width:72px;height:34px;border-radius:7px;object-fit:cover;background:var(--panel)}' +
+    '.sw-t{display:block;font-weight:700;font-size:.9rem;line-height:1.2}.sw-s{display:block;font-size:.78rem;color:var(--muted);line-height:1.3}.sw-s b{color:var(--fg)}' +
+    '.sw-x{border:0;background:none;font-size:1.1rem;cursor:pointer;color:var(--muted);padding:6px}.sw-goal{font:inherit;font-size:.78rem;margin-top:3px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}' +
+    '.sw-cw{position:relative}.sw-star{position:absolute;top:4px;right:4px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:1.15rem;cursor:pointer;line-height:1;display:grid;place-items:center}' +
+    '.sw-star[aria-pressed="true"]{background:#ffd34d;border-color:#e0a800}.sw-badge{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;background:#ffd34d;color:#3a2a00;font-weight:800;font-size:.78rem}' +
+    '.sw-snack{position:fixed;left:10px;right:10px;bottom:12px;z-index:9999;display:flex;gap:8px;align-items:center;padding:11px 13px;border-radius:14px;background:#1f2937;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);font-weight:700}' +
+    '.sw-snack[hidden]{display:none}.sw-snack span{flex:1;font-size:.9rem}.sw-snack button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:8px 11px;cursor:pointer}';
+  document.head.appendChild(css);
+
+  // ---- the panel
+  var panel = el('div', 'panel sw-panel'); panel.id = 'sw-panel';
+  var kick = el('div', 'bs-kicker', '⭐ My watchlist '); var cnt = el('span'); cnt.id = 'sw-count'; kick.appendChild(cnt);
+  var alertEl = el('div', 'sw-alert'); alertEl.id = 'sw-alert'; alertEl.hidden = true; alertEl.setAttribute('role', 'status');
+  var note = el('p', 'sd-note', 'Want a game on sale? Add it here (or tap ⭐ on any game below). When its price drops, it shows up here and on the home screen!');
+  var add = el('div', 'sw-add'), inp = el('input'); inp.id = 'sw-q'; inp.type = 'search'; inp.maxLength = 50; inp.placeholder = '➕ Add a game: “btd6”, “minecraft”…'; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('aria-label', 'Add a game to watch');
+  var findBtn = el('button', 'btn', 'Find'); findBtn.type = 'button'; findBtn.id = 'sw-find'; add.appendChild(inp); add.appendChild(findBtn);
+  var resEl = el('div', 'sd-list'); resEl.id = 'sw-res'; resEl.style.display = 'grid'; resEl.style.gap = '6px';
+  var listEl = el('div'); listEl.id = 'sw-list'; listEl.style.display = 'grid'; listEl.style.gap = '6px';
+  var stat = el('p', 'sd-note'); stat.id = 'sw-status'; stat.setAttribute('aria-live', 'polite');
+  var chk = el('button', 'btn ghost', '🔄 Check prices now'); chk.type = 'button'; chk.id = 'sw-check';
+  var bell = el('button', 'btn ghost', '🔔 Phone alerts'); bell.type = 'button'; bell.id = 'sw-bell'; bell.hidden = !(window.Notification && Notification.permission === 'default');
+  [kick, alertEl, note, add, resEl, listEl, stat, chk, bell].forEach(function (n) { panel.appendChild(n); });
+  ctl.parentNode.insertBefore(panel, ctl);
+
+  // ---- 🏠 home badge + snackbar
+  var homeCard = document.querySelector('.card[data-goto="steam"]'), badge = el('span', 'sw-badge'); badge.id = 'sw-badge'; badge.hidden = true;
+  if (homeCard) homeCard.appendChild(badge);
+  var snack = el('div', 'sw-snack'); snack.id = 'sw-snack'; snack.hidden = true; snack.setAttribute('role', 'status');
+  var snackT = el('span'), snackGo = el('button', null, 'Look'), snackX = el('button', null, '✕'); snackGo.type = snackX.type = 'button'; snackX.setAttribute('aria-label', 'Close');
+  snackGo.addEventListener('click', function () { snack.hidden = true; window.go('steam'); }); snackX.addEventListener('click', function () { snack.hidden = true; });
+  snack.appendChild(snackT); snack.appendChild(snackGo); snack.appendChild(snackX); document.body.appendChild(snack);
+  var snackTm = 0;
+  function tell(txt) {
+    snackT.textContent = txt; snack.hidden = false; clearTimeout(snackTm); snackTm = setTimeout(function () { snack.hidden = true; }, 12000);
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('⭐ Steam sale!', { body: txt }); } catch (e) {}
+  }
+
+  // ---- drawing
+  function draw() {
+    cnt.textContent = W.list.length ? '(' + W.list.length + ')' : '';
+    var hot = saleList();
+    alertEl.hidden = !hot.length;
+    if (hot.length) alertEl.textContent = '🔔 ' + hot.length + (hot.length === 1 ? ' game you are watching is' : ' games you are watching are') + ' ON SALE: ' + hot.map(function (g) { return g.title + ' (-' + g.sale + '%)'; }).join(', ');
+    badge.hidden = !hot.length; badge.textContent = '🔔 ' + hot.length + ' on sale!';
+    listEl.innerHTML = '';
+    if (!W.list.length) { var em = el('p', 'sd-note', '⭐ Nothing here yet. Add a game above!'); listEl.appendChild(em); }
+    W.list.slice().sort(function (a, b) { return (onSale(b) ? 1 : 0) - (onSale(a) ? 1 : 0); }).forEach(function (g) {
+      var hotG = onSale(g), r = el('div', 'sw-row' + (hotG ? ' hot' : '')); r.setAttribute('data-gid', g.gid);
+      r.appendChild(/^https:\/\//.test(g.thumb || '') ? (function () { var i = el('img'); i.src = g.thumb; i.alt = ''; i.loading = 'lazy'; return i; })() : el('span', 'sw-ph'));
+      var m = el('div'), t = el('span', 'sw-t', g.title), s = el('span', 'sw-s');
+      if (!g.chk) s.textContent = '⏳ Checking the price…';
+      else if (!g.deal && !g.now) s.textContent = '🤷 Not found on Steam right now';
+      else if (hotG) s.innerHTML = '🔥 <b>ON SALE -' + g.sale + '%</b> · now <b>' + esc(money(g.now)) + '</b> <s>' + esc(money(g.normal)) + '</s> · <a href="' + GO + encodeURIComponent(g.deal) + '" target="_blank" rel="noopener noreferrer">Get the deal →</a>';
+      else if (g.sale > 0) s.innerHTML = '🏷️ -' + g.sale + '% now (' + esc(money(g.now)) + '), but you want ' + (g.goal > 1 ? g.goal + '%+ off' : 'any sale') + '. Still waiting…';
+      else s.innerHTML = '⏳ Not on sale yet · costs <b>' + esc(money(g.now)) + '</b>';
+      m.appendChild(t); m.appendChild(s);
+      var sel = el('select', 'sw-goal'); sel.setAttribute('aria-label', 'Tell me when ' + g.title + ' is');
+      GOALS.forEach(function (o) { var op = el('option', null, '🔔 ' + o[1]); op.value = o[0]; if (+g.goal === o[0] || (!g.goal && o[0] === 1)) op.selected = true; sel.appendChild(op); });
+      sel.addEventListener('change', function () { g.goal = +sel.value; delete W.told[g.gid]; save(); draw(); });
+      m.appendChild(sel); r.appendChild(m);
+      var x = el('button', 'sw-x', '✕'); x.type = 'button'; x.title = 'Stop watching'; x.setAttribute('aria-label', 'Stop watching ' + g.title); x.addEventListener('click', function () { unwatch(g.gid); });
+      r.appendChild(x); listEl.appendChild(r);
+    });
+    [].forEach.call(document.querySelectorAll('#sd-list .sw-star'), function (b) { var on = !!find(b.getAttribute('data-gid')); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '⭐' : '☆'; });
+    [].forEach.call(resEl.querySelectorAll('.sw-star'), function (b) { var on = !!find(b.getAttribute('data-gid')); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '⭐' : '☆'; });
+  }
+  function watch(gid, title, thumb, d) {
+    if (!gid || find(gid)) return;
+    var g = { gid: String(gid), title: title || 'A game', thumb: thumb || '', goal: 1, sale: 0, normal: 0, now: 0, deal: '', chk: 0 };
+    if (d && +d.salePrice >= 0) { g.sale = Math.round(+d.savings || 0); g.normal = +d.normalPrice || 0; g.now = +d.salePrice; g.deal = d.dealID || ''; g.chk = Date.now(); }
+    W.list.push(g); save(); draw(); checkAll(true);
+  }
+  function unwatch(gid) { W.list = W.list.filter(function (g) { return String(g.gid) !== String(gid); }); delete W.told[gid]; save(); draw(); }
+
+  // ---- 🏷️ check the prices
+  var busy = false;
+  function checkAll(force) {
+    if (busy || !W.list.length) { return; }
+    if (!force && Date.now() - W.at < 20 * 60 * 1000) return;
+    busy = true; stat.textContent = '🔎 Checking prices…';
+    var ids = W.list.map(function (g) { return g.gid; }), chunks = [];
+    while (ids.length) chunks.push(ids.splice(0, 25));
+    var left = chunks.length, bad = 0;
+    chunks.forEach(function (c) {
+      fetch(API + 'games?ids=' + encodeURIComponent(c.join(','))).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) {
+        c.forEach(function (id) {
+          var o = j && j[id], g = find(id); if (!g) return;
+          g.chk = Date.now();
+          if (!o) return;
+          if (o.info && o.info.title) g.title = o.info.title;
+          if (o.info && o.info.thumb && /^https:\/\//.test(o.info.thumb)) g.thumb = o.info.thumb;
+          var best = null; (o.deals || []).forEach(function (d) { if (String(d.storeID) === '1' && (!best || +d.price < +best.price)) best = d; });
+          if (best) { g.sale = Math.round(+best.savings || 0); g.normal = +best.retailPrice || 0; g.now = +best.price || 0; g.deal = best.dealID || ''; }
+          else { g.sale = 0; g.deal = ''; }
+        });
+      }).catch(function () { bad++; }).then(function () {
+        if (--left > 0) return;
+        busy = false; W.at = Date.now();
+        var fresh = [];
+        saleList().forEach(function (g) { var tag = g.sale + ':' + g.deal; if (W.told[g.gid] !== tag) { W.told[g.gid] = tag; fresh.push(g); } });
+        W.list.forEach(function (g) { if (!onSale(g)) delete W.told[g.gid]; });
+        save(); draw();
+        stat.textContent = bad ? '📡 Couldn’t reach the price tracker. Try again in a bit.' : '✅ Prices checked just now.';
+        if (fresh.length) tell('⭐ ' + fresh.map(function (g) { return g.title + ' is ' + g.sale + '% off!'; }).join(' · '));
+      });
+    });
+  }
+
+  // ---- ➕ find a game to watch
+  var ALIAS = { btd6: 'bloons td 6', btd5: 'bloons td 5', btd: 'bloons td', gta: 'grand theft auto', cod: 'call of duty', rdr2: 'red dead redemption 2', csgo: 'counter strike', cs2: 'counter strike 2', tf2: 'team fortress 2', fnaf: 'five nights at freddys', bg3: 'baldurs gate 3', sdv: 'stardew valley', hk: 'hollow knight', pvz: 'plants vs zombies', l4d2: 'left 4 dead 2', ets2: 'euro truck simulator 2' };
+  function nrm(t) { return String(t || '').toLowerCase().replace(/[™®©]/g, '').replace(/&/g, ' and ').replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function words(q) { var out = []; nrm(q).split(' ').forEach(function (w) { if (w) (ALIAS[w] || w).split(' ').forEach(function (x) { out.push(x); }); }); return out; }
+  function look(q) {
+    var ws = words(q); if (!ws.length) return;
+    resEl.innerHTML = ''; resEl.appendChild(el('p', 'sd-note', '🔎 Looking…'));
+    function ask(title) { return fetch(API + 'games?limit=40&title=' + encodeURIComponent(title)).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }); }
+    function keep(j) { return (Array.isArray(j) ? j : []).filter(function (g) { var t = ' ' + nrm(g.external) + ' '; return ws.every(function (w) { return t.indexOf(' ' + w) >= 0 || t.indexOf(w) >= 0; }); }); }
+    ask(ws.join(' ')).then(function (j) {
+      var k = keep(j); if (k.length || ws.length < 2) return k;
+      var long = ws.slice().sort(function (a, b) { return b.length - a.length; })[0];
+      return ask(long).then(keep);
+    }).then(function (k) {
+      resEl.innerHTML = '';
+      if (!k.length) { resEl.appendChild(el('p', 'sd-note', '🤷 I couldn’t find that game. Try other words!')); return; }
+      k.sort(function (a, b) { return nrm(a.external).length - nrm(b.external).length; }).slice(0, 8).forEach(function (g) {
+        var r = el('div', 'sw-row'); r.appendChild(/^https:\/\//.test(g.thumb || '') ? (function () { var i = el('img'); i.src = g.thumb; i.alt = ''; i.loading = 'lazy'; return i; })() : el('span', 'sw-ph'));
+        var m = el('div'); m.appendChild(el('span', 'sw-t', g.external)); m.appendChild(el('span', 'sw-s', 'cheapest right now: ' + money(g.cheapest))); r.appendChild(m);
+        var b = el('button', 'sw-star', '☆'); b.type = 'button'; b.setAttribute('data-gid', g.gameID); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Watch ' + g.external);
+        b.style.position = 'static'; b.addEventListener('click', function () { if (find(g.gameID)) unwatch(g.gameID); else watch(g.gameID, g.external, g.thumb); draw(); });
+        r.appendChild(b); resEl.appendChild(r);
+      });
+      draw();
+    }).catch(function () { resEl.innerHTML = ''; resEl.appendChild(el('p', 'sd-note', '📡 Couldn’t reach the price tracker. Try again in a bit.')); });
+  }
+  findBtn.addEventListener('click', function () { look(inp.value); });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') look(inp.value); });
+  chk.addEventListener('click', function () { checkAll(true); });
+  bell.addEventListener('click', function () { try { Notification.requestPermission().then(function () { bell.hidden = true; }); } catch (e) { bell.hidden = true; } });
+
+  // ---- ⭐ on every deal card
+  window.fvWatchWrap = function (a, d) {
+    var w = el('div', 'sw-cw'), b = el('button', 'sw-star', '☆'); b.type = 'button'; b.setAttribute('data-gid', d.gameID || ''); b.setAttribute('aria-label', 'Watch ' + d.title + ' for sales');
+    var on = !!find(d.gameID); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) b.textContent = '⭐';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (!d.gameID) return; if (find(d.gameID)) unwatch(d.gameID); else watch(d.gameID, d.title, d.thumb, d); draw(); });
+    w.appendChild(a); w.appendChild(b); return w;
+  };
+
+  draw();
+  // check when you open the Steam page, and quietly when the app starts
+  try { new MutationObserver(function () { if (sec.classList.contains('active')) checkAll(false); }).observe(sec, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+  setTimeout(function () { checkAll(false); }, 3500);
+  setInterval(function () { checkAll(false); }, 5 * 60 * 1000);
+  window.__steamwatch = { W: W, watch: watch, unwatch: unwatch, check: checkAll, draw: draw, look: look, onSale: onSale };
 })();
 
 </script>
