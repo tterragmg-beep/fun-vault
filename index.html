@@ -15853,7 +15853,7 @@
     <div class="panel rg-studio">
       <div class="bs-kicker">🎮 Game studio</div>
       <div id="rg-devNew">
-        <p class="ch-sub">Use your computer to make a video game. A hit can earn WAY more than you spent… but a flop loses most of it!</p>
+        <p class="ch-sub">Use your computer to make a video game. A hit earns back a little more than you spent, but a flop loses most of it. It is for fun, not a money machine!</p>
         <div class="rg-pick"><b>Kind of game</b><div class="rg-chips" id="rg-genres"></div></div>
         <div class="rg-pick"><b>About</b><div class="rg-chips" id="rg-themes"></div></div>
         <div class="rg-pick"><b>Size</b><div class="rg-chips" id="rg-sizes"></div></div>
@@ -32304,7 +32304,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 's', t: 'Small', cost: 100, time: 30, need: 1 }, { id: 'm', t: 'Medium', cost: 1000, time: 60, need: 5 },
       { id: 'l', t: 'Big', cost: 10000, time: 90, need: 25 }, { id: 'x', t: 'Mega', cost: 100000, time: 150, need: 120 }
     ];
-    var PAY = [0, 0.05, 0.15, 0.3, 0.5, 0.8, 1.1, 1.5, 2, 3, 5];   // how much of what you spent comes back, by review score
+    var PAY = [0, 0.1, 0.25, 0.45, 0.65, 0.85, 1.0, 1.05, 1.1, 1.15, 1.2];   // how much of what you spent comes back, by review score
     var GREAT = { 'race|robot': 1, 'blast|space': 1, 'puzzle|cat': 1, 'quest|wizard': 1, 'jump|dino': 1, 'sport|food': 1, 'quest|pirate': 1, 'jump|ghost': 1 };
     var GEN = {}, THM = {}, SIZE = {};
     GENRES.forEach(function (x) { GEN[x.id] = x; }); THEMES.forEach(function (x) { THM[x.id] = x; }); SIZES.forEach(function (x) { SIZE[x.id] = x; });
@@ -32385,6 +32385,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var Z = SIZE[D.z], pr = D.q / (Z.need * Z.time), f = fit(D.g, D.t);
       var score = Math.max(1, Math.min(10, Math.round(3 + Math.min(4, pr * 2.5) + f + (Math.random() * 4 - 1.5) - D.bugs * 1.5)));
       var earn = Math.round(Z.cost * PAY[score]);
+      earn = Math.min(earn, Z.cost + Math.round(Math.max(1, income()) * Z.time * 0.4));   // 🚦 the profit can never be bigger than what your computer makes in that time
       S.money += earn; S.earned += earn; S.gameEarn += earn;
       S.gc = (S.gc || 0) + 1; S.games.unshift({ name: D.name, e: GEN[D.g].e, score: score, earn: earn, cost: Z.cost }); if (S.games.length > 6) S.games.length = 6;
       S.dev = null;
