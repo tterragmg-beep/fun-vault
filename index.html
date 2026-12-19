@@ -29427,6 +29427,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       award('firstlife');
       graves.unshift({ n: L.first + ' ' + L.last, b: L.born, a: L.age, c: cause, r: L.ribbon, w: netWorth(), g: L.gen || 1, wd: L.world });
       graves = graves.slice(0, 30);
+      try { if (window.fvLifeDone) window.fvLifeDone({ age: L.age, gen: L.gen || 1, cause: cause, name: L.first + ' ' + L.last }); } catch (e) {}   // 💵 Overclock life gigs
       saveGraves(); save();
       showDead();
     }
@@ -32658,6 +32659,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (tab === 'ssd') SSDS.forEach(function (X) { itemRow(list, X, 'ssd', 'Games get made ' + X.mul + 'x faster'); });
       if (tab === 'net' || tab === 'desk') EXTRAS.forEach(function (X) { if (X.g === tab) itemRow(list, X, 'ex', X.d); });
       if (tab === 'star') drawStars(list);
+      if (tab === 'arc') drawArcade(list);
     }
     function updateShop() {
       buyBtns.forEach(function (o) { o.b.disabled = !canBuy(o.kind, o.X); });
@@ -33072,7 +33074,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         running() ? '💵 You earn ' + per(inc) + '/s and pay ' + per(pc) + '/s for power, so you keep ' + per(Math.max(0, net)) + '/s. Paid so far: ' + money(S.paid) + '.' : '💤 Your computer is off, so no power bill.';
       var parts = $('elecParts'); parts.hidden = !S.ex.meter;
       if (S.ex.meter) {
-        var c = cpu(), cw = c && running() ? cpuHeat(c, clk()) * turboHeat() : 0, gw = running() ? gpuHeat() * turboHeat() : 0, fw = S.fan * 0.25, f = pctOff() * PRICE;
+        var c = cpu(), cw = c && running() ? cpuHeat(c, clk()) * turboHeat() : 0, gw = running() ? gpuHeat() * turboHeat() : 0, fw = S.fan * 0.25, f = pctOff() * PRICE * wFactor(watts());
         parts.textContent = '📟 Smart meter: 🧠 CPU ' + Math.round(cw) + 'W (' + per(cw * f) + '/s) · 🎮 GPUs ' + Math.round(gw) + 'W (' + per(gw * f) + '/s) · 🌀 Fans ' + Math.round(fw) + 'W (' + per(fw * f) + '/s) · 🔌 Basics 30W';
       }
       var bu = $('burst');
@@ -33370,6 +33372,147 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         upBar();
       }, 400);
       window.__rig.evNew = evNew; window.__rig.pickCard = pickCard; window.__rig.startEvent = startEvent; window.__rig.EVENTS = EVENTS; window.__rig.evMul = evMul; window.__rig.room = room;
+
+    // ================= Overclock 5: 🏟️ Arcade (hot sports games) + ♟️ chess gigs + 🧬 Lifetimes gigs =================
+      var SPORTS = [
+        { id: 'soccer', e: '⚽', t: 'Pixel Soccer', secs: 60, heat: 1.25, pay: 2, gpu: 0, d: 'Easy on the computer. Pays double!' },
+        { id: 'hoops', e: '🏀', t: 'Hoops 4K', secs: 60, heat: 1.5, pay: 3.2, gpu: 1, d: 'Needs a graphics card. Runs hot!' },
+        { id: 'grid', e: '🏈', t: 'Gridiron Ultra', secs: 75, heat: 1.8, pay: 4.8, gpu: 1, d: 'Big stadium, big heat.' },
+        { id: 'puck', e: '🏒', t: 'Ice Hockey Pro', secs: 75, heat: 2.1, pay: 6.5, gpu: 2, d: 'Needs 2 graphics cards.' },
+        { id: 'tennis', e: '🎾', t: 'Tennis Max RTX', secs: 90, heat: 2.4, pay: 9, gpu: 2, d: 'Ray-traced tennis balls. Very hot!' },
+        { id: 'sim', e: '🏆', t: 'Sports Sim 8K', secs: 90, heat: 3, pay: 14, gpu: 3, d: 'The hungriest game ever. Cool your PC first!' }
+      ];
+      var SPB = {}; SPORTS.forEach(function (X) { SPB[X.id] = X; });
+      var GKEYG = 'funvault-gigs-v1';
+      function arcDef() { return S.arc && SPB[S.arc.id]; }
+      function arcHeat() { var A = arcDef(); return A ? A.heat : 1; }
+      function arcPay() { var A = arcDef(); return A ? A.pay : 1; }
+      function turboHeat() { return (race && race.t >= 0 ? 1 + race.boost * 1.25 : 1) * (S.burstT > 0 ? 1.5 : 1) * arcHeat(); }
+      function extraMul() { return gzMul() * RAM[S.ram].mul * (S.ex.rgb ? 1.05 : 1) * (S.ev && S.ev.id === 'viral' ? 3 : 1) * (S.burstT > 0 ? 2 : 1) * mxMul() * starMul() * evMul() * arcPay(); }
+      NOTES.arc = 'Play hot sports games for big pay. Win chess games and live long Lifetimes to earn here too!';
+      TABS.splice(TABS.length - 1, 0, ['arc', '🏟️ Arcade']);
+      ACH.push({ id: 'sport1', e: '⚽', t: 'Game on!', d: 'Finish a sports game in the Arcade.' }, { id: 'sport6', e: '🏆', t: 'Sports star', d: 'Finish all 6 sports games.' }, { id: 'gigchess', e: '♟️', t: 'Checkmate cash', d: 'Get paid for winning a chess game.' }, { id: 'giglife', e: '🧬', t: 'Long life, big money', d: 'Get paid for a life that lasted 70+ years.' });
+      ACH.forEach(function (a) { ACHD[a.id] = a; });
+      function gigsLoad() { try { var o = JSON.parse(localStorage.getItem(GKEYG) || '{}') || {}; return { chess: o.chess || [], life: o.life || [], beat: o.beat || {} }; } catch (e) { return { chess: [], life: [], beat: {} }; } }
+      function gigsSave(o) { try { localStorage.setItem(GKEYG, JSON.stringify(o)); } catch (e) {} }
+      // 🎣 the chess and Lifetimes games call these when a game ends (even when Overclock isn't open)
+      window.fvChessDone = function (r) { var o = gigsLoad(); o.chess.push(r); o.chess = o.chess.slice(-20); gigsSave(o); };
+      window.fvLifeDone = function (r) { var o = gigsLoad(); o.life.push(r); o.life = o.life.slice(-20); gigsSave(o); };
+      function chessPay(elo, res, first) {
+        var secs = 10 + elo / 10, floor = 30 * Math.pow(Math.max(1, elo) / 100, 1.5), base = Math.max(floor, income() * secs);
+        return Math.round(base * (res === 'w' ? 1 : res === 'd' ? 0.4 : 0.1) * (first && res === 'w' ? 2 : 1));
+      }
+      function lifePay(age, gen) {
+        var secs = 5 + age * 2.5, floor = Math.pow(Math.max(1, age), 1.6) * 8, base = Math.max(floor, income() * secs);
+        return Math.round(base * (1 + 0.15 * ((gen || 1) - 1)));
+      }
+      function claimGigs() {
+        var o = gigsLoad(); if (!o.chess.length && !o.life.length) return;
+        o.chess.forEach(function (r) {
+          var first = r.res === 'w' && !o.beat[r.bot]; if (r.res === 'w') o.beat[r.bot] = 1;
+          var p = chessPay(r.elo || 100, r.res, first); S.money += p; S.earned += p; S.gigLast = '♟️ ' + (r.res === 'w' ? 'Beat ' : r.res === 'd' ? 'Drew with ' : 'Lost to ') + (r.name || 'a bot') + ' (' + r.elo + '): +' + money(p);
+          say('♟️ Chess gig! ' + (r.res === 'w' ? 'You beat ' : r.res === 'd' ? 'You drew with ' : 'You lost to ') + (r.e || '') + ' ' + (r.name || 'a bot') + ' (rated ' + r.elo + '). You earned ' + money(p) + (first ? ' (first win bonus ×2!)' : '') + '.', r.res === 'l' ? 'warn' : 'good');
+          if (r.res === 'w') achOn('gigchess');
+        });
+        o.life.forEach(function (r) {
+          var p = lifePay(r.age || 0, r.gen); S.money += p; S.earned += p; S.gigLast = '🧬 ' + (r.name || 'A life') + ' lived to ' + r.age + ': +' + money(p);
+          say('🧬 Lifetimes gig! ' + (r.name || 'Your character') + ' lived to age ' + r.age + (r.cause ? ' (' + r.cause + ')' : '') + '. You earned ' + money(p) + '.', 'good');
+          if ((r.age || 0) >= 70) achOn('giglife');
+        });
+        o.chess = []; o.life = []; gigsSave(o); save(); render(true);
+      }
+      function startSport(id) {
+        var X = SPB[id]; if (!X || S.arc || S.fire || !running() || Date.now() < (S.arcCd || 0) || race || S.gpus.length < X.gpu) return false;
+        S.arc = { id: id, left: X.secs }; S.arcN = S.arcN || {}; say(X.e + ' ' + X.t + ' is running! Your computer works ' + X.heat + '× harder, and you earn ' + X.pay + '× more for ' + X.secs + ' seconds. Watch your temperatures!', 'warn');
+        try { window.fvSfx && window.fvSfx('wave'); } catch (e) {} save(); render(true); upArc(); return true;
+      }
+      function endSport(why) {
+        var X = arcDef(); if (!X) return; var done = why === 'done';
+        S.arcN = S.arcN || {}; if (done) { S.arcN[X.id] = (S.arcN[X.id] || 0) + 1; achOn('sport1'); if (SPORTS.every(function (Z) { return S.arcN[Z.id]; })) achOn('sport6'); }
+        S.arc = null; S.arcCd = Date.now() + (done ? 20000 : 30000);
+        say(done ? X.e + ' ' + X.t + ' finished! GG! 🏅' : '🔥 ' + X.t + ' crashed to protect your computer! It got way too hot. Cool it down and try again.', done ? 'good' : 'bad');
+        save(); render(true); upArc();
+      }
+      function drawArcade(list) {
+        var h = el('div', 'rg-item mine'), hm = el('div'); h.appendChild(el('i', null, '🏟️')); hm.appendChild(el('b', null, 'Sports Arcade'));
+        hm.appendChild(el('small', null, 'Run a sports game on your computer. It heats up and uses more power, but pays a lot more. If it gets too hot, the game crashes to protect your PC.')); h.appendChild(hm); list.appendChild(h);
+        SPORTS.forEach(function (X) {
+          var r = el('div', 'rg-item'), m = el('div'); r.appendChild(el('i', null, X.e)); m.appendChild(el('b', null, X.t + ' · ' + X.secs + 's'));
+          m.appendChild(el('small', null, X.d + ' ' + X.heat + '× heat · ' + X.pay + '× pay' + (X.gpu ? ' · needs ' + X.gpu + ' GPU' + (X.gpu > 1 ? 's' : '') : '') + ' · played ' + ((S.arcN && S.arcN[X.id]) || 0) + '×')); r.appendChild(m);
+          var b = el('button', 'rg-buy', '▶ Play'); b.type = 'button'; b.setAttribute('data-sp', X.id); b.addEventListener('click', function () { startSport(X.id); updArc(); }); r.appendChild(b); list.appendChild(r);
+        });
+        var c = el('div', 'rg-item'), cm = el('div'); c.appendChild(el('i', null, '♟️')); cm.appendChild(el('b', null, 'Chess gigs'));
+        cm.appendChild(el('small', null, 'Win chess games against bots to get paid here. The tougher the bot, the more you earn! Now: a 500 bot pays ' + money(chessPay(500, 'w', false)) + ', a 1500 bot ' + money(chessPay(1500, 'w', false)) + ', a 2500 bot ' + money(chessPay(2500, 'w', false)) + '. First win against each bot pays double. Draws pay a little, losses a tiny bit.')); c.appendChild(cm);
+        var cb = el('button', 'rg-buy', '♟️ Play'); cb.type = 'button'; cb.addEventListener('click', function () { window.go('chess'); }); c.appendChild(cb); list.appendChild(c);
+        var l = el('div', 'rg-item'), lm = el('div'); l.appendChild(el('i', null, '🧬')); lm.appendChild(el('b', null, 'Lifetimes gigs'));
+        lm.appendChild(el('small', null, 'Live a life in Lifetimes. When it ends you earn more the older you got! Age 30 pays ' + money(lifePay(30, 1)) + ', age 60 ' + money(lifePay(60, 1)) + ', age 90 ' + money(lifePay(90, 1)) + '. Later generations pay a bonus.')); l.appendChild(lm);
+        var lb = el('button', 'rg-buy', '🧬 Play'); lb.type = 'button'; lb.addEventListener('click', function () { window.go('life'); }); l.appendChild(lb); list.appendChild(l);
+        var lastp = el('div', 'rg-item mine'), lpm = el('div'); lastp.appendChild(el('i', null, '💵')); lpm.appendChild(el('b', null, 'Last gig payment')); lpm.appendChild(el('small', null, S.gigLast || 'No gigs yet. Go play some chess or live a life!')); lastp.appendChild(lpm); list.appendChild(lastp);
+        updArc();
+      }
+      function updArc() {
+        var cd = Math.max(0, Math.ceil(((S.arcCd || 0) - Date.now()) / 1000));
+        [].forEach.call(document.querySelectorAll('#rig [data-sp]'), function (b) {
+          var X = SPB[b.getAttribute('data-sp')], why = S.arc ? 'Playing…' : S.fire ? '🔥' : !running() ? 'Turn on' : race ? 'Racing' : cd > 0 ? cd + 's' : S.gpus.length < X.gpu ? 'Needs GPU' : '▶ Play';
+          b.textContent = why; b.disabled = why !== '▶ Play';
+        });
+      }
+      var arcbar = null;
+      function upArc() {
+        if (!active) return; upBar(); var st = document.querySelector('#rig .rg-sticky'); if (!st) return;
+        if (!arcbar) { arcbar = el('div', 'rg-evbar'); arcbar.id = 'rg-arcbar'; arcbar.setAttribute('role', 'status'); arcbar.hidden = true; st.appendChild(arcbar); }
+        var X = arcDef();
+        if (X) { arcbar.hidden = false; arcbar.textContent = ''; arcbar.appendChild(el('span', null, X.e + ' ' + X.t + ' · ' + X.pay + '× pay · ' + X.heat + '× heat · ' + Math.round(Math.max(S.cpuT, S.gpuT)) + '°C')); arcbar.appendChild(el('span', null, Math.ceil(S.arc.left) + 's')); } else arcbar.hidden = true;
+      }
+      var arcLast = Date.now(), arcN = 0;
+      setInterval(function () {
+        var now = Date.now(), dt = Math.min(1, (now - arcLast) / 1000); arcLast = now;
+        if (!active || !ready) return;
+        claimGigs();
+        if (S.arc) {
+          if (S.fire || !running() || Math.max(S.cpuT, S.gpuT) > 94) endSport('hot');
+          else { S.arc.left -= dt; if (S.arc.left <= 0) endSport('done'); }
+        }
+        upArc(); if (tab === 'arc' && (++arcN % 3 === 0)) updArc();
+      }, 300);
+      window.__rig.startSport = startSport; window.__rig.endSport = endSport; window.__rig.claimGigs = claimGigs; window.__rig.SPORTS = SPORTS; window.__rig.chessPay = chessPay; window.__rig.lifePay = lifePay; window.__rig.arcHeat = arcHeat; window.__rig.arcPay = arcPay;
+
+
+    // ================= Overclock 6: BIG upgrade boosts + a power bill that grows with the power you use =================
+      var MX2 = {
+        wifi: 1.2, fiber: 1.5, sat: 2, qlink: 3.5, lofi: 1.08, chair: 1.06, stand: 1.08, mon2: 1.2, mon3: 1.4, ultra: 1.8,
+        rgb: 1.2 / 1.05, ac: 1.1, ups: 1.1, vac: 1.05, sprinkler: 1.05, throttle: 1.05, tipjar: 1.1, alarm: 1.03, surge: 1.05, exting: 1.03,
+        meter: 1.05, green: 1.1, gold80: 1.1, solar: 1.25, bank: 1.1, fusion: 1.5
+      };
+      var MXSHOW = { rgb: 1.2 };
+      Object.keys(MX2).forEach(function (k) {
+        MX[k] = MX2[k]; var X = EXTRA[k]; if (!X) return;
+        var pct = Math.round(((MXSHOW[k] || MX2[k]) - 1) * 100), bonus = '💵 you also earn ' + pct + '% more';
+        if (k === 'wifi') X.d = 'Jobs arrive faster: you earn ' + pct + '% more';
+        else if (k === 'fiber') X.d = 'Jobs zoom in at light speed: you earn ' + pct + '% more';
+        else if (k === 'sat') X.d = 'Jobs arrive from space: you earn ' + pct + '% more (DOUBLE!)';
+        else if (k === 'qlink') X.d = 'Jobs arrive BEFORE they are sent: you earn ' + pct + '% more (3.5×!)';
+        else if (k === 'lofi') X.d = 'Chill music helps you focus: you earn ' + pct + '% more';
+        else if (k === 'chair') X.d = 'Comfy! You earn ' + pct + '% more';
+        else if (k === 'stand') X.d = 'Stand tall and earn ' + pct + '% more';
+        else if (k === 'mon2') X.d = 'More screens, more work: you earn ' + pct + '% more';
+        else if (k === 'mon3') X.d = 'A whole wall of screens: you earn ' + pct + '% more';
+        else if (k === 'ultra') X.d = 'It is HUGE: you earn ' + pct + '% more';
+        else if (k === 'rgb') X.d = 'You earn 20% more. Why? Colorful lights make it faster. (Science!)';
+        else if (X.d.indexOf('earn') < 0) X.d = X.d + ' · ' + bonus;
+      });
+      RAMS.forEach(function (R) { if (R.id === 'r16') R.mul = 1.3; if (R.id === 'r64') R.mul = 1.8; if (R.id === 'r256') R.mul = 2.6; if (R.id === 'r1t') R.mul = 4; });
+      RAR.forEach(function (r) { r.b *= 2; });
+      NOTES.net = 'A faster internet connection brings jobs in MUCH faster, so you earn way more. They all stack!';
+      NOTES.en = (NOTES.en || '') + ' ⚡ The more power your computer uses, the more each watt costs: small computers pay very little, but huge rigs pay a LOT. Every energy upgrade also makes you earn more!';
+      // 💡 the power bill: strong computers pay more for each watt (small ones pay about half price)
+      function wFactor(w) { return Math.max(0.45, Math.min(5, Math.sqrt(Math.max(1, w) / 300))); }
+      function powerRate() {   // dollars a second right now
+        if (S.ex.fusion || !running()) return 0;
+        var w = watts(); return w * PRICE * wFactor(w) * pctOff() * (S.ev && S.ev.id === 'spike' && !S.ex.bank ? 3 : 1) * (S.ev && S.ev.id === 'sunny' ? 0.4 : 1);
+      }
+      window.__rig.wFactor = wFactor; window.__rig.MX = MX; window.__rig.watts = watts;
+
 
     window.registerHook('rig', enter, leave);
   })();
@@ -39149,6 +39292,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       }
       if (game.mode === 'bot' && !game.rated && game.vr && game.vr.id !== 'custom') rateVar(res === 'd' ? 0.5 : res === game.you ? 1 : 0);   // ⭐ the mode's own rating
       if (game.mode === 'bot' && !game.rated && !game.practice && !game.vr) rate(res === 'd' ? 0.5 : res === game.you ? 1 : 0);   // (🎯 practice games don't change your rating)
+      if (window.fvChessDone && game.mode === 'bot' && !game.practice && !game.vr && !game.pw && !game.gigDone && game.moves && game.moves.length >= 8 && BOT[game.bot]) { game.gigDone = 1; try { window.fvChessDone({ bot: game.bot, elo: BOT[game.bot].elo, name: BOT[game.bot].n, e: BOT[game.bot].e, res: res === 'd' ? 'd' : res === game.you ? 'w' : 'l' }); } catch (e) {} }   // 💵 Overclock chess gigs
       if (game.mode === 'bot' && !game.noted) { game.noted = true; noteGame(game); if (window.fvSmart) window.fvSmart.game(game, res); keepBotGame(game); }   // 🧭 + 📂
       if (game.mode === 'friend') {
         if (game.clock && game.clock.at) { var tc = G.turn(); game.clock[tc] = Math.max(0, game.clock[tc] - (Date.now() - game.clock.at)); game.clock.at = null; }
