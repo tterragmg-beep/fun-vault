@@ -32496,6 +32496,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function startEvent(id) {   // 🎲 something happens
       var E = id ? { id: id } : pickW(EVENTS);
       S.nextEv = 50 + Math.random() * 50;
+      if (evNew(E.id)) { render(true); return; }
       if (E.id === 'heat') { S.ev = { id: 'heat', left: 60 }; say('🌡️ Heat wave! Your room is 10°C hotter for a minute. Watch your temperatures!', 'warn'); }
       else if (E.id === 'order') { S.ev = { id: 'order', left: 30 }; say('🎬 Big order! A movie studio needs a video rendered fast: you earn DOUBLE for 30 seconds.', 'good'); }
       else if (E.id === 'blackout') { S.ev = { id: 'blackout', left: 10 }; say('🌩️ Blackout! The power is out for 10 seconds.', 'warn'); }
@@ -32513,7 +32514,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       render(true);
     }
     function endEvent() {
-      var id = S.ev.id; S.ev = null;
+      var id = S.ev.id; if (endNew(id)) { render(true); return; } S.ev = null;
       say(id === 'heat' ? '🌡️ The heat wave is over.' : id === 'order' ? '🎬 The big order is done. Back to normal pay.' : id === 'viral' ? '📱 The video stopped going viral. Back to normal pay.' : id === 'spike' ? '💸 Power prices are back to normal.' : '💡 The power is back on!', 'good');
     }
     function moveCat() { if (!S.cat) return; S.cat = false; award('cat'); say('🐈 You moved the cat. It gave you a dirty look and went back to sleep on your bed.', 'good'); render(true); }
@@ -32987,7 +32988,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function pctOff() { return (S.ex.green ? 0.85 : 1) * (S.ex.gold80 ? 0.9 : 1) * (S.ex.solar ? 0.6 : 1) * (S.ex.meter ? 0.95 : 1); }
     function powerRate() {   // dollars a second right now
       if (S.ex.fusion || !running()) return 0;
-      return watts() * PRICE * pctOff() * (S.ev && S.ev.id === 'spike' && !S.ex.bank ? 3 : 1);
+      return watts() * PRICE * pctOff() * (S.ev && S.ev.id === 'spike' && !S.ex.bank ? 3 : 1) * (S.ev && S.ev.id === 'sunny' ? 0.4 : 1);
     }
     function rateExtra() { var pc = powerRate(); return pc > 0.005 ? ' · ⚡ −' + per(pc) + ' power' : S.ex.fusion && running() ? ' · ☢️ free power!' : ''; }
     function billNow() {
@@ -33274,6 +33275,101 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       window.__rig.reboot = reboot; window.__rig.starsNow = starsNow; window.__rig.drawStars = drawStars; window.__rig.GIZ = GIZ; window.__rig.MIS = MIS;
       window.__rig.drawShopT = function (t) { tab = t; drawShop(); updateShop(); };
 
+
+    // ================= Overclock 4: 11 more random events (some with choices!) =================
+      var EVN = {
+        cold: { e: '🌨️', t: 'Cold snap: cooler room, +10% pay' }, tourn: { e: '🎮', t: 'Tournament: +50% pay' }, sunny: { e: '☀️', t: 'Sunny day: power costs less' },
+        ice: { e: '🍦', t: 'Ice cream: cool and +10% pay' }, deal: { e: '🤝', t: 'Big contract: TRIPLE pay but hot!' }, pf: { e: '🧪', t: 'Speed potion: DOUBLE pay' },
+        ps: { e: '😴', t: 'Sleepy potion: half pay' }, robot: { e: '🤖', t: 'Helper robot: cleans and +20% pay' },
+        heat: { e: '🌡️', t: 'Heat wave' }, order: { e: '🎬', t: 'Big order: DOUBLE pay' }, viral: { e: '📱', t: 'Viral video: TRIPLE pay' }, spike: { e: '💸', t: 'Power price spike' }, blackout: { e: '🌩️', t: 'Blackout' }
+      };
+      function evMul() {
+        var id = S.ev && S.ev.id; return id === 'cold' ? 1.1 : id === 'tourn' ? 1.5 : id === 'ice' ? 1.1 : id === 'deal' ? 3 : id === 'pf' ? 2 : id === 'ps' ? 0.5 : id === 'robot' ? 1.2 : 1;
+      }
+      function room() { var id = S.ev && S.ev.id; return 22 + (id === 'heat' ? 10 : 0) + (id === 'deal' ? 6 : 0) - (id === 'cold' ? 8 : 0) - (S.ex.ac ? 6 : 0); }
+      function extraMul() { return gzMul() * RAM[S.ram].mul * (S.ex.rgb ? 1.05 : 1) * (S.ev && S.ev.id === 'viral' ? 3 : 1) * (S.burstT > 0 ? 2 : 1) * mxMul() * starMul() * evMul(); }
+      var CARDS = {
+        mystery: { e: '🎁', t: 'A mystery box was left at your door!', c: [
+          ['Open it!', function () {
+            var r = Math.random();
+            if (r < 0.55) { var m = Math.max(50, Math.round(income() * 90)); S.money += m; S.earned += m; return ['🎉 Inside: ' + money(m) + ' in shiny coins!', 'good']; }
+            if (r < 0.85) { openCrate('plain', true); return ['🎉 Inside: a free crate!', 'good']; }
+            S.dust = Math.min(100, S.dust + 30); return ['💨 Poof! It was full of dust. Dust +30%.', 'warn'];
+          }], ['Leave it', function () { return ['🚪 You left the box outside. Maybe it was a trap. Maybe not.', 'good']; }]] },
+        deal: { e: '🤝', t: 'A company wants a HUGE job done fast. It will make your computer hot!', c: [
+          ['Take the job', function () { S.ev = { id: 'deal', left: 30 }; return ['💼 Deal! You earn TRIPLE for 30 seconds, but the room gets hotter. Watch your temperatures!', 'good', 1]; }],
+          ['No thanks', function () { var m = Math.max(10, Math.round(income() * 15)); S.money += m; S.earned += m; return ['🙂 They sent ' + money(m) + ' for being polite.', 'good']; }]] },
+        potion: { e: '🧙', t: 'A wizard offers you a bubbling potion. Drink it?', c: [
+          ['Drink it', function () {
+            var r = Math.random();
+            if (r < 0.4) { S.ev = { id: 'pf', left: 25 }; S.burstCd = 0; return ['🧪 ZOOM! You earn DOUBLE for 25 seconds and Burst mode is ready!', 'good', 1]; }
+            if (r < 0.7) { openCrate('fancy', true); return ['🎁 The potion turned into a fancy crate!', 'good']; }
+            S.ev = { id: 'ps', left: 20 }; return ['😴 Yawn… you feel sleepy. Half pay for 20 seconds.', 'warn', 1];
+          }], ['No way', function () { return ['🧙 The wizard shrugged and floated away.', 'good']; }]] },
+        icecream: { e: '🍦', t: 'The ice cream truck is outside! Cool your computer down?', c: [
+          ['Buy a treat', function () {
+            var p = Math.max(20, Math.round(income() * 20));
+            if (S.money < p) return ['🍦 You did not have enough money. The truck drove away.', 'warn'];
+            S.money -= p; S.cpuT = Math.min(S.cpuT, 26); S.gpuT = Math.min(S.gpuT, 26); S.ev = { id: 'ice', left: 30 }; return ['🍦 Yum! You paid ' + money(p) + '. Your computer cooled right down and works 10% better for 30 seconds.', 'good', 1];
+          }], ['Not today', function () { return ['🍦 The truck jingled away.', 'good']; }]] }
+      };
+      function showCard(cid) { S.ev = { id: 'card', cid: cid, left: 25 }; say(CARDS[cid].e + ' ' + CARDS[cid].t + ' (Decide in 25 seconds!)', 'good'); }
+      function pickCard(i) {
+        if (!S.ev || S.ev.id !== 'card') return; var C = CARDS[S.ev.cid]; if (!C) { S.ev = null; return; }
+        S.ev = null; var r = C.c[i][1](); say(r[0], r[1]); try { window.fvSfx && window.fvSfx('coin'); } catch (e) {} save(); render(true); upBar();
+      }
+      function evNew(id) {
+        S.evN = (S.evN || 0) + 1;
+        if (id === 'cold') { S.ev = { id: 'cold', left: 45 }; say('🌨️ Cold snap! The room is 8°C cooler and your computer is happy: +10% pay for 45 seconds.', 'good'); }
+        else if (id === 'tourn') { S.ev = { id: 'tourn', left: 40 }; say('🎮 A gaming tournament! You host the servers: +50% pay for 40 seconds, plus a prize at the end.', 'good'); }
+        else if (id === 'sunny') { S.ev = { id: 'sunny', left: 40 }; say('☀️ Sunny day! Electricity costs 60% less for 40 seconds.', 'good'); }
+        else if (id === 'bugs') { var n = 10 + Math.floor(Math.random() * 11), m = Math.max(20, Math.round(income() * n * 3)); S.bugs = (S.bugs || 0) + n; S.money += m; S.earned += m; S.bhNext = 0; say('🐞 Bug swarm! You squished ' + n + ' bugs for ' + money(m) + ', and your Bug Hunt is ready to play.', 'good'); }
+        else if (id === 'parcel') { S.dust = 0; S.paste = 0; say('📦 A package of spare parts arrived: fresh thermal paste and a free dust-blowing! Your computer feels brand new.', 'good'); }
+        else if (id === 'bday') { say('🎂 It is your computer’s BIRTHDAY! Here is a golden crate!', 'good'); openCrate('gold', true); return true; }
+        else if (id === 'robot') { S.ev = { id: 'robot', left: 60 }; say('🤖 A helper robot rolled in! It cleans the dust and you earn 20% more for 60 seconds.', 'good'); }
+        else if (id === 'mystery' || id === 'deal2' || id === 'potion' || id === 'icecream') showCard(id === 'deal2' ? 'deal' : id);
+        else { S.evN--; return false; }
+        return true;
+      }
+      function endNew(id) {
+        if (id === 'card') { S.ev = null; say('⌛ Too slow! The offer went away.', 'warn'); return true; }
+        var M = { cold: '🌨️ The cold snap is over.', sunny: '☀️ The clouds came back. Power costs are normal.', ice: '🍦 The ice cream sugar rush is over.', deal: '💼 The big job is done. Back to normal pay.', pf: '🧪 The potion wore off.', ps: '😴 You woke up! Back to normal pay.', robot: '🤖 The helper robot went to charge its batteries.' };
+        if (id === 'tourn') { var pz = Math.max(50, Math.round(income() * 60)); S.ev = null; S.money += pz; S.earned += pz; say('🏆 The tournament is over! You won a prize: ' + money(pz) + '!', 'good'); return true; }
+        if (M[id]) { S.ev = null; say(M[id], 'good'); return true; }
+        return false;
+      }
+      EVENTS.push({ id: 'cold', w: 2 }, { id: 'tourn', w: 2 }, { id: 'sunny', w: 2 }, { id: 'bugs', w: 2 }, { id: 'parcel', w: 2 }, { id: 'bday', w: 1 }, { id: 'robot', w: 2 }, { id: 'mystery', w: 2 }, { id: 'deal2', w: 2 }, { id: 'potion', w: 1 }, { id: 'icecream', w: 2 });
+      ACH.push({ id: 'eventful', e: '🎲', t: 'Eventful', d: 'See 25 random events.' }); ACHD.eventful = ACH[ACH.length - 1];
+      // the little banner + the choice card
+      var evbar = null, evcard = null, evKey = '';
+      function upBar() {
+        if (!active) return; var root = document.getElementById('rig'); if (!root) return;
+        if (!evbar) {
+          var st = root.querySelector('.rg-sticky'); if (!st) return;
+          evbar = el('div', 'rg-evbar'); evbar.id = 'rg-evbar'; evbar.setAttribute('role', 'status'); evbar.hidden = true; st.appendChild(evbar);
+          evcard = el('div', 'panel rg-evcard'); evcard.id = 'rg-evcard'; evcard.hidden = true; st.parentNode.insertBefore(evcard, st.nextSibling);
+          var cs = document.createElement('style'); cs.textContent = '.rg-evbar { margin-top: 6px; padding: 6px 10px; border-radius: 10px; font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; background: color-mix(in srgb, var(--rg-a) 18%, var(--panel)); border: 1px solid var(--rg-a); display: flex; gap: 8px; justify-content: space-between; } .rg-evcard { border: 2px solid var(--rg-a); animation: rg-pop .35s ease-out; } .rg-evcard .rg-evrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .rg-evcard .btn { flex: 1; min-width: 120px; } .rg-evcard h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.05rem; } .rg-evtime { height: 6px; border-radius: 9px; background: var(--panel-2); overflow: hidden; margin-top: 8px; } .rg-evtime span { display: block; height: 100%; background: var(--rg-a); } @keyframes rg-pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } } @media (prefers-reduced-motion: reduce) { .rg-evcard { animation: none; } }';
+          document.head.appendChild(cs);
+        }
+        var ev = S.ev;
+        if (ev && ev.id !== 'card' && EVN[ev.id]) { evbar.hidden = false; evbar.textContent = ''; evbar.appendChild(el('span', null, EVN[ev.id].e + ' ' + EVN[ev.id].t)); evbar.appendChild(el('span', null, Math.ceil(ev.left) + 's')); } else evbar.hidden = true;
+        if (ev && ev.id === 'card' && CARDS[ev.cid]) {
+          var C = CARDS[ev.cid], key = ev.cid;
+          if (evKey !== key || evcard.hidden) {
+            evKey = key; evcard.hidden = false; evcard.textContent = ''; evcard.appendChild(el('h3', null, C.e + ' ' + C.t));
+            var row = el('div', 'rg-evrow'); C.c.forEach(function (ch, i) { var b = el('button', i ? 'btn ghost' : 'btn', ch[0]); b.type = 'button'; b.addEventListener('click', function () { pickCard(i); }); row.appendChild(b); }); evcard.appendChild(row);
+            var tm = el('div', 'rg-evtime'); tm.appendChild(el('span')); evcard.appendChild(tm); evcard.setAttribute('role', 'alert');
+          }
+          evcard.querySelector('.rg-evtime span').style.width = Math.max(0, ev.left / 25 * 100) + '%';
+        } else if (!evcard.hidden) { evcard.hidden = true; evKey = ''; }
+      }
+      setInterval(function () {
+        if (!active || !ready) return;
+        if (S.ev && S.ev.id === 'robot') S.dust = Math.max(0, S.dust - 1);
+        if ((S.evN || 0) >= 25) achOn('eventful');
+        upBar();
+      }, 400);
+      window.__rig.evNew = evNew; window.__rig.pickCard = pickCard; window.__rig.startEvent = startEvent; window.__rig.EVENTS = EVENTS; window.__rig.evMul = evMul; window.__rig.room = room;
 
     window.registerHook('rig', enter, leave);
   })();
@@ -43763,12 +43859,30 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   var ET = {
     goo: { hp: 3, spd: 34, r: 8, dmg: 6, gem: 1, c: '#5ad17a' }, bat: { hp: 2, spd: 62, r: 6, dmg: 5, gem: 1, c: '#a07cf0' },
     rock: { hp: 14, spd: 24, r: 12, dmg: 11, gem: 3, c: '#8b93a3' }, beast: { hp: 90, spd: 28, r: 20, dmg: 20, gem: 12, c: '#ff6f91' },
-    spit: { hp: 6, spd: 26, r: 8, dmg: 7, gem: 2, c: '#ffa94d' }, split: { hp: 9, spd: 30, r: 11, dmg: 8, gem: 2, c: '#3fd0c0' }, mini: { hp: 2, spd: 56, r: 5, dmg: 4, gem: 1, c: '#8af0e2' }
+    spit: { hp: 6, spd: 26, r: 8, dmg: 7, gem: 2, c: '#ffa94d' }, split: { hp: 9, spd: 30, r: 11, dmg: 8, gem: 2, c: '#3fd0c0' }, mini: { hp: 2, spd: 56, r: 5, dmg: 4, gem: 1, c: '#8af0e2' },
+    gold: { hp: 14, spd: 58, r: 9, dmg: 0, gem: 6, c: '#ffd23f' }
   };
+  // ---- daily goals: 3 new ones every day ----
+  var POOL = [
+    { k: 'kills', t: 'Beat @ monsters today', n: [150, 300, 500], r: 40, sum: 1 }, { k: 'coins', t: 'Collect @ coins today', n: [40, 90, 160], r: 40, sum: 1 },
+    { k: 'time', t: 'Survive @ seconds in one run', n: [80, 110, 140], r: 60 }, { k: 'beasts', t: 'Beat @ Crystal Beasts today', n: [1, 2, 3], r: 50, sum: 1 },
+    { k: 'lvl', t: 'Reach level @ in one run', n: [8, 12, 16], r: 50 }, { k: 'chests', t: 'Open @ treasure chests today', n: [1, 2, 4], r: 50, sum: 1 },
+    { k: 'combo', t: 'Get a @ monster streak', n: [20, 40, 70], r: 50 }, { k: 'golds', t: 'Catch @ golden goos today', n: [1, 2, 3], r: 45, sum: 1 }
+  ];
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dailyInit() {
+    var k = dayKey(); if (S.daily && S.daily.d === k) return;
+    var h = 0; for (var i = 0; i < k.length; i++) h = (h * 33 + k.charCodeAt(i)) >>> 0;
+    var idx = POOL.map(function (_, i) { return i; }), g = [];
+    for (var j = 0; j < 3; j++) { var p = h % idx.length; h = Math.floor(h / 5) + 17 * (j + 2); var P = POOL[idx.splice(p, 1)[0]]; g.push({ k: P.k, need: P.n[(h + j) % 3], have: 0, done: 0 }); }
+    S.daily = { d: k, g: g, bonus: 0 }; save();
+  }
+  function poolOf(k) { return POOL.filter(function (p) { return p.k === k; })[0]; }
+  function goalText(G) { return poolOf(G.k).t.replace('@', G.need); }
   var fx = function (n) { if (window.fvSfx) window.fvSfx(n); };
   var S, run = null, ready = false, active = false, raf = 0, lastT = 0, keys = {}, joy = null;
-  function fresh() { return { v: 1, coins: 0, perm: {}, heroes: { pip: 1 }, hero: 'pip', best: 0, runs: 0, wins: 0, kills: 0 }; }
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), o && o.v === 1 ? o : {}); } catch (e) { S = fresh(); } }
+  function fresh() { return { v: 1, coins: 0, perm: {}, heroes: { pip: 1 }, hero: 'pip', best: 0, runs: 0, wins: 0, kills: 0, daily: null, streak: 0, lastDay: '', chests: 0, bestCombo: 0 }; }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), o && o.v === 1 ? o : {}); dailyInit(); } catch (e) { S = fresh(); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function $(id) { return document.getElementById('cv-' + id); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -43780,7 +43894,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function newRun() {
     var Hh = HEROES.filter(function (h) { return h.id === S.hero; })[0] || HEROES[0], mh = Hh.hp + pl('hp') * 12;
     run = { t: 0, hp: mh, max: mh, x: W / 2, y: H / 2, face: 0, enemies: [], shots: [], gems: [], coins: [], fx: [], lvl: 1, xp: 0, need: 5, up: Object.assign({}, Hh.start), kills: 0, got: 0,
-      cd: 0, spawn: 1, inv: 0, hero: Hh, spd: Hh.spd * (1 + pl('spd') * 0.05), over: false, win: false, pick: null, orbA: 0, auraT: 0, wind: pl('wind') >= 1, paused: false, last: '', texts: [], parts: [], eshots: [], items: [], shake: 0, flash: 0, metT: 3, killsV: 0 };
+      cd: 0, spawn: 1, inv: 0, hero: Hh, spd: Hh.spd * (1 + pl('spd') * 0.05), over: false, win: false, pick: null, orbA: 0, auraT: 0, wind: pl('wind') >= 1, paused: false, last: '', texts: [], parts: [], eshots: [], items: [], shake: 0, flash: 0, metT: 3, combo: 0, comboT: 0, maxCombo: 0, chests: 0, beasts: 0, golds: 0, ev: null, evT: 42, goldT: 28, evSp: 0, killsV: 0 };
     $('end').hidden = true; $('pick').hidden = true; $('menu').hidden = true; $('play').hidden = false;
   }
   function dmgMul() { return (1 + pl('dmg') * 0.1) * (1 + U('dmg') * 0.4); }
@@ -43801,11 +43915,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function hurtEnemy(e, d) {
     e.hp -= d; e.flash = 0.08; txt(e.x, e.y - ET[e.type].r, String(Math.max(1, Math.round(d))), d > 6 ? '#ffd23f' : '#fff'); fx('hit');
     if (e.hp <= 0 && !e.dead) {
-      e.dead = true; run.kills++; var T = ET[e.type]; burst(e.x, e.y, T.c, e.type === 'beast' ? 22 : 8); fx('kill');
+      e.dead = true; run.kills++; var T = ET[e.type];
+      run.combo++; run.comboT = 2.5; run.maxCombo = Math.max(run.maxCombo, run.combo);
+      if (run.combo === 10 || (run.combo > 10 && run.combo % 25 === 0)) { var cb = 2 + Math.floor(run.combo / 8); run.xp += cb; txt(run.x, run.y - 22, '🔥 ' + run.combo + ' streak! +' + cb + ' xp', '#ffb347'); fx('level'); }
+      if (e.type === 'beast') { run.beasts++; run.items.push({ x: e.x, y: e.y, k: 'chest', ttl: 30 }); run.last = '🎁 The beast dropped a treasure chest!'; }
+      if (e.type === 'gold') { run.golds++; run.items.push({ x: e.x, y: e.y, k: 'chest', ttl: 30 }); for (var gq = 0; gq < 4; gq++) run.coins.push({ x: e.x + rnd(-14, 14), y: e.y + rnd(-14, 14), v: 2 }); run.last = '🟡 You caught the golden goo! A chest popped out!'; fx('coin'); } burst(e.x, e.y, T.c, e.type === 'beast' ? 22 : 8); fx('kill');
       run.gems.push({ x: e.x, y: e.y, v: T.gem }); dropItem(e.x, e.y);
       if (e.type === 'split') for (var q = 0; q < 2; q++) { run.enemies.push({ type: 'mini', x: e.x + rnd(-8, 8), y: e.y + rnd(-8, 8), hp: Math.ceil(ET.mini.hp * (1 + run.t / 70)), max: 2, ph: Math.random() * 6, hit: 0 }); }
       if (U('vamp')) { run.killsV++; if (run.killsV % Math.max(3, 9 - U('vamp') * 2) === 0) { run.hp = Math.min(run.max, run.hp + 2 + U('vamp')); txt(run.x, run.y - 8, '+' + (2 + U('vamp')), '#7bff9a'); } }
-      if (Math.random() < (e.type === 'beast' ? 1 : 0.12) * (1 + pl('luck') * 0.15)) run.coins.push({ x: e.x + rnd(-6, 6), y: e.y + rnd(-6, 6), v: e.type === 'beast' ? 8 : 1 });
+      if (Math.random() < (e.type === 'beast' ? 1 : 0.12) * (1 + pl('luck') * 0.15) * (run.ev && run.ev.k === 'rush' ? 4 : 1)) run.coins.push({ x: e.x + rnd(-6, 6), y: e.y + rnd(-6, 6), v: e.type === 'beast' ? 8 : 1 });
     }
   }
   function levelUp() {
@@ -43815,13 +43933,20 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     if (!pk.length) { run.hp = Math.min(run.max, run.hp + 30); return; }
     run.paused = true; run.pick = pk; drawPick();
   }
+  function chestPick() {
+    var pool = UPS.filter(function (u) { return U(u.id) < u.max; }), pk = [];
+    while (pk.length < 3 && pool.length) pk.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    run.chests++; S.chests = (S.chests || 0) + 1;
+    if (!pk.length) { run.got += 15; txt(run.x, run.y - 10, '+15 🪙', '#ffd23f'); return; }
+    run.paused = true; run.pick = pk; run.chestOpen = true; drawPick();
+  }
   function applyUp(id) {
     run.up[id] = U(id) + 1;
     if (id === 'hp') { run.max += 25; run.hp = Math.min(run.max, run.hp + 25); }
     if (id === 'heal') run.hp = Math.min(run.max, run.hp + run.max * 0.4);
     if (id === 'speed') run.spd *= 1.12;
   }
-  function pickUp(i) { if (!run || !run.pick || !run.pick[i]) return; applyUp(run.pick[i].id); run.pick = null; run.paused = false; $('pick').hidden = true; lastT = 0; }
+  function pickUp(i) { if (!run || !run.pick || !run.pick[i]) return; applyUp(run.pick[i].id); run.pick = null; run.chestOpen = false; run.paused = false; $('pick').hidden = true; lastT = 0; }
   function chainZap(from) {
     var cur = from, hitIds = {}; hitIds[from.id || (from.id = Math.random())] = 1;
     for (var j = 0; j < U('chain') + 1; j++) {
@@ -43857,6 +43982,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       }
     }
     if (Math.floor(run.t / 50) > (run.bossN || 0) && run.t > 40) { run.bossN = Math.floor(run.t / 50); spawnEnemy('beast'); run.last = '👹 A Crystal Beast is coming!'; fx('boss'); run.shake = 0.3; }
+    // 🎲 surprises: events, golden goo, kill-streak timer
+    run.comboT -= dt; if (run.comboT <= 0) run.combo = 0;
+    if (run.ev) {
+      run.ev.left -= dt;
+      if (run.ev.k === 'swarm') { run.evSp -= dt; if (run.evSp <= 0) { run.evSp = 0.3; spawnEnemy('bat'); } }
+      if (run.ev.left <= 0) { if (run.ev.k === 'swarm') { run.items.push({ x: Math.max(14, Math.min(W - 14, run.x + (Math.random() < 0.5 ? -1 : 1) * rnd(30, 48))), y: Math.max(14, Math.min(H - 14, run.y + (Math.random() < 0.5 ? -1 : 1) * rnd(30, 48))), k: 'chest', ttl: 25 }); run.last = '🦇 The bats flew away and left a treasure chest!'; } else run.last = '💰 The gold rush is over.'; run.ev = null; }
+    } else if (run.t > 25) { run.evT -= dt; if (run.evT <= 0) { run.evT = rnd(45, 65); run.ev = Math.random() < 0.5 ? { k: 'rush', left: 14 } : { k: 'swarm', left: 9 }; run.last = run.ev.k === 'rush' ? '💰 GOLD RUSH! Monsters drop lots of coins and gems are worth double!' : '🦇 BAT SWARM! Survive 9 seconds to win a treasure chest!'; fx(run.ev.k === 'rush' ? 'coin' : 'boss'); } }
+    if (run.t > 20) { run.goldT -= dt; if (run.goldT <= 0) { run.goldT = rnd(34, 52); spawnEnemy('gold'); run.last = '🟡 A golden goo! Catch it before it runs away!'; fx('pickup'); } }
     // shoot
     run.cd -= dt;
     if (run.cd <= 0 && run.enemies.length) {
@@ -43889,13 +44022,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var T = ET[e.type], a = Math.atan2(run.y - e.y, run.x - e.x), sp = T.spd * (1 + run.t / 400), mv = 1, dist = Math.hypot(run.x - e.x, run.y - e.y);
       var slow = e.slowT > 0 ? 1 - Math.min(0.6, 0.15 + U('frost') * 0.12) : 1; if (e.slowT > 0) e.slowT -= dt;
       if (e.type === 'bat') a += Math.sin(run.t * 5 + e.ph) * 0.7;
+      if (e.type === 'gold') { a += Math.PI + Math.sin(run.t * 3 + e.ph) * 0.6; e.life = (e.life == null ? 18 : e.life) - dt; if (e.life <= 0 && !e.dead) { e.dead = true; run.last = '💨 The golden goo got away!'; } }
       if (e.type === 'spit') {
         if (dist < 125) mv = 0;
         e.fireT = (e.fireT == null ? rnd(0.6, 1.6) : e.fireT) - dt;
         if (e.fireT <= 0 && dist < 270) { e.fireT = 2.3; run.eshots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 82, vy: Math.sin(a) * 82, ttl: 4 }); }
       }
       e.x += Math.cos(a) * sp * dt * slow * mv; e.y += Math.sin(a) * sp * dt * slow * mv; e.hit -= dt; if (e.flash) e.flash -= dt;
-      if (!e.dead && run.inv <= 0 && dist < T.r + 7) hurtMe(T.dmg);
+      if (e.type === 'gold') { e.x = Math.max(10, Math.min(W - 10, e.x)); e.y = Math.max(10, Math.min(H - 10, e.y)); }
+      if (!e.dead && T.dmg > 0 && run.inv <= 0 && dist < T.r + 7) hurtMe(T.dmg);
     });
     run.eshots = run.eshots.filter(function (q) {
       q.x += q.vx * dt; q.y += q.vy * dt; q.ttl -= dt;
@@ -43906,6 +44041,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       it.ttl -= dt; if (Math.hypot(it.x - run.x, it.y - run.y) < 15) {
         fx('pickup');
         if (it.k === 'heart') { var hh = Math.round(run.max * 0.2); run.hp = Math.min(run.max, run.hp + hh); txt(run.x, run.y - 8, '+' + hh, '#7bff9a'); run.last = '❤️ A heart! You feel better.'; }
+        if (it.k === 'chest') { run.last = '🎁 Treasure chest!'; chestPick(); }
         if (it.k === 'vac') { run.gems.forEach(function (g) { g.pull = 1; }); run.last = '🧲 Magnet! All the gems fly to you.'; }
         if (it.k === 'bomb') { fx('boom'); run.shake = 0.35; run.last = '💣 BOOM! The bomb hurt every monster near you.'; run.enemies.forEach(function (e) { if (!e.dead && Math.hypot(e.x - run.x, e.y - run.y) < 150) hurtEnemy(e, 9 * dmgMul()); }); run.fx.push({ k: 'boom', x: run.x, y: run.y, r: 150, ttl: 0.4 }); }
         return false;
@@ -43921,7 +44057,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     run.gems = run.gems.filter(function (g) {
       var d = Math.hypot(run.x - g.x, run.y - g.y);
       if (d < mag || g.pull) { g.x += (run.x - g.x) / d * (g.pull ? 330 : 210) * dt; g.y += (run.y - g.y) / d * (g.pull ? 330 : 210) * dt; }
-      if (d < 11) { run.xp += g.v * (1 + pl('xp') * 0.1); fx('gem'); return false; } return true;
+      if (d < 11) { run.xp += g.v * (1 + pl('xp') * 0.1) * (run.ev && run.ev.k === 'rush' ? 2 : 1); fx('gem'); return false; } return true;
     });
     run.coins = run.coins.filter(function (c) { var d = Math.hypot(run.x - c.x, run.y - c.y); if (d < mag * 0.7) { c.x += (run.x - c.x) / d * 180 * dt; c.y += (run.y - c.y) / d * 180 * dt; } if (d < 11) { run.got += c.v; fx('coin'); txt(run.x, run.y - 10, '+' + c.v + ' 🪙', '#ffd23f'); return false; } return true; });
     if (run.xp >= run.need && !run.paused) levelUp();
@@ -43935,11 +44071,20 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function endRun(win) {
     run.over = true; run.win = win; fx(win ? 'win' : 'lose');
     var bank = Math.round((run.got + Math.floor(run.t / 10) + (win ? 30 : 0)) * (1 + pl('luck') * 0.15));
-    run.bank = bank; S.coins += bank; S.runs++; S.kills += run.kills; if (win) S.wins++; S.best = Math.max(S.best, Math.floor(run.t)); save();
+    run.bank = bank; S.coins += bank; S.runs++; S.kills += run.kills; if (win) S.wins++; S.best = Math.max(S.best, Math.floor(run.t)); S.bestCombo = Math.max(S.bestCombo || 0, run.maxCombo);
+    dailyInit(); var done = [], first = S.lastDay !== S.daily.d;
+    if (first) { var y = new Date(); y.setDate(y.getDate() - 1); var yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.streak = S.lastDay === yk ? (S.streak || 0) + 1 : 1; S.lastDay = S.daily.d; S.coins += 10; }
+    var val = { kills: run.kills, coins: run.got, time: Math.floor(run.t), beasts: run.beasts, lvl: run.lvl, chests: run.chests, combo: run.maxCombo, golds: run.golds };
+    S.daily.g.forEach(function (G) { if (G.done) return; var P = poolOf(G.k); G.have = P.sum ? G.have + val[G.k] : Math.max(G.have, val[G.k]); if (G.have >= G.need) { G.done = 1; S.coins += P.r; done.push(goalText(G) + ' (+' + P.r + ' 🪙)'); } });
+    if (S.daily.g.every(function (G) { return G.done; }) && !S.daily.bonus) { S.daily.bonus = 1; S.coins += 100; done.push('ALL 3 goals! (+100 🪙)'); }
+    save();
     var e = $('end'); e.hidden = false; e.textContent = '';
     e.appendChild(el('h3', null, win ? '🎉 You escaped the cave!' : '💀 The cave got you…'));
     e.appendChild(el('p', null, 'You lasted ' + Math.floor(run.t) + ' seconds (best: ' + S.best + 's), beat ' + run.kills + ' monsters and reached level ' + run.lvl + '.'));
     e.appendChild(el('p', null, '🪙 You earned ' + bank + ' coins! (You have ' + S.coins + ')'));
+    e.appendChild(el('p', null, '🔥 Best streak ' + run.maxCombo + ' · 🎁 Chests ' + run.chests + ' · 👹 Beasts ' + run.beasts + ' · 🟡 Golden goos ' + run.golds));
+    if (first) e.appendChild(el('p', null, '🎁 First run of the day: +10 🪙 (🔥 ' + S.streak + ' day streak!)'));
+    done.forEach(function (t) { e.appendChild(el('p', null, '✅ Daily goal: ' + t)); });
     var b = el('button', 'btn', '🏠 Back to the cave camp'); b.type = 'button'; b.addEventListener('click', toMenu); e.appendChild(b);
     var b2 = el('button', 'btn ghost', '🔁 Go again'); b2.type = 'button'; b2.addEventListener('click', start); e.appendChild(b2);
   }
@@ -43952,7 +44097,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     g.fillStyle = '#4a3d5c'; rocks.forEach(function (r) { g.beginPath(); g.arc(r[0], r[1], r[2], 0, 7); g.fill(); });
     run.gems.forEach(function (q) { g.fillStyle = '#5ee0ff'; g.beginPath(); g.moveTo(q.x, q.y - 5); g.lineTo(q.x + 4, q.y); g.lineTo(q.x, q.y + 5); g.lineTo(q.x - 4, q.y); g.fill(); });
     run.coins.forEach(function (q) { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(q.x, q.y, 4, 0, 7); g.fill(); });
-    run.items.forEach(function (it) { if (it.ttl < 4 && Math.floor(it.ttl * 6) % 2) return; g.fillStyle = '#fff'; g.font = '15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.k === 'heart' ? '❤️' : it.k === 'vac' ? '🧲' : '💣', it.x, it.y + Math.sin(run.t * 5 + it.x) * 2); });
+    run.items.forEach(function (it) { if (it.ttl < 4 && Math.floor(it.ttl * 6) % 2) return; g.fillStyle = '#fff'; g.font = '15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.k === 'heart' ? '❤️' : it.k === 'vac' ? '🧲' : it.k === 'chest' ? '🎁' : '💣', it.x, it.y + Math.sin(run.t * 5 + it.x) * 2); });
     run.fx.forEach(function (f) {
       if (f.k === 'zap') { g.strokeStyle = 'rgba(160,230,255,' + Math.min(1, f.ttl * 8) + ')'; g.lineWidth = 2; g.beginPath(); g.moveTo(f.x1, f.y1); g.lineTo((f.x1 + f.x2) / 2 + rnd(-5, 5), (f.y1 + f.y2) / 2 + rnd(-5, 5)); g.lineTo(f.x2, f.y2); g.stroke(); }
       if (f.k === 'boom') { var p = 1 - f.ttl / 0.4; g.fillStyle = 'rgba(255,170,60,' + (0.45 * (1 - p)) + ')'; g.beginPath(); g.arc(f.x, f.y, f.r * (0.4 + 0.6 * p), 0, 7); g.fill(); g.strokeStyle = 'rgba(255,230,150,' + (1 - p) + ')'; g.lineWidth = 3; g.stroke(); }
@@ -43962,6 +44107,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var T = ET[e.type]; g.fillStyle = e.flash > 0 ? '#fff' : T.c; g.beginPath(); g.arc(e.x, e.y, T.r, 0, 7); g.fill();
       g.fillStyle = '#10151c'; g.beginPath(); g.arc(e.x - T.r * 0.35, e.y - T.r * 0.2, T.r * 0.18 + 0.6, 0, 7); g.arc(e.x + T.r * 0.35, e.y - T.r * 0.2, T.r * 0.18 + 0.6, 0, 7); g.fill();
       if (e.slowT > 0) { g.strokeStyle = '#a8ecff'; g.lineWidth = 2; g.beginPath(); g.arc(e.x, e.y, T.r + 2, 0, 7); g.stroke(); }
+      if (e.type === 'gold') { g.fillStyle = '#fff'; g.font = '12px sans-serif'; g.textAlign = 'center'; g.fillText('✨', e.x + 7, e.y - 10 + Math.sin(run.t * 8) * 2); g.strokeStyle = 'rgba(255,230,120,' + (0.4 + 0.3 * Math.sin(run.t * 9)) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(e.x, e.y, T.r + 3, 0, 7); g.stroke(); }
       if (e.type === 'spit') { g.fillStyle = '#7a3b00'; g.beginPath(); g.arc(e.x, e.y + T.r * 0.35, T.r * 0.3, 0, 7); g.fill(); }
       if (e.type === 'bat') { g.fillStyle = T.c; g.beginPath(); g.ellipse(e.x - 9, e.y, 6, 3, 0.4, 0, 7); g.ellipse(e.x + 9, e.y, 6, 3, -0.4, 0, 7); g.fill(); }
       if (e.type === 'beast' || e.type === 'rock') { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(e.x - T.r, e.y - T.r - 6, T.r * 2, 3); g.fillStyle = '#ff5d5d'; g.fillRect(e.x - T.r, e.y - T.r - 6, T.r * 2 * Math.max(0, e.hp / e.max), 3); }
@@ -43990,10 +44136,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     $('hpBar').style.width = Math.max(0, run.hp / run.max * 100) + '%'; $('xpBar').style.width = Math.min(100, run.xp / run.need * 100) + '%';
     $('hpTxt').textContent = '❤️ ' + Math.max(0, Math.ceil(run.hp)) + '/' + Math.ceil(run.max);
     $('timeTxt').textContent = '⏱️ ' + Math.floor(run.t) + 's / ' + WIN_T + 's';
-    $('lvlTxt').textContent = '⭐ Level ' + run.lvl + ' · 🪙 ' + run.got; $('msg').textContent = run.last;
+    $('lvlTxt').textContent = '⭐ Level ' + run.lvl + ' · 🪙 ' + run.got + (run.combo >= 5 ? ' · 🔥 ' + run.combo : '') + (run.ev ? (run.ev.k === 'rush' ? ' · 💰 ' : ' · 🦇 ') + Math.ceil(run.ev.left) + 's' : ''); $('msg').textContent = run.last;
   }
   function drawPick() {
-    var p = $('pick'); p.hidden = false; p.textContent = ''; p.appendChild(el('h3', null, '⭐ Level up! Pick one'));
+    var p = $('pick'); p.hidden = false; p.textContent = ''; p.appendChild(el('h3', null, run.chestOpen ? '🎁 Treasure! Pick a free upgrade' : '⭐ Level up! Pick one'));
     run.pick.forEach(function (u, i) {
       var b = el('button', 'cv-up'); b.type = 'button'; b.appendChild(el('i', null, u.e)); var m = el('span'); m.appendChild(el('b', null, u.n + (U(u.id) ? ' (level ' + (U(u.id) + 1) + ')' : ''))); m.appendChild(el('small', null, u.d)); b.appendChild(m);
       b.addEventListener('click', function () { pickUp(i); }); p.appendChild(b);
@@ -44001,6 +44147,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
   function drawMenu() {
     $('coins').textContent = '🪙 ' + S.coins; $('stat').textContent = 'Best: ' + S.best + 's · Runs: ' + S.runs + ' · Escapes: ' + S.wins + ' · Monsters beaten: ' + S.kills;
+    dailyInit(); var dl = $('daily');
+    if (!dl) { dl = el('div', 'panel'); dl.id = 'cv-daily'; var anchor = $('heroes').parentNode; anchor.parentNode.insertBefore(dl, anchor); }
+    dl.textContent = ''; dl.appendChild(el('div', 'bs-kicker', '📅 Today’s goals' + (S.streak > 1 ? ' · 🔥 ' + S.streak + ' day streak' : '')));
+    S.daily.g.forEach(function (G) { var P = poolOf(G.k), r = el('div', 'cv-row'); r.appendChild(el('i', null, G.done ? '✅' : '🎯')); var m = el('div'); m.appendChild(el('b', null, goalText(G))); m.appendChild(el('small', null, (G.done ? 'Done!' : Math.min(G.have, G.need) + ' / ' + G.need) + ' · reward 🪙 ' + P.r)); r.appendChild(m); dl.appendChild(r); });
     var hl = $('heroes'); hl.textContent = '';
     HEROES.forEach(function (h) {
       var own = !!S.heroes[h.id], r = el('div', 'cv-row' + (S.hero === h.id ? ' sel' : '')), m = el('div'); r.appendChild(el('i', null, h.e));
@@ -44040,7 +44190,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function enter() { wire(); load(); active = true; lastT = 0; toMenu(); raf = requestAnimationFrame(frame); }
   function leave() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; run = null; joy = null; keys = {}; }
   window.registerHook('cave', enter, leave);
-  window.__cave = { S: function () { return S; }, run: function () { return run; }, start: function () { wire(); load(); start(); }, step: step, pickUp: pickUp, end: endRun, menu: toMenu, load: load, draw: draw, hud: hud, enter: enter, ET: ET };
+  window.__cave = { S: function () { return S; }, run: function () { return run; }, start: function () { wire(); load(); start(); }, step: step, pickUp: pickUp, end: endRun, menu: toMenu, load: load, draw: draw, hud: hud, enter: enter, ET: ET, chestPick: chestPick, dailyInit: dailyInit, spawn: spawnEnemy, hurtEnemy: hurtEnemy };
 })();
 
 </script>
@@ -44065,16 +44215,46 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   var GL = {
     blip: { e: 'blip', hp: 6, spd: 62, r: 6, gold: 3, c: '#ff6b9d' }, blob: { e: 'blob', hp: 16, spd: 40, r: 9, gold: 5, c: '#7ad06a' },
     brute: { e: 'brute', hp: 50, spd: 26, r: 12, gold: 12, c: '#8b6fd1' }, dash: { e: 'dash', hp: 5, spd: 108, r: 5, gold: 3, c: '#ffd23f' },
-    armor: { e: 'armor', hp: 42, spd: 29, r: 11, gold: 10, c: '#9fb3c8', armor: 0.55 }, mega: { e: "mega", hp: 350, spd: 24, r: 17, gold: 90, c: '#ff3d3d' }
+    armor: { e: 'armor', hp: 42, spd: 29, r: 11, gold: 10, c: '#9fb3c8', armor: 0.55 }, mega: { e: "mega", hp: 350, spd: 24, r: 17, gold: 90, c: '#ff3d3d' },
+    gold: { e: 'gold', hp: 16, spd: 80, r: 8, gold: 40, c: '#ffd23f' }
   };
   var fx = function (n) { if (window.fvSfx) window.fvSfx(n); };
-  var ICON = { blip: '🔺', blob: '🟢', brute: '🟪', dash: '💨', armor: '🛡️', mega: '👹' };
+  var ICON = { blip: '🔺', blob: '🟢', brute: '🟪', dash: '💨', armor: '🛡️', mega: '👹', gold: '🪙' };
   var S, G = null, ready = false, active = false, raf = 0, lastT = 0, sel = 'zap', pickT = null, speed = 1, mapIdx = 0;
-  function fresh() { return { v: 1, best: {}, wins: {}, medal: {} }; }
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), o && o.v === 1 ? o : {}); } catch (e) { S = fresh(); } }
+  function fresh() { return { v: 1, best: {}, wins: {}, medal: {}, gears: 0, up: {}, daily: null, streak: 0, lastDay: '' }; }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), o && o.v === 1 ? o : {}); } catch (e) { S = fresh(); } if (!S.up) S.up = {}; dailyInit(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function $(id) { return document.getElementById('gg-' + id); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  // ---- ⚙️ gears: earn them, then spend them on forever-upgrades ----
+  var UPG = [
+    { id: 'cash', e: '💵', n: 'Start cash', d: '+$30 when a game starts', max: 5, base: 15 },
+    { id: 'life', e: '❤️', n: 'Strong base', d: '+1 life every game', max: 5, base: 20 },
+    { id: 'disc', e: '🏷️', n: 'Gadget discount', d: 'Gadgets cost 3% less', max: 5, base: 25 }
+  ];
+  function ul(id) { return (S.up && S.up[id]) || 0; }
+  function ucost(U) { return U.base * (ul(U.id) + 1); }
+  function price(k) { return Math.round(TOW[k].cost * (1 - 0.03 * ul('disc'))); }
+  var POOL = [
+    { k: 'kills', t: 'Zap @ Glitches today', n: [80, 160, 300], r: 15, sum: 1 }, { k: 'waves', t: 'Clear @ waves today', n: [8, 16, 28], r: 15, sum: 1 },
+    { k: 'golds', t: 'Catch @ Gold Glitches today', n: [2, 4, 7], r: 20, sum: 1 }, { k: 'powers', t: 'Use gadget powers @ times today', n: [3, 6, 10], r: 15, sum: 1 },
+    { k: 'built', t: 'Build @ gadgets today', n: [12, 25, 40], r: 15, sum: 1 }, { k: 'wins', t: 'Win @ map today', n: [1, 1, 2], r: 30, sum: 1 },
+    { k: 'wave', t: 'Reach wave @ in one game', n: [8, 12, 16], r: 20 }, { k: 'mods', t: 'Beat @ special waves today', n: [2, 4, 6], r: 20, sum: 1 }
+  ];
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dailyInit() {
+    var k = dayKey(); if (S.daily && S.daily.d === k) return;
+    var h = 0; for (var i = 0; i < k.length; i++) h = (h * 37 + k.charCodeAt(i)) >>> 0;
+    var idx = POOL.map(function (_, i) { return i; }), g = [];
+    for (var j = 0; j < 3; j++) { var p = h % idx.length; h = Math.floor(h / 3) + 19 * (j + 2); var P = POOL[idx.splice(p, 1)[0]]; g.push({ k: P.k, need: P.n[(h + j) % 3], have: 0, done: 0 }); }
+    S.daily = { d: k, g: g, bonus: 0 }; save();
+  }
+  function poolOf(k) { return POOL.filter(function (p) { return p.k === k; })[0]; }
+  function goalText(Gl) { return poolOf(Gl.k).t.replace('@', Gl.need); }
+  var MODS = [{ k: 'fast', t: '💨 SPEEDY wave! Faster Glitches, but they pay +50%.', gm: 1.5 }, { k: 'tough', t: '🛡️ TOUGH wave! Beefy Glitches, but they pay double!', gm: 2 }, { k: 'rich', t: '💰 RICH wave! Every Glitch pays double!', gm: 2 }];
+  var POW = [
+    { id: 'blast', e: '💥', n: 'Blast', cd: 50, d: 'Hurts every Glitch on the road' }, { id: 'freeze', e: '🧊', n: 'Freeze', cd: 45, d: 'Freezes all Glitches for 4 seconds' }, { id: 'lucky', e: '🍀', n: 'Lucky', cd: 60, d: 'The next 10 Glitches pay double' }
+  ];
   function unlocked(m) { return !m.need || S.wins[m.need]; }
   function buildPath(M) {
     var cells = {}, poly = [], pts = M.pts;
@@ -44093,18 +44273,19 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
   function newGame(mi) {
     mapIdx = mi; var M = MAPS[mi];
-    G = { map: M, path: buildPath(M), money: 200, lives: 20, wave: 0, towers: [], enemies: [], queue: [], fx: [], parts: [], texts: [], shake: 0, kills: 0, next: null, running: false, auto: false, over: false, win: false, t: 0, sp: 0, msg: 'Pick a gadget, tap the grid to place it, then start the wave!' };
+    G = { map: M, path: buildPath(M), money: 200 + 30 * ul('cash'), lives: 20 + ul('life'), maxLives: 20 + ul('life'), pw: { blast: 0, freeze: 0, lucky: 0 }, lucky: 0, mod: null, golds: 0, built: 0, powersUsed: 0, wavesCleared: 0, modsBeaten: 0, wave: 0, towers: [], enemies: [], queue: [], fx: [], parts: [], texts: [], shake: 0, kills: 0, next: null, running: false, auto: false, over: false, win: false, t: 0, sp: 0, msg: 'Pick a gadget, tap the grid to place it, then start the wave!' };
     G.next = waveList(1); pickT = null; $('menu').hidden = true; $('play').hidden = false; $('end').hidden = true; drawBtns(); hud();
   }
   function waveList(n) {
     var q = [], cnt = 5 + n * 2;
     for (var i = 0; i < cnt; i++) { var r = Math.random(), r2 = Math.random(); q.push(n >= 9 && r < 0.1 ? 'armor' : n >= 4 && r < 0.24 ? 'dash' : n >= 7 && r2 < 0.18 + n * 0.01 ? 'brute' : n >= 3 && r2 < 0.55 ? 'blob' : 'blip'); }
     if (n % 5 === 0) { q.push('mega'); if (n >= 10) q.push('mega'); }
+    if (n >= 2 && Math.random() < 0.4) q.splice(1 + Math.floor(Math.random() * Math.max(1, q.length - 1)), 0, 'gold');
     return q;
   }
   function startWave() {
     if (!G || G.running || G.over) return;
-    G.wave++; G.running = true; G.queue = G.next || waveList(G.wave); G.next = waveList(G.wave + 1); G.sp = 0; G.msg = '🌊 Wave ' + G.wave + '!' + (G.queue.indexOf('mega') >= 0 ? ' 👹 A MEGA Glitch is coming!' : ''); fx(G.queue.indexOf('mega') >= 0 ? 'boss' : 'wave');
+    G.wave++; G.running = true; G.mod = G.wave >= 3 && G.wave % 5 !== 0 && Math.random() < 0.3 ? MODS[Math.floor(Math.random() * MODS.length)] : null; G.queue = G.next || waveList(G.wave); G.next = waveList(G.wave + 1); G.sp = 0; G.msg = '🌊 Wave ' + G.wave + '!' + (G.queue.indexOf('mega') >= 0 ? ' 👹 A MEGA Glitch is coming!' : '') + (G.queue.indexOf('gold') >= 0 ? ' 🪙 A Gold Glitch! Catch it!' : '') + (G.mod ? ' ' + G.mod.t : ''); fx(G.queue.indexOf('mega') >= 0 ? 'boss' : 'wave');
     G.towers.forEach(function (t) { if (t.k === 'mine') { var gain = 10 + 5 * (t.lv - 1); G.money += gain; G.texts.push({ x: t.x, y: t.y - 14, s: '+$' + gain, c: '#9be37a', ttl: 0.9 }); } });
     hud();
   }
@@ -44113,25 +44294,36 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     if (!G || G.over) return false;
     if (G.path.cells[c + ',' + r] || c < 0 || r < 0 || c >= COLS || r >= ROWS) return false;
     if (tower(c, r)) return false;
-    var T = TOW[sel]; if (G.money < T.cost) { G.msg = '💸 Not enough money for a ' + T.n + '.'; hud(); return false; }
-    G.money -= T.cost; G.towers.push({ k: sel, c: c, r: r, x: c * C + C / 2, y: r * C + C / 2, lv: 1, cd: 0, spent: T.cost, mode: 'first', kick: 0 }); G.msg = T.e + ' ' + T.n + ' placed!'; fx('build'); G.parts.length < 200 && puff(c * C + C / 2, r * C + C / 2, T.c, 6); hud(); return true;
+    var T = TOW[sel], pr = price(sel); if (G.money < pr) { G.msg = '💸 Not enough money for a ' + T.n + '.'; hud(); return false; }
+    G.money -= pr; G.built++; G.towers.push({ k: sel, c: c, r: r, x: c * C + C / 2, y: r * C + C / 2, lv: 1, cd: 0, spent: pr, mode: 'first', kick: 0 }); G.msg = T.e + ' ' + T.n + ' placed!'; fx('build'); G.parts.length < 200 && puff(c * C + C / 2, r * C + C / 2, T.c, 6); hud(); return true;
   }
   function tStat(t) { var T = TOW[t.k], m = 1 + (t.lv - 1) * 0.4; return { dmg: T.dmg * m, range: T.range * (1 + (t.lv - 1) * 0.1), rate: T.rate / (1 + (t.lv - 1) * 0.15) }; }
   function upCost(t) { return Math.round(TOW[t.k].cost * 0.8 * t.lv); }
   function upgrade(t) { if (!t || t.lv >= 3 || G.money < upCost(t)) return false; G.money -= upCost(t); t.spent += upCost(t); t.lv++; fx('level'); puff(t.x, t.y, '#ffd23f', 10); hud(); return true; }
   function sell(t) { if (!t) return; fx('sell'); G.money += Math.floor(t.spent * 0.6); G.towers.splice(G.towers.indexOf(t), 1); pickT = null; hud(); }
+  function usePower(id) {
+    if (!G || G.over || G.pw[id] > 0) return false; var P = POW.filter(function (p) { return p.id === id; })[0];
+    if (id !== 'lucky' && !G.running) { G.msg = P.e + ' Powers only work while a wave is going!'; hud(); return false; }
+    G.pw[id] = P.cd; G.powersUsed++; fx(id === 'blast' ? 'boom' : id === 'freeze' ? 'zap' : 'level');
+    if (id === 'blast') { var dm = 8 + G.wave * 4; G.enemies.forEach(function (e) { if (!e.dead) { hit(e, dm, 0, 1); var p = posAt(e.d); puff(p[0], p[1], '#ff8a3d', 6); } }); G.shake = window.fvCalm && window.fvCalm() ? 0 : 0.3; G.msg = '💥 BLAST! Every Glitch took ' + Math.round(dm) + ' damage.'; }
+    if (id === 'freeze') { G.enemies.forEach(function (e) { e.slow = 4; e.slowF = 0.9; }); G.msg = '🧊 FREEZE! Everything crawls for 4 seconds.'; }
+    if (id === 'lucky') { G.lucky = 10; G.msg = '🍀 Lucky! The next 10 Glitches pay double.'; }
+    hud(); return true;
+  }
   function puff(x, y, c, n) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.3, v = 20 + Math.random() * 50; G.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ttl: 0.3 + Math.random() * 0.3, c: c }); } }
   function hit(e, d, slow, ign) { var ar = GL[e.ty].armor; if (ar && !ign) { d *= 1 - ar; if (Math.random() < 0.3) G.texts.push({ x: posAt(e.d)[0], y: posAt(e.d)[1] - 12, s: '🛡️', c: '#fff', ttl: 0.4 }); } e.hp -= d; e.flash = 0.06; if (slow) e.slow = Math.max(e.slow || 0, 1.4), e.slowF = slow; }
   function step(dt) {
     if (!G || G.over) return; G.t += dt;
     if (G.running) {
       G.sp -= dt;
-      if (G.queue.length && G.sp <= 0) { var ty = G.queue.shift(), T = GL[ty], sc = Math.pow(1.10, G.wave - 1); G.enemies.push({ ty: ty, d: 0, hp: Math.ceil(T.hp * sc), max: Math.ceil(T.hp * sc), slow: 0, flash: 0 }); G.sp = ty === 'mega' ? 1.6 : Math.max(0.35, 0.9 - G.wave * 0.02); }
+      if (G.queue.length && G.sp <= 0) { var ty = G.queue.shift(), T = GL[ty], sc = Math.pow(1.10, G.wave - 1); var hm = G.mod && G.mod.k === 'tough' && ty !== 'gold' ? 1.4 : 1; G.enemies.push({ ty: ty, d: 0, hp: Math.ceil(T.hp * sc * hm), max: Math.ceil(T.hp * sc * hm), slow: 0, flash: 0, sm: G.mod && G.mod.k === 'fast' && ty !== 'gold' ? 1.35 : 1 }); G.sp = ty === 'mega' ? 1.6 : Math.max(0.35, 0.9 - G.wave * 0.02); }
     }
+    Object.keys(G.pw).forEach(function (k) { if (G.pw[k] > 0) G.pw[k] = Math.max(0, G.pw[k] - dt); });
     G.enemies.forEach(function (e) {
-      var T = GL[e.ty], sp = T.spd * (e.slow > 0 ? 1 - (e.slowF || 0.4) : 1); e.d += sp * dt; if (e.slow > 0) e.slow -= dt; if (e.flash > 0) e.flash -= dt;
+      var T = GL[e.ty], sp = T.spd * (e.sm || 1) * (e.slow > 0 ? 1 - (e.slowF || 0.4) : 1); e.d += sp * dt; if (e.slow > 0) e.slow -= dt; if (e.flash > 0) e.flash -= dt;
       if (e.burn > 0) { e.burn -= dt; e.hp -= (e.burnD || 2) * dt; e.flash = 0.03; }
-      if (e.d >= G.path.total) { e.dead = 1; e.escaped = 1; G.lives -= e.ty === "mega" ? 3 : 1; G.shake = window.fvCalm && window.fvCalm() ? 0 : 0.3; fx('leak'); if (window.fvBuzz) window.fvBuzz(40); }
+      if (e.d >= G.path.total && e.ty === 'gold') { e.dead = 1; e.escaped = 1; G.texts.push({ x: 180, y: 440, s: '💨 The Gold Glitch got away!', c: '#ffd23f', ttl: 1.2 }); }
+      else if (e.d >= G.path.total) { e.dead = 1; e.escaped = 1; G.lives -= e.ty === "mega" ? 3 : 1; G.shake = window.fvCalm && window.fvCalm() ? 0 : 0.3; fx('leak'); if (window.fvBuzz) window.fvBuzz(40); }
     });
     G.towers.forEach(function (t) {
       var T = TOW[t.k]; if (!T.rate) return; t.cd -= dt; if (t.cd > 0) return;
@@ -44144,14 +44336,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (T.all) { G.enemies.forEach(function (e) { if (e.dead) return; var p = posAt(e.d); if (Math.hypot(p[0] - t.x, p[1] - t.y) <= st.range) { hit(e, st.dmg, 0, T.pierce); G.fx.push({ x1: t.x, y1: t.y, x2: p[0], y2: p[1], c: T.c, ttl: 0.14, k: 'bolt' }); } }); }
       else { hit(best, st.dmg, T.slow ? T.slow + (t.lv - 1) * 0.1 : 0, T.pierce); if (T.burn) { best.burn = 3; best.burnD = T.burn * (1 + (t.lv - 1) * 0.4); } }
     });
-    G.enemies.forEach(function (e) { if (e.hp <= 0 && !e.dead) { e.dead = 1; G.kills++; G.money += GL[e.ty].gold; var p = posAt(e.d); puff(p[0], p[1], GL[e.ty].c, e.ty === 'mega' ? 24 : 7); G.texts.push({ x: p[0], y: p[1] - 8, s: '+$' + GL[e.ty].gold, c: '#ffe27a', ttl: 0.7 }); fx('kill'); if (e.ty === 'mega') { G.shake = 0.3; fx('boom'); } } });
+    G.enemies.forEach(function (e) { if (e.hp <= 0 && !e.dead) { e.dead = 1; G.kills++; var gm = (G.mod ? G.mod.gm : 1) * (G.lucky > 0 ? 2 : 1), gv = Math.round(GL[e.ty].gold * (e.ty === 'gold' ? 1 : gm)); if (G.lucky > 0) G.lucky--; G.money += gv; if (e.ty === 'gold') { G.golds++; fx('coin'); } var p = posAt(e.d); puff(p[0], p[1], GL[e.ty].c, e.ty === 'mega' ? 24 : 7); G.texts.push({ x: p[0], y: p[1] - 8, s: '+$' + gv, c: e.ty === 'gold' ? '#fff27a' : '#ffe27a', ttl: e.ty === 'gold' ? 1.1 : 0.7 }); fx('kill'); if (e.ty === 'mega') { G.shake = 0.3; fx('boom'); } } });
     G.enemies = G.enemies.filter(function (e) { return !e.dead; });
     G.fx.forEach(function (f) { f.ttl -= dt; }); G.fx = G.fx.filter(function (f) { return f.ttl > 0; });
     G.parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.ttl -= dt; }); G.parts = G.parts.filter(function (p) { return p.ttl > 0; });
     G.texts.forEach(function (t) { t.y -= 18 * dt; t.ttl -= dt; }); G.texts = G.texts.filter(function (t) { return t.ttl > 0; });
     G.towers.forEach(function (t) { if (t.kick > 0) t.kick -= dt; }); G.shake = Math.max(0, G.shake - dt);
     if (G.running && !G.queue.length && !G.enemies.length) {
-      G.running = false; var bonus = 25 + G.wave * 3; G.money += bonus; fx('coin'); G.msg = '✅ Wave ' + G.wave + ' cleared! +$' + bonus;
+      G.running = false; G.wavesCleared++; if (G.mod) { G.modsBeaten++; } G.mod = null; var bonus = 25 + G.wave * 3; G.money += bonus; fx('coin'); G.msg = '✅ Wave ' + G.wave + ' cleared! +$' + bonus;
       S.best[G.map.id] = Math.max(S.best[G.map.id] || 0, G.wave);
       if (G.wave >= LAST) finish(true); else { save(); if (G.auto) startWave(); }
       hud();
@@ -44160,12 +44352,21 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
   function finish(win) {
     G.over = true; G.win = win; G.running = false; fx(win ? 'win' : 'lose');
-    var medal = !win ? '' : G.lives >= 18 ? '🥇' : G.lives >= 10 ? '🥈' : '🥉';
+    var medal = !win ? '' : G.lives >= G.maxLives * 0.9 ? '🥇' : G.lives >= G.maxLives * 0.5 ? '🥈' : '🥉';
     if (win) { S.wins[G.map.id] = 1; var order = { '🥉': 1, '🥈': 2, '🥇': 3 }; if (!S.medal[G.map.id] || order[medal] > order[S.medal[G.map.id]]) S.medal[G.map.id] = medal; }
+    dailyInit(); var gain = G.wavesCleared + (win ? 15 + (medal === '🥇' ? 15 : medal === '🥈' ? 8 : 3) : 0), done = [], first = S.lastDay !== S.daily.d;
+    if (first) { var y = new Date(); y.setDate(y.getDate() - 1); var yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.streak = S.lastDay === yk ? (S.streak || 0) + 1 : 1; S.lastDay = S.daily.d; gain += 5; }
+    var val = { kills: G.kills, waves: G.wavesCleared, golds: G.golds, powers: G.powersUsed, built: G.built, wins: win ? 1 : 0, wave: G.wave, mods: G.modsBeaten };
+    S.daily.g.forEach(function (Gl) { if (Gl.done) return; var P = poolOf(Gl.k); Gl.have = P.sum ? Gl.have + val[Gl.k] : Math.max(Gl.have, val[Gl.k]); if (Gl.have >= Gl.need) { Gl.done = 1; gain += P.r; done.push(goalText(Gl) + ' (+' + P.r + ' ⚙️)'); } });
+    if (S.daily.g.every(function (Gl) { return Gl.done; }) && !S.daily.bonus) { S.daily.bonus = 1; gain += 40; done.push('ALL 3 goals! (+40 ⚙️)'); }
+    S.gears = (S.gears || 0) + gain; G.gearGain = gain;
     save();
     var e = $('end'); e.hidden = false; e.textContent = '';
     e.appendChild(el('h3', null, win ? '🎉 You stopped every Glitch! ' + medal : '💥 The Glitches got through…'));
     e.appendChild(el('p', null, 'You reached wave ' + G.wave + ' with ' + Math.max(0, G.lives) + ' lives left and beat ' + G.kills + ' Glitches.' + (win && MAPS[mapIdx + 1] && !S.wins[MAPS[mapIdx + 1].id] ? '' : '')));
+    e.appendChild(el('p', null, '⚙️ +' + gain + ' gears (you have ' + S.gears + ') · 🪙 Gold Glitches caught: ' + G.golds));
+    if (first) e.appendChild(el('p', null, '🎁 First game of the day: +5 ⚙️ (🔥 ' + S.streak + ' day streak!)'));
+    done.forEach(function (t) { e.appendChild(el('p', null, '✅ Daily goal: ' + t)); });
     if (win && MAPS[mapIdx + 1]) e.appendChild(el('p', null, '🔓 New map unlocked: ' + MAPS[mapIdx + 1].n + '!'));
     var b = el('button', 'btn', '🏠 Back to the lab'); b.type = 'button'; b.addEventListener('click', toMenu); e.appendChild(b);
     var b2 = el('button', 'btn ghost', '🔁 Try again'); b2.type = 'button'; b2.addEventListener('click', function () { newGame(mapIdx); }); e.appendChild(b2);
@@ -44185,6 +44386,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (e.ty === 'blob') { g.beginPath(); g.arc(p[0], p[1], T.r, 0, 7); g.fill(); }
       else if (e.ty === 'dash') { g.beginPath(); g.moveTo(p[0], p[1] - T.r * 1.3); g.lineTo(p[0] + T.r, p[1]); g.lineTo(p[0], p[1] + T.r * 1.3); g.lineTo(p[0] - T.r, p[1]); g.fill(); }
       else if (e.ty === 'armor') { g.fillRect(p[0] - T.r, p[1] - T.r, T.r * 2, T.r * 2); g.strokeStyle = '#e6f0ff'; g.lineWidth = 2; g.strokeRect(p[0] - T.r - 1, p[1] - T.r - 1, T.r * 2 + 2, T.r * 2 + 2); }
+      else if (e.ty === 'gold') { g.beginPath(); g.arc(p[0], p[1], T.r, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,245,160,' + (0.5 + 0.4 * Math.sin(G.t * 9)) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(p[0], p[1], T.r + 3, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = '11px sans-serif'; g.textAlign = 'center'; g.fillText('✨', p[0] + 8, p[1] - 9); }
       else { g.fillRect(p[0] - T.r, p[1] - T.r, T.r * 2, T.r * 2); }
       if (e.burn > 0) { g.fillStyle = 'rgba(255,120,30,.8)'; g.beginPath(); g.arc(p[0] + Math.sin(G.t * 20 + e.d) * 3, p[1] - T.r - 2, 3, 0, 7); g.fill(); }
       g.fillStyle = '#10151c'; g.fillRect(p[0] - 3.5, p[1] - 2, 2, 2.5); g.fillRect(p[0] + 1.5, p[1] - 2, 2, 2.5);
@@ -44197,18 +44399,29 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
   function hud() {
     if (!G) return; $('money').textContent = '💵 $' + G.money; $('lives').textContent = '❤️ ' + Math.max(0, G.lives); $('wave').textContent = '🌊 Wave ' + G.wave + ' of ' + LAST;
-    $('msg').textContent = G.msg; var sb = $('start'); sb.disabled = G.running || G.over; sb.textContent = G.running ? '🌊 Wave ' + G.wave + ' going…' : '▶ Start wave ' + (G.wave + 1);
+    $('msg').textContent = G.msg + (G.lucky > 0 ? ' 🍀×' + G.lucky : ''); var sb = $('start'); sb.disabled = G.running || G.over; sb.textContent = G.running ? '🌊 Wave ' + G.wave + ' going…' : '▶ Start wave ' + (G.wave + 1);
     $('auto').setAttribute('aria-pressed', G.auto ? 'true' : 'false'); $('auto').textContent = G.auto ? '🔁 Auto: ON' : '🔁 Auto: off'; $('speed').textContent = '⏩ Speed ×' + speed;
-    document.querySelectorAll('#gg-btns .gg-tw').forEach(function (b) { var k = b.getAttribute('data-k'); b.setAttribute('aria-pressed', sel === k && !pickT ? 'true' : 'false'); b.disabled = G.money < TOW[k].cost && sel !== k ? false : false; b.classList.toggle('poor', G.money < TOW[k].cost); });
+    document.querySelectorAll('#gg-btns .gg-tw').forEach(function (b) { var k = b.getAttribute('data-k'); b.setAttribute('aria-pressed', sel === k && !pickT ? 'true' : 'false'); b.disabled = G.money < TOW[k].cost && sel !== k ? false : false; b.classList.toggle('poor', G.money < price(k)); });
     var nx = $('next'); if (nx) { if (G.over) nx.textContent = ''; else if (G.next) { var cn = {}; G.next.forEach(function (k) { cn[k] = (cn[k] || 0) + 1; }); nx.textContent = 'Next wave: ' + Object.keys(cn).map(function (k) { return ICON[k] + '×' + cn[k]; }).join('  '); } }
+    var pb = $('pows'); if (pb) { POW.forEach(function (P) { var b = pb.querySelector('[data-p="' + P.id + '"]'); if (!b) return; var cd = G.pw[P.id]; b.disabled = G.over || cd > 0 || (P.id !== 'lucky' && !G.running); b.querySelector('b').textContent = cd > 0 ? Math.ceil(cd) + 's' : 'Ready'; b.classList.toggle('poor', cd > 0); }); }
     var tm = $('tMode'); if (tm) { tm.hidden = !pickT || !TOW[pickT.k].rate; if (pickT) tm.textContent = '🎯 Aims at: ' + (pickT.mode === 'strong' ? 'Strongest' : pickT.mode === 'last' ? 'Last' : 'First'); }
     var tp = $('tpanel'); tp.hidden = !pickT; if (pickT) { var T = TOW[pickT.k], st = tStat(pickT); $('tInfo').textContent = T.e + ' ' + T.n + ' · level ' + pickT.lv + ' · ' + (T.rate ? 'damage ' + st.dmg.toFixed(1) + ' · range ' + Math.round(st.range) : 'earns $' + (10 + 5 * (pickT.lv - 1)) + ' a wave'); $('tUp').textContent = pickT.lv >= 3 ? '⭐ Max level' : '⬆️ Upgrade $' + upCost(pickT); $('tUp').disabled = pickT.lv >= 3 || G.money < upCost(pickT); $('tSell').textContent = '💱 Sell $' + Math.floor(pickT.spent * 0.6); }
   }
   function drawBtns() {
     var b = $('btns'); b.textContent = '';
-    Object.keys(TOW).forEach(function (k) { var T = TOW[k], x = el('button', 'gg-tw'); x.type = 'button'; x.setAttribute('data-k', k); x.setAttribute('aria-label', T.n + ' $' + T.cost + '. ' + T.d); x.appendChild(el('i', null, T.e)); x.appendChild(el('b', null, '$' + T.cost)); x.appendChild(el('small', null, T.n)); x.addEventListener('click', function () { sel = k; pickT = null; G.msg = T.e + ' ' + T.n + ': ' + T.d + '. Tap the grass to place it.'; hud(); }); b.appendChild(x); });
+    Object.keys(TOW).forEach(function (k) { var T = TOW[k], x = el('button', 'gg-tw'); x.type = 'button'; x.setAttribute('data-k', k); x.setAttribute('aria-label', T.n + ' $' + T.cost + '. ' + T.d); x.appendChild(el('i', null, T.e)); x.appendChild(el('b', null, '$' + price(k))); x.appendChild(el('small', null, T.n)); x.addEventListener('click', function () { sel = k; pickT = null; G.msg = T.e + ' ' + T.n + ': ' + T.d + '. Tap the grass to place it.'; hud(); }); b.appendChild(x); });
   }
   function drawMenu() {
+    dailyInit(); var mp = $('meta'); if (!mp) { mp = el('div', 'rg-list'); mp.id = 'gg-meta'; $('maps').parentNode.insertBefore(mp, $('maps')); }
+    mp.textContent = ''; mp.appendChild(el('div', 'bs-kicker', '⚙️ Gears: ' + (S.gears || 0) + (S.streak > 1 ? ' · 🔥 ' + S.streak + ' day streak' : '')));
+    mp.appendChild(el('div', 'bs-kicker', '📅 Today’s goals'));
+    S.daily.g.forEach(function (Gl) { var P = poolOf(Gl.k), r = el('div', 'cv-row'); r.appendChild(el('i', null, Gl.done ? '✅' : '🎯')); var m = el('div'); m.appendChild(el('b', null, goalText(Gl))); m.appendChild(el('small', null, (Gl.done ? 'Done!' : Math.min(Gl.have, Gl.need) + ' / ' + Gl.need) + ' · reward ⚙️ ' + P.r)); r.appendChild(m); mp.appendChild(r); });
+    mp.appendChild(el('div', 'bs-kicker', '🔧 Forever upgrades'));
+    UPG.forEach(function (U) {
+      var lv = ul(U.id), r = el('div', 'cv-row'), m = el('div'); r.appendChild(el('i', null, U.e)); m.appendChild(el('b', null, U.n + ' · level ' + lv + '/' + U.max)); m.appendChild(el('small', null, U.d)); r.appendChild(m);
+      var b = el('button', 'rg-buy', lv >= U.max ? 'Maxed' : '⚙️ ' + ucost(U)); b.type = 'button'; b.disabled = lv >= U.max || (S.gears || 0) < ucost(U);
+      b.addEventListener('click', function () { if (lv < U.max && S.gears >= ucost(U)) { S.gears -= ucost(U); S.up[U.id] = lv + 1; fx('coin'); save(); drawMenu(); } }); r.appendChild(b); mp.appendChild(r);
+    });
     var l = $('maps'); l.textContent = '';
     MAPS.forEach(function (M, i) {
       var ok = unlocked(M), r = el('div', 'cv-row'), m = el('div'); r.appendChild(el('i', null, ok ? M.e : '🔒'));
@@ -44233,8 +44446,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     $('speed').addEventListener('click', function () { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; hud(); });
     $('tUp').addEventListener('click', function () { upgrade(pickT); }); $('tSell').addEventListener('click', function () { sell(pickT); });
     $('quit').addEventListener('click', toMenu);
-    var st = document.createElement('style'); st.textContent = '.gg-btns { grid-template-columns: repeat(4, 1fr) !important; } .gg-next { font-weight: 700; margin: 2px 0 6px; min-height: 1.3em; } .gg-tw:focus-visible, .gg-row .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }';
+    var st = document.createElement('style'); st.textContent = '.gg-btns { grid-template-columns: repeat(4, 1fr) !important; } .gg-pows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; } .gg-next { font-weight: 700; margin: 2px 0 6px; min-height: 1.3em; } .gg-tw:focus-visible, .gg-row .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }';
     document.head.appendChild(st);
+    var pw = el('div', 'gg-pows'); pw.id = 'gg-pows'; $('btns').parentNode.insertBefore(pw, $('btns'));
+    POW.forEach(function (P) { var b = el('button', 'gg-tw'); b.type = 'button'; b.setAttribute('data-p', P.id); b.setAttribute('aria-label', P.n + ' power. ' + P.d); b.appendChild(el('i', null, P.e)); b.appendChild(el('b', null, '')); b.appendChild(el('small', null, P.n)); b.addEventListener('click', function () { usePower(P.id); }); pw.appendChild(b); });
     var nx = el('p', 'ch-sub gg-next'); nx.id = 'gg-next'; $('msg').parentNode.insertBefore(nx, $('msg').nextSibling);
     var tm = el('button', 'btn ghost', '🎯 Aims at: First'); tm.id = 'gg-tMode'; tm.type = 'button'; $('tpanel').insertBefore(tm, $('tpanel').children[1]);
     tm.addEventListener('click', function () { if (!pickT) return; pickT.mode = pickT.mode === 'first' ? 'strong' : pickT.mode === 'strong' ? 'last' : 'first'; fx('click'); hud(); });
@@ -44242,7 +44457,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function enter() { wire(); load(); active = true; lastT = 0; speed = 1; toMenu(); raf = requestAnimationFrame(frame); }
   function leave() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; G = null; }
   window.registerHook('gadget', enter, leave);
-  window.__gadget = { S: function () { return S; }, G: function () { return G; }, newGame: function (i) { wire(); load(); newGame(i || 0); }, place: place, sel: function (k) { sel = k; }, startWave: startWave, step: step, upgrade: upgrade, tower: tower, draw: draw, hud: hud, enter: enter, LAST: LAST, pick: function (t) { pickT = t; }, sell: sell };
+  window.__gadget = { S: function () { return S; }, G: function () { return G; }, newGame: function (i) { wire(); load(); newGame(i || 0); }, place: place, sel: function (k) { sel = k; }, startWave: startWave, usePower: usePower, dailyInit: dailyInit, price: price, UPG: UPG, MODS: MODS, step: step, upgrade: upgrade, tower: tower, draw: draw, hud: hud, enter: enter, LAST: LAST, pick: function (t) { pickT = t; }, sell: sell };
 })();
 
 </script>
@@ -44264,8 +44479,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   ];
   var fx = function (n) { if (window.fvSfx) window.fvSfx(n); };
   var S, run = null, ready = false, active = false, raf = 0, lastT = 0, hint = true;
-  function fresh() { return { v: 1, stars: 0, best: 0, runs: 0, ship: 'comet', owned: { comet: 1 }, perm: {}, tot: 0 }; }
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), o && o.v === 1 ? o : {}); } catch (e) { S = fresh(); } }
+  function fresh() { return { v: 1, stars: 0, best: 0, runs: 0, ship: 'comet', owned: { comet: 1 }, perm: {}, tot: 0, daily: null, streak: 0, lastDay: '', bestCombo: 0 }; }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), o && o.v === 1 ? o : {}); } catch (e) { S = fresh(); } dailyInit(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function $(id) { return document.getElementById('ob-' + id); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -44274,12 +44489,30 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function shipOf() { return SHIPS.filter(function (s) { return s.id === S.ship; })[0] || SHIPS[0]; }
   function pcost(P) { return Math.round(P.base * Math.pow(P.grow, pl(P.id))); }
 
+  // ---- daily goals: 3 new ones every day ----
+  var POOL = [
+    { k: 'stars', t: 'Collect @ stars today', n: [30, 50, 80], r: 20, sum: 1 }, { k: 'dodged', t: 'Dodge @ rocks today', n: [40, 70, 110], r: 20, sum: 1 },
+    { k: 'time', t: 'Survive @ seconds in one flight', n: [40, 60, 90], r: 30 }, { k: 'combo', t: 'Get a @ in a row combo', n: [15, 25, 40], r: 30 },
+    { k: 'pups', t: 'Grab @ power-ups today', n: [4, 7, 10], r: 20, sum: 1 }, { k: 'near', t: 'Make @ close calls today', n: [5, 10, 16], r: 25, sum: 1 },
+    { k: 'storm', t: 'Clear @ meteor storms today', n: [1, 2, 3], r: 35, sum: 1 }, { k: 'score', t: 'Score @ points in one flight', n: [400, 800, 1400], r: 30 }
+  ];
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dailyInit() {
+    var k = dayKey(); if (S.daily && S.daily.d === k) return;
+    var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    var idx = POOL.map(function (_, i) { return i; }), g = [];
+    for (var j = 0; j < 3; j++) { var p = h % idx.length; h = Math.floor(h / 7) + 13 * (j + 3); var P = POOL[idx.splice(p, 1)[0]]; g.push({ k: P.k, need: P.n[(h + j) % 3], have: 0, done: 0 }); }
+    S.daily = { d: k, g: g, bonus: 0 }; save();
+  }
+  function poolOf(k) { return POOL.filter(function (p) { return p.k === k; })[0]; }
+  function goalText(G) { return poolOf(G.k).t.replace('@', G.need); }
   function newRun() {
     var sh = shipOf(), lives = sh.lives + pl('heart');
     run = { t: 0, th: -Math.PI / 2, lane: 1, r: LANES[1], lives: lives, max: lives, rocks: [], stars: [], pups: [], parts: [], texts: [], got: 0, score: 0, inv: 0, shield: sh.shield ? 8 : 0, slow: 0, mag: sh.mag ? 1e9 : 0,
-      spawn: 1.2, pupT: 14, sh: sh, over: false, shake: 0, flash: 0, dodged: 0, combo: 0, last: '', pend: 0 };
+      spawn: 1.2, pupT: 14, sh: sh, over: false, shake: 0, flash: 0, dodged: 0, combo: 0, last: '', pend: 0, maxCombo: 0, pts: 0, bonus: 0, near: 0, pupsGot: 0, dbl: 0, stormNext: 38, warn: 0, storm: 0, stormLives: 0, storms: 0 };
     $('end').hidden = true; $('menu').hidden = true; $('play').hidden = false; hint = true; hud();
   }
+  function mult() { return run.combo >= 40 ? 4 : run.combo >= 20 ? 3 : run.combo >= 8 ? 2 : 1; }
   function omega() { var base = 1.25 + Math.min(1.5, run.t / 55); return base * (run.slow > 0 ? 0.55 : 1); }
   function hop(d) {
     if (!run || run.over) return;
@@ -44292,7 +44525,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (Math.random() < Math.min(0.95, 0.55 + t / 90) || n === 0) { n++; run.rocks.push({ lane: l, a: ahead + rnd(-0.1, 0.1), w: Math.random() < 0.5 ? 0 : rnd(-0.5, 0.45), s: rnd(8, 13), rot: Math.random() * 6 }); }
     }
     // a little trail of stars in the free lane
-    var cnt = Math.random() < 0.5 + pl('finder') * 0.1 ? 3 : 1;
+    var cnt = run.storm > 0 || Math.random() < 0.5 + pl('finder') * 0.1 ? 3 : 1;
     for (var i = 0; i < cnt; i++) run.stars.push({ lane: free, a: ahead + (i - 1) * 0.16, gold: Math.random() < 0.06, w: 0 });
   }
   function pos(lane, a, rr) { var r = rr == null ? LANES[lane] : rr; return [CX + Math.cos(a) * r, CY + Math.sin(a) * r]; }
@@ -44310,42 +44543,58 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     run.t += dt; var om = omega();
     run.th += om * dt; run.r += (LANES[run.lane] - run.r) * Math.min(1, dt * 9 * run.sh.hop);
     run.inv -= dt; run.shield -= dt; run.slow -= dt; run.mag -= dt; run.shake = Math.max(0, run.shake - dt); run.flash = Math.max(0, run.flash - dt);
-    run.spawn -= dt; if (run.spawn <= 0) { run.spawn = Math.max(0.75, 1.7 - run.t / 75) * (run.slow > 0 ? 1.4 : 1); spawnPattern(); }
+    if (run.warn > 0) { run.warn -= dt; if (run.warn <= 0) { run.storm = 9; run.stormLives = run.lives; fx('boss'); } }
+    else if (run.storm > 0) { run.storm -= dt; if (run.storm <= 0) { run.storms++; run.stormNext = run.t + 40; if (run.lives >= run.stormLives) { run.got += 10; run.pts += 250; run.last = '⛈️ Storm cleared! +10 ⭐'; txt(0, 0, '+10 ⭐', '#ffe27a'); fx('level'); } else { run.got += 3; run.pts += 75; run.last = '⛈️ Storm over! +3 ⭐'; } } }
+    else if (run.t >= run.stormNext) { run.warn = 2.5; run.last = '⚠️ METEOR STORM coming! Stay in a safe lane!'; fx('wave'); }
+    run.dbl -= dt;
+    run.spawn -= dt; if (run.spawn <= 0) { run.spawn = (run.storm > 0 ? 0.55 : Math.max(0.75, 1.7 - run.t / 75)) * (run.slow > 0 ? 1.4 : 1); spawnPattern(); }
     run.pupT -= dt;
-    if (run.pupT <= 0) { run.pupT = rnd(16, 24); var l = Math.floor(Math.random() * 3); run.pups.push({ lane: l, a: run.th + rnd(1.6, 2.4), k: ['shield', 'slow', 'mag', 'heart'][Math.floor(Math.random() * 4)] }); }
+    if (run.pupT <= 0) { run.pupT = rnd(16, 24); var l = Math.floor(Math.random() * 3); run.pups.push({ lane: l, a: run.th + rnd(1.6, 2.4), k: ['shield', 'slow', 'mag', 'heart', 'bomb', 'dbl'][Math.floor(Math.random() * 6)] }); }
     var me = pos(0, run.th, run.r), L = 1 + pl('power') * 0.4;
     run.rocks.forEach(function (o) {
-      o.a += o.w * dt; o.rot += dt * 2; var p = pos(o.lane, o.a);
-      if (!o.hit && Math.hypot(p[0] - me[0], p[1] - me[1]) < o.s + 7) { o.hit = 1; hurt(); }
-      if (!o.passed && o.a < run.th - 0.5) { o.passed = 1; if (!o.hit) { run.dodged++; run.combo++; } }
+      o.a += o.w * dt; o.rot += dt * 2; var p = pos(o.lane, o.a), dd = Math.hypot(p[0] - me[0], p[1] - me[1]); o.minD = Math.min(o.minD == null ? 999 : o.minD, dd);
+      if (!o.hit && dd < o.s + 7) { o.hit = 1; hurt(); }
+      if (!o.passed && o.a < run.th - 0.5) { o.passed = 1; if (!o.hit) { run.dodged++; run.combo++; run.maxCombo = Math.max(run.maxCombo, run.combo); if (o.minD < o.s + 7 + 16) { run.near++; run.bonus += 15; txt(14, 6, '😮 Close! +15', '#ffd2f0'); fx('pickup'); } } }
     });
     run.rocks = run.rocks.filter(function (o) { return o.a > run.th - 3.6 && !o.hit || (o.hit && o.a > run.th - 1); });
     run.stars = run.stars.filter(function (q) {
       var p = pos(q.lane, q.a), d = Math.hypot(p[0] - me[0], p[1] - me[1]), mr = run.mag > 0 ? 70 + run.sh.mag * 22 : run.sh.mag ? 28 + run.sh.mag * 14 : 0;
       if (mr && d < mr) { var tl = Math.atan2(me[1] - CY, me[0] - CX); q.a += (Math.atan2(Math.sin(run.th - q.a), Math.cos(run.th - q.a))) * dt * 4; q.lane = run.lane; }
-      if (d < 15) { var v = q.gold ? 5 : 1; run.got += v; run.combo++; fx(q.gold ? 'coin' : 'gem'); burst(p[0], p[1], q.gold ? '#ffd23f' : '#fff6b0', q.gold ? 14 : 6); txt(0, 0, '+' + v, '#ffe27a'); return false; }
+      if (d < 15) { var v = (q.gold ? 5 : 1) * (run.dbl > 0 ? 2 : 1); run.got += v; run.pts += v * 25 * mult(); run.combo++; run.maxCombo = Math.max(run.maxCombo, run.combo); if (run.combo > 0 && run.combo % 10 === 0) { txt(0, -12, '🔥 ' + run.combo + ' combo!', '#ff9a4a'); fx('level'); } fx(q.gold ? 'coin' : 'gem'); burst(p[0], p[1], q.gold ? '#ffd23f' : '#fff6b0', q.gold ? 14 : 6); txt(0, 0, '+' + v, '#ffe27a'); return false; }
       return q.a > run.th - 3.4;
     });
     run.pups = run.pups.filter(function (q) {
       var p = pos(q.lane, q.a); if (Math.hypot(p[0] - me[0], p[1] - me[1]) < 17) {
         fx('pickup');
         if (q.k === 'shield') { run.shield = 8 * L; run.last = '🛡️ Shield!'; } if (q.k === 'slow') { run.slow = 4 * L; run.last = '⏳ Slow-mo!'; } if (q.k === 'mag') { run.mag = 7 * L; run.last = '🧲 Star magnet!'; }
+        run.pupsGot++;
+        if (q.k === 'bomb') { var nb = 0; run.rocks.forEach(function (o) { if (!o.hit) { o.hit = 1; o.a = run.th - 5; nb++; var pp = pos(o.lane, o.a); } }); run.bonus += nb * 4; run.last = '💣 BOOM! Rocks cleared' + (nb ? ' +' + nb * 4 : '') + '!'; run.shake = window.fvCalm && window.fvCalm() ? 0 : 0.35; fx('boom'); burst(me[0], me[1], '#ffb347', 26); }
+        if (q.k === 'dbl') { run.dbl = 8 * L; run.last = '✨ Double stars!'; }
         if (q.k === 'heart') { run.lives = Math.min(run.max + 1, run.lives + 1); run.last = '💖 Extra heart!'; }
         burst(p[0], p[1], '#b7f0ff', 12); return false;
       } return q.a > run.th - 3.4;
     });
     run.parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.ttl -= dt; }); run.parts = run.parts.filter(function (p) { return p.ttl > 0; });
     run.texts.forEach(function (t) { t.y -= 24 * dt; t.ttl -= dt; }); run.texts = run.texts.filter(function (t) { return t.ttl > 0; });
-    run.score = Math.floor(run.t * 10) + run.got * 25 + run.dodged * 5;
+    run.score = Math.floor(run.t * 10) + run.pts + run.dodged * 5 + run.bonus;
   }
   function endRun() {
     run.over = true; fx('lose');
     var bank = run.got + Math.floor(run.t / 12), newBest = run.score > S.best;
-    S.stars += bank; S.tot += run.got; S.runs++; if (newBest) S.best = run.score; save();
+    S.stars += bank; S.tot += run.got; S.runs++; if (newBest) S.best = run.score; S.bestCombo = Math.max(S.bestCombo || 0, run.maxCombo);
+    dailyInit(); var done = [], first = S.lastDay !== S.daily.d;
+    if (first) { var y = new Date(); y.setDate(y.getDate() - 1); var yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.streak = S.lastDay === yk ? (S.streak || 0) + 1 : 1; S.lastDay = S.daily.d; S.stars += 5; }
+    var val = { stars: run.got, dodged: run.dodged, time: Math.floor(run.t), combo: run.maxCombo, pups: run.pupsGot, near: run.near, storm: run.storms, score: run.score };
+    S.daily.g.forEach(function (G) { if (G.done) return; var P = poolOf(G.k); G.have = P.sum ? G.have + val[G.k] : Math.max(G.have, val[G.k]); if (G.have >= G.need) { G.done = 1; S.stars += P.r; done.push(goalText(G) + ' (+' + P.r + ' ⭐)'); } });
+    if (S.daily.g.every(function (G) { return G.done; }) && !S.daily.bonus) { S.daily.bonus = 1; S.stars += 50; done.push('ALL 3 goals! (+50 ⭐)'); }
+    save();
     var e = $('end'); e.hidden = false; e.textContent = '';
     e.appendChild(el('h3', null, newBest ? '🏆 New best score!' : '💥 Crash landing!'));
     e.appendChild(el('p', null, 'Score ' + run.score + ' · ' + Math.floor(run.t) + ' seconds · ' + run.dodged + ' rocks dodged'));
     e.appendChild(el('p', null, '⭐ You banked ' + bank + ' stars (you have ' + S.stars + ').'));
+    e.appendChild(el('p', null, '🔥 Best combo ' + run.maxCombo + ' · 😮 Close calls ' + run.near + ' · ⛈️ Storms cleared ' + run.storms));
+    if (first) e.appendChild(el('p', null, '🎁 First flight of the day: +5 ⭐ (🔥 ' + S.streak + ' day streak!)'));
+    done.forEach(function (t) { e.appendChild(el('p', null, '✅ Daily goal: ' + t)); });
     var b = el('button', 'btn', '🔁 Fly again'); b.type = 'button'; b.addEventListener('click', start); e.appendChild(b);
     var b2 = el('button', 'btn ghost', '🏠 Hangar'); b2.type = 'button'; b2.addEventListener('click', toMenu); e.appendChild(b2);
   }
@@ -44359,7 +44608,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     LANES.forEach(function (r, i) { g.strokeStyle = i === run.lane ? 'rgba(160,200,255,.45)' : 'rgba(160,200,255,.18)'; g.lineWidth = i === run.lane ? 2 : 1; g.setLineDash([4, 6]); g.beginPath(); g.arc(CX, CY, r, 0, 7); g.stroke(); g.setLineDash([]); });
     g.fillStyle = '#fff'; g.font = '40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🪐', CX, CY + 2);
     run.stars.forEach(function (q) { var p = pos(q.lane, q.a); g.fillStyle = '#fff'; g.font = (q.gold ? 20 : 15) + 'px sans-serif'; g.fillText(q.gold ? '🌟' : '⭐', p[0], p[1]); });
-    run.pups.forEach(function (q) { var p = pos(q.lane, q.a); g.fillStyle = 'rgba(150,230,255,.25)'; g.beginPath(); g.arc(p[0], p[1], 14 + Math.sin(run.t * 6) * 1.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '17px sans-serif'; g.fillText(q.k === 'shield' ? '🛡️' : q.k === 'slow' ? '⏳' : q.k === 'mag' ? '🧲' : '💖', p[0], p[1]); });
+    run.pups.forEach(function (q) { var p = pos(q.lane, q.a); g.fillStyle = 'rgba(150,230,255,.25)'; g.beginPath(); g.arc(p[0], p[1], 14 + Math.sin(run.t * 6) * 1.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '17px sans-serif'; g.fillText(q.k === 'shield' ? '🛡️' : q.k === 'slow' ? '⏳' : q.k === 'mag' ? '🧲' : q.k === 'bomb' ? '💣' : q.k === 'dbl' ? '✨' : '💖', p[0], p[1]); });
     run.rocks.forEach(function (o) { var p = pos(o.lane, o.a); g.save(); g.translate(p[0], p[1]); g.rotate(o.rot); g.fillStyle = '#8d8798'; g.beginPath(); for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4, rr = o.s * (0.78 + 0.22 * ((k * 7 + Math.floor(o.s)) % 3) / 2); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.fillStyle = '#6c6779'; g.beginPath(); g.arc(-o.s * 0.2, -o.s * 0.15, o.s * 0.25, 0, 7); g.fill(); g.restore(); });
     run.parts.forEach(function (p) { g.globalAlpha = Math.min(1, p.ttl * 3); g.fillStyle = p.c; g.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }); g.globalAlpha = 1;
     var me = pos(0, run.th, run.r);
@@ -44369,16 +44618,24 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     g.save(); g.translate(me[0], me[1]); g.rotate(run.th + Math.PI / 2 + Math.PI / 4); g.fillStyle = '#fff'; g.globalAlpha = run.inv > 0 && Math.floor(run.t * 14) % 2 ? 0.35 : 1; g.font = '22px sans-serif'; g.fillText(run.sh.e, 0, 0); g.restore(); g.globalAlpha = 1;
     g.font = 'bold 12px sans-serif'; run.texts.forEach(function (t) { g.globalAlpha = Math.min(1, t.ttl * 3); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(t.s, t.x, t.y); g.fillStyle = t.c; g.fillText(t.s, t.x, t.y); }); g.globalAlpha = 1;
     g.setTransform(2, 0, 0, 2, 0, 0);
+    if (run.storm > 0) { g.fillStyle = 'rgba(255,70,40,' + (0.06 + 0.04 * Math.sin(run.t * 8)) + ')'; g.fillRect(0, 0, W, H); }
+    if (run.warn > 0 || run.storm > 0) { g.fillStyle = run.warn > 0 && Math.floor(run.t * 6) % 2 ? '#ffd23f' : '#ff7a59'; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText(run.warn > 0 ? '⚠️ METEOR STORM! ⚠️' : '⛈️ STORM! ' + Math.ceil(run.storm) + 's', W / 2, 24); }
+    if (mult() > 1) { g.fillStyle = '#ffb347'; g.font = 'bold 14px sans-serif'; g.textAlign = 'left'; g.fillText('🔥 x' + mult() + ' combo ' + run.combo, 10, 46); g.textAlign = 'center'; }
+    if (run.dbl > 0) { g.fillStyle = '#ffe27a'; g.font = 'bold 12px sans-serif'; g.textAlign = 'right'; g.fillText('✨ x2 stars ' + Math.ceil(run.dbl) + 's', W - 10, 46); g.textAlign = 'center'; }
     if (run.flash > 0) { g.strokeStyle = 'rgba(255,60,80,' + Math.min(0.8, run.flash * 2.5) + ')'; g.lineWidth = 26; g.strokeRect(0, 0, W, H); }
     if (hint && run.t < 6) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 13px sans-serif'; g.fillText('👈 Tap left: go in     Tap right: go out 👉', W / 2, H - 22); }
   }
   function hud() {
     if (!run) return;
     $('score').textContent = '🏁 ' + run.score; $('stars').textContent = '⭐ ' + run.got; $('lives').textContent = '❤️'.repeat(Math.max(0, run.lives)) || '💔';
-    $('msg').textContent = run.last + (run.shield > 0 ? ' 🛡️' + Math.ceil(run.shield) + 's' : '') + (run.slow > 0 ? ' ⏳' + Math.ceil(run.slow) + 's' : '') + (run.mag > 0 && run.mag < 1e8 ? ' 🧲' + Math.ceil(run.mag) + 's' : '');
+    $('msg').textContent = run.last + (run.shield > 0 ? ' 🛡️' + Math.ceil(run.shield) + 's' : '') + (run.slow > 0 ? ' ⏳' + Math.ceil(run.slow) + 's' : '') + (run.mag > 0 && run.mag < 1e8 ? ' 🧲' + Math.ceil(run.mag) + 's' : '') + (run.dbl > 0 ? ' ✨' + Math.ceil(run.dbl) + 's' : '');
   }
   function drawMenu() {
     $('bank').textContent = '⭐ ' + S.stars; $('stat').textContent = 'Best score: ' + S.best + ' · Flights: ' + S.runs + ' · Stars collected: ' + S.tot;
+    dailyInit(); var dl = $('daily');
+    if (!dl) { dl = el('div', 'panel'); dl.id = 'ob-daily'; var anchor = $('ships').parentNode; anchor.parentNode.insertBefore(dl, anchor); }
+    dl.textContent = ''; dl.appendChild(el('div', 'bs-kicker', '📅 Today’s goals' + (S.streak > 1 ? ' · 🔥 ' + S.streak + ' day streak' : '')));
+    S.daily.g.forEach(function (G) { var P = poolOf(G.k), r = el('div', 'cv-row'); r.appendChild(el('i', null, G.done ? '✅' : '🎯')); var m = el('div'); m.appendChild(el('b', null, goalText(G))); m.appendChild(el('small', null, (G.done ? 'Done!' : Math.min(G.have, G.need) + ' / ' + G.need) + ' · reward ⭐ ' + P.r)); r.appendChild(m); dl.appendChild(r); });
     var sl = $('ships'); sl.textContent = '';
     SHIPS.forEach(function (h) {
       var own = !!S.owned[h.id], r = el('div', 'cv-row' + (S.ship === h.id ? ' sel' : '')), m = el('div'); r.appendChild(el('i', null, h.e));
@@ -44415,18 +44672,18 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function enter() { wire(); load(); active = true; lastT = 0; toMenu(); raf = requestAnimationFrame(frame); }
   function leave() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; run = null; }
   window.registerHook('orbit', enter, leave);
-  window.__orbit = { S: function () { return S; }, run: function () { return run; }, start: function () { wire(); load(); start(); }, step: step, hop: hop, end: endRun, menu: toMenu, draw: draw, hud: hud, load: load, hurt: hurt };
+  window.__orbit = { S: function () { return S; }, run: function () { return run; }, start: function () { wire(); load(); start(); }, step: step, hop: hop, end: endRun, menu: toMenu, draw: draw, hud: hud, load: load, hurt: hurt, mult: mult, daily: function () { return S.daily; }, dailyInit: dailyInit };
 })();
 
 </script>
 <script>
 // ============ Gem Garden: swap fruit gems to match 3 or more (an original game) ============
 (function () {
-  var KEY = 'funvault-gems-v1', COLS = 7, ROWS = 8, C = 48, OX = 12, OY = 20, W = 360, H = 424, LEVELS = 20;
+  var KEY = 'funvault-gems-v1', COLS = 7, ROWS = 8, C = 48, OX = 12, OY = 20, W = 360, H = 424, LEVELS = 40;
   var FRUIT = ['🍓', '🍋', '🍇', '🫐', '🍏', '🍊'], COL = ['#ff5d7a', '#ffd93d', '#a073e8', '#4d8dff', '#6fd35a', '#ff9a3c'];
   var fx = function (n) { if (window.fvSfx) window.fvSfx(n); };
   var S, G = null, ready = false, active = false, raf = 0, lastT = 0;
-  function fresh() { return { v: 1, coins: 40, top: 1, stars: {}, plays: 0 }; }
+  function fresh() { return { v: 1, coins: 40, top: 1, stars: {}, plays: 0, dd: '', dstreak: 0, dlast: '' }; }
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), o && o.v === 1 ? o : {}); } catch (e) { S = fresh(); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function $(id) { return document.getElementById('gm-' + id); }
@@ -44434,14 +44691,23 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function rnd(n) { return Math.floor(Math.random() * n); }
   function levelDef(n) {
     var types = n <= 3 ? 4 : n <= 10 ? 5 : 6, moves = Math.max(16, 26 - Math.floor(n / 2));
-    if (n % 2 === 1) return { n: n, types: types, moves: moves, kind: 'score', goal: Math.round(moves * (40 + n * 1.6) / 50) * 50 };
+    if (n > 20) {
+      var m2 = n % 4, tt = (n * 3) % types;
+      if (m2 === 3) return { n: n, types: types, moves: moves + 2, kind: 'special', goal: 3 + Math.floor((n - 20) / 8) };
+      if (m2 === 0) return { n: n, types: types, moves: moves + 2, kind: 'two', type: tt, type2: (tt + 2) % types, goal: Math.round(moves * 3 / types * (0.5 + n * 0.012)) + 3 };
+    }
+    if (n % 2 === 1) return { n: n, types: types, moves: moves, kind: 'score', goal: Math.round(moves * (n > 20 ? 66 + (n - 20) * 0.8 : 40 + n * 1.6) / 50) * 50 };
     var t = (n / 2 - 1) % types; return { n: n, types: types, moves: moves, kind: 'collect', type: t, goal: Math.round(moves * 6 / types * (0.5 + n * 0.012)) + 4 };
   }
-  function mk(t) { return { t: t, sp: null, ox: 0, oy: 0, clr: 0 }; }
-  function newGame(n) {
-    var def = levelDef(n);
-    G = { lvl: n, def: def, g: [], score: 0, moves: def.moves, got: 0, state: 'anim', after: null, sel: null, msg: 'Swap two next-door fruits to match 3 or more!', parts: [], texts: [], casc: 0, over: false, win: false, idle: 0, hint: null, hammer: false, shake: 0, swipe: null, pivot: null, bonusMoves: 0 };
-    for (var c = 0; c < COLS; c++) { G.g[c] = []; for (var r = 0; r < ROWS; r++) { var t, tries = 0; do { t = rnd(def.types); tries++; } while (tries < 30 && ((c >= 2 && G.g[c - 1][r].t === t && G.g[c - 2][r].t === t) || (r >= 2 && G.g[c][r - 1].t === t && G.g[c][r - 2].t === t))); G.g[c][r] = mk(t); } }
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function seedOf(k) { var h = 2166136261 >>> 0; for (var i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+  function seeded(seed) { var a = seed >>> 0; return function (n) { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; }
+  function dailyDef() { var h = seedOf(dayKey()), w = new Date().getDay(); return { n: 0, types: 5, moves: 20, kind: 'score', goal: 1000 + (h % 5) * 100 + (w === 0 || w === 6 ? 100 : 0), daily: 1 }; }
+  function mk(t, gold) { return { t: t, sp: null, ox: 0, oy: 0, clr: 0, gold: gold ? 1 : 0 }; }
+  function newGame(n, daily) {
+    var def = daily ? dailyDef() : levelDef(n), ir = daily ? seeded(seedOf(dayKey())) : rnd;
+    G = { lvl: n, daily: daily ? 1 : 0, made: 0, got2: 0, turnGain: 0, bigCoins: 0, def: def, g: [], score: 0, moves: def.moves, got: 0, state: 'anim', after: null, sel: null, msg: 'Swap two next-door fruits to match 3 or more!', parts: [], texts: [], casc: 0, over: false, win: false, idle: 0, hint: null, hammer: false, shake: 0, swipe: null, pivot: null, bonusMoves: 0 };
+    for (var c = 0; c < COLS; c++) { G.g[c] = []; for (var r = 0; r < ROWS; r++) { var t, tries = 0; do { t = ir(def.types); tries++; } while (tries < 30 && ((c >= 2 && G.g[c - 1][r].t === t && G.g[c - 2][r].t === t) || (r >= 2 && G.g[c][r - 1].t === t && G.g[c][r - 2].t === t))); G.g[c][r] = mk(t); } }
     ensureMoves(true);
     for (c = 0; c < COLS; c++) for (r = 0; r < ROWS; r++) { G.g[c][r].oy = -(ROWS + 1 - r) * C - c * 6; }
     G.after = function () { G.state = 'idle'; };
@@ -44514,17 +44780,19 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var mult = 1 + G.casc * 0.5, gain = 0;
     list.forEach(function (p) {
       var gm = G.g[p[0]][p[1]]; gm.clr = 0.2; gain += Math.round(10 * mult) * (gm.sp ? 3 : 1);
-      if (G.def.kind === 'collect' && gm.t === G.def.type) G.got++;
+      if ((G.def.kind === 'collect' || G.def.kind === 'two') && gm.t === G.def.type) G.got++;
+      if (G.def.kind === 'two' && gm.t === G.def.type2) G.got2++;
+      if (gm.gold) { S.coins += 5; G.bigCoins += 5; G.texts.push({ x: OX + p[0] * C + C / 2, y: OY + p[1] * C - 8, s: '+5 🪙', c: '#ffd23f', ttl: 1.1 }); fx('coin'); burst(OX + p[0] * C + C / 2, OY + p[1] * C + C / 2, '#ffd23f', 10); }
       burst(OX + p[0] * C + C / 2, OY + p[1] * C + C / 2, COL[gm.t], 5);
     });
-    G.score += gain; var mid = list[Math.floor(list.length / 2)];
+    G.score += gain; G.turnGain += gain; var mid = list[Math.floor(list.length / 2)];
     if (mid) G.texts.push({ x: OX + mid[0] * C + C / 2, y: OY + mid[1] * C, s: '+' + gain + (G.casc ? ' ×' + mult.toFixed(1) : ''), c: G.casc ? '#ffd23f' : '#fff', ttl: 0.9 });
-    if (G.casc >= 1) { G.msg = '🔥 Combo ×' + (G.casc + 1) + '!'; }
+    if (G.casc >= 1) { G.msg = '🔥 Combo ×' + (G.casc + 1) + '!'; G.big = { s: G.casc >= 3 ? '🔥 MEGA COMBO ×' + (G.casc + 1) + '!' : '🔥 Combo ×' + (G.casc + 1) + '!', t: 1.1 }; if (G.casc >= 2) G.shake = Math.max(G.shake, 0.12); }
     fx(G.casc >= 2 ? 'level' : 'kill'); if (G.casc) fx('coin');
     G.state = 'clear'; G.timer = 0.22;
     G.after = function () {
       list.forEach(function (p) { G.g[p[0]][p[1]] = null; });
-      makes.forEach(function (m) { var gm = mk(m.t); gm.sp = m.sp; G.g[m.c][m.r] = gm; G.texts.push({ x: OX + m.c * C + C / 2, y: OY + m.r * C, s: m.sp === 'bomb' ? '🌈 Super gem!' : '✨ Striped!', c: '#9be7ff', ttl: 1 }); });
+      makes.forEach(function (m) { G.made++; var gm = mk(m.t); gm.sp = m.sp; G.g[m.c][m.r] = gm; G.texts.push({ x: OX + m.c * C + C / 2, y: OY + m.r * C, s: m.sp === 'bomb' ? '🌈 Super gem!' : '✨ Striped!', c: '#9be7ff', ttl: 1 }); });
       gravity();
       G.state = 'anim'; G.after = function () { var m = findRuns(); if (m.length) { G.casc++; resolve(m); } else endTurn(); };
     };
@@ -44533,29 +44801,40 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     for (var c = 0; c < COLS; c++) {
       var col = [], r; for (r = ROWS - 1; r >= 0; r--) if (G.g[c][r]) col.push({ g: G.g[c][r], from: r });
       var nr = ROWS - 1; col.forEach(function (o) { o.g.oy += (o.from - nr) * C; G.g[c][nr] = o.g; nr--; });
-      var k = 0; for (r = nr; r >= 0; r--) { var gm = mk(rnd(G.def.types)); gm.oy = -(++k) * C - 10; G.g[c][r] = gm; }
+      var k = 0; for (r = nr; r >= 0; r--) { var gm = mk(rnd(G.def.types), Math.random() < 0.025); gm.oy = -(++k) * C - 10; G.g[c][r] = gm; }
     }
   }
+  function frac() { var d = G.def; return d.kind === 'score' ? G.score / d.goal : d.kind === 'special' ? G.made / d.goal : d.kind === 'two' ? Math.min(G.got, d.goal) / d.goal / 2 + Math.min(G.got2, d.goal) / d.goal / 2 : G.got / d.goal; }
+  function isDone() { var d = G.def; return d.kind === 'score' ? G.score >= d.goal : d.kind === 'special' ? G.made >= d.goal : d.kind === 'two' ? G.got >= d.goal && G.got2 >= d.goal : G.got >= d.goal; }
+  var PRAISE = [[900, '🍯 DIVINE!'], [500, '🍰 Delicious!'], [250, '🍬 Sweet!'], [140, '👍 Tasty!']];
   function endTurn() {
-    var d = G.def, done = d.kind === 'score' ? G.score >= d.goal : G.got >= d.goal;
+    var tg = G.turnGain; G.turnGain = 0; for (var pi = 0; pi < PRAISE.length; pi++) if (tg >= PRAISE[pi][0]) { G.texts.push({ x: W / 2, y: H / 2 - 20, s: PRAISE[pi][1], c: '#fff4a0', ttl: 1.2, big: 1 }); if (pi < 2) fx('level'); break; }
+    var d = G.def, done = isDone();
     if (done) return finish(true);
     if (G.moves <= 0) return finish(false);
     if (!findMove()) { ensureMoves(); G.msg = '🔀 No moves left, so the fruit got shuffled!'; fx('wave'); }
     G.casc = 0; G.state = 'idle'; G.idle = 0; hud();
   }
   function finish(win) {
-    G.over = true; G.win = win; G.state = 'done'; var left = G.moves / G.def.moves, stars = !win ? 0 : left >= 0.4 ? 3 : left >= 0.15 ? 2 : 1, coins = 0;
+    var leftMoves = G.moves; G.over = true; G.win = win; G.state = 'done'; var left = G.moves / G.def.moves, stars = !win ? 0 : left >= 0.4 ? 3 : left >= 0.15 ? 2 : 1, coins = 0;
+    var dbonus = 0, mbonus = 0;
     if (win) {
-      coins = 10 + stars * 10 + ((S.stars[G.lvl] || 0) ? 0 : 20); S.coins += coins; S.stars[G.lvl] = Math.max(S.stars[G.lvl] || 0, stars); if (G.lvl >= S.top && G.lvl < LEVELS) S.top = G.lvl + 1;
+      mbonus = Math.max(0, leftMoves) * 2;
+      if (G.daily) { if (S.dd !== dayKey()) { var y = new Date(); y.setDate(y.getDate() - 1); var yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.dstreak = S.dlast === yk ? (S.dstreak || 0) + 1 : 1; S.dlast = dayKey(); S.dd = dayKey(); dbonus = 60 + Math.min(5, S.dstreak) * 10; } coins = 10 + stars * 10; }
+      else { coins = 10 + stars * 10 + ((S.stars[G.lvl] || 0) ? 0 : 20); S.stars[G.lvl] = Math.max(S.stars[G.lvl] || 0, stars); if (G.lvl >= S.top && G.lvl < LEVELS) S.top = G.lvl + 1; }
+      coins += mbonus + dbonus; S.coins += coins;
       fx('win');
     } else fx('lose');
     S.plays++; save();
     var e = $('end'); e.hidden = false; e.textContent = '';
-    e.appendChild(el('h3', null, win ? '🎉 Level ' + G.lvl + ' complete! ' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '😅 Out of moves!'));
-    e.appendChild(el('p', null, win ? 'Score ' + G.score + ' · 🪙 +' + coins + ' coins' : 'You scored ' + G.score + '. ' + (G.def.kind === 'collect' ? 'You collected ' + G.got + ' of ' + G.def.goal + '.' : 'You needed ' + G.def.goal + '.')));
-    if (win && G.lvl < LEVELS) { var nx = el('button', 'btn', '▶ Next level'); nx.type = 'button'; nx.addEventListener('click', function () { newGame(G.lvl + 1); }); e.appendChild(nx); }
-    if (win && G.lvl >= LEVELS) e.appendChild(el('p', null, '🏆 You finished the whole garden!'));
-    var rt = el('button', win ? 'btn ghost' : 'btn', '🔁 ' + (win ? 'Play again' : 'Try again')); rt.type = 'button'; rt.addEventListener('click', function () { newGame(G.lvl); }); e.appendChild(rt);
+    e.appendChild(el('h3', null, win ? '🎉 ' + (G.daily ? 'Daily Challenge' : 'Level ' + G.lvl) + ' complete! ' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '😅 Out of moves!'));
+    e.appendChild(el('p', null, win ? 'Score ' + G.score + ' · 🪙 +' + coins + ' coins' : 'You scored ' + G.score + '. ' + (G.def.kind === 'collect' ? 'You collected ' + G.got + ' of ' + G.def.goal + '.' : G.def.kind === 'special' ? 'You made ' + G.made + ' of ' + G.def.goal + ' special gems.' : G.def.kind === 'two' ? 'You collected ' + G.got + ' and ' + G.got2 + ' of ' + G.def.goal + '.' : 'You needed ' + G.def.goal + '.')));
+    if (win && mbonus) e.appendChild(el('p', null, '🎁 Leftover moves: +' + mbonus + ' 🪙' + (dbonus ? ' · 📅 Daily bonus: +' + dbonus + ' 🪙 (🔥 ' + S.dstreak + ' day streak)' : '')));
+    if (win && G.daily && !dbonus) e.appendChild(el('p', null, 'You already claimed today’s bonus. Come back tomorrow for a new puzzle!'));
+    if (G.bigCoins) e.appendChild(el('p', null, '✨ Golden fruit gave you ' + G.bigCoins + ' 🪙'));
+    if (win && !G.daily && G.lvl < LEVELS) { var nx = el('button', 'btn', '▶ Next level'); nx.type = 'button'; nx.addEventListener('click', function () { newGame(G.lvl + 1); }); e.appendChild(nx); }
+    if (win && !G.daily && G.lvl >= LEVELS) e.appendChild(el('p', null, '🏆 You finished the whole garden!'));
+    var rt = el('button', win ? 'btn ghost' : 'btn', '🔁 ' + (win ? 'Play again' : 'Try again')); rt.type = 'button'; rt.addEventListener('click', function () { newGame(G.lvl, G.daily); }); e.appendChild(rt);
     var mn = el('button', 'btn ghost', '🗺️ Level map'); mn.type = 'button'; mn.addEventListener('click', toMenu); e.appendChild(mn);
   }
   function burst(x, y, c, n) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.3, v = 30 + Math.random() * 90; G.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, ttl: 0.3 + Math.random() * 0.4, c: c }); } if (G.parts.length > 240) G.parts.splice(0, G.parts.length - 240); }
@@ -44572,7 +44851,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     else if (G.state === 'clear') { G.timer -= dt; if (G.timer <= 0) { var f2 = G.after; G.after = null; if (f2) f2(); } }
     G.parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; p.ttl -= dt; }); G.parts = G.parts.filter(function (p) { return p.ttl > 0; });
     G.texts.forEach(function (t) { t.y -= 22 * dt; t.ttl -= dt; }); G.texts = G.texts.filter(function (t) { return t.ttl > 0; });
-    G.shake = Math.max(0, G.shake - dt);
+    G.shake = Math.max(0, G.shake - dt); if (G.big) G.big.t -= dt; G.texts.forEach(function (t) { if (t.big) t.y += 22 * dt * 0.7; });
     if (G.state === 'idle') { G.idle += dt; if (G.idle > 6 && !G.hint) G.hint = findMove(); }
   }
   function draw() {
@@ -44590,20 +44869,23 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(0, 14, 15, 5, 0, 0, 7); g.fill();
       if (gm.sp === 'bomb') { var hue = (G.t || 0) * 160; g.strokeStyle = 'hsl(' + Math.floor(hue % 360) + ',90%,65%)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 19, 0, 7); g.stroke(); }
       if (gm.sp === 'h' || gm.sp === 'v') { g.fillStyle = 'rgba(255,255,255,.55)'; if (gm.sp === 'h') g.fillRect(-21, -4, 42, 8); else g.fillRect(-4, -21, 8, 42); }
+      if (gm.gold) { g.strokeStyle = 'rgba(255,215,64,' + (0.6 + 0.4 * Math.sin((G.t || 0) * 7 + c)) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.stroke(); }
       g.fillStyle = '#fff'; g.font = '30px sans-serif'; g.fillText(FRUIT[gm.t], 0, 2);
+      if (gm.gold) { g.font = '12px sans-serif'; g.fillText('🪙', 13, -13); }
       if (gm.sp === 'bomb') { g.font = '14px sans-serif'; g.fillText('✨', 12, -12); }
       g.restore();
     }
     if (G.sel) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(OX + G.sel[0] * C + 2, OY + G.sel[1] * C + 2, C - 4, C - 4); }
     if (G.hint && G.state === 'idle') { var pu = 0.4 + 0.4 * Math.sin((G.t || 0) * 8); g.strokeStyle = 'rgba(255,230,90,' + pu + ')'; g.lineWidth = 3; G.hint.forEach(function (p) { g.strokeRect(OX + p[0] * C + 3, OY + p[1] * C + 3, C - 6, C - 6); }); }
     G.parts.forEach(function (p) { g.globalAlpha = Math.min(1, p.ttl * 3); g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4); }); g.globalAlpha = 1;
-    g.font = 'bold 13px sans-serif'; G.texts.forEach(function (t) { g.globalAlpha = Math.min(1, t.ttl * 3); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(t.s, t.x, t.y); g.fillStyle = t.c; g.fillText(t.s, t.x, t.y); }); g.globalAlpha = 1;
+    G.texts.forEach(function (t) { g.font = t.big ? 'bold 26px sans-serif' : 'bold 13px sans-serif'; g.globalAlpha = Math.min(1, t.ttl * 3); g.lineWidth = t.big ? 5 : 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(t.s, t.x, t.y); g.fillStyle = t.c; g.fillText(t.s, t.x, t.y); }); g.globalAlpha = 1;
+    if (G.big && G.big.t > 0) { g.globalAlpha = Math.min(1, G.big.t * 2); g.font = 'bold 22px sans-serif'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(G.big.s, W / 2, 11); g.fillStyle = '#ffb347'; g.fillText(G.big.s, W / 2, 11); g.globalAlpha = 1; }
     if (G.hammer) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 13px sans-serif'; g.fillText('🔨 Tap a fruit to smash it!', W / 2, H - 8); }
   }
-  function goalText() { var d = G.def; return d.kind === 'score' ? '🎯 Score ' + G.score + ' / ' + d.goal : '🎯 Collect ' + FRUIT[d.type] + ' ' + Math.min(G.got, d.goal) + ' / ' + d.goal; }
+  function goalText() { var d = G.def; if (d.kind === 'special') return '🎯 Make ' + Math.min(G.made, d.goal) + ' / ' + d.goal + ' special gems ✨'; if (d.kind === 'two') return '🎯 ' + FRUIT[d.type] + ' ' + Math.min(G.got, d.goal) + '/' + d.goal + '  ' + FRUIT[d.type2] + ' ' + Math.min(G.got2, d.goal) + '/' + d.goal; return d.kind === 'score' ? '🎯 Score ' + G.score + ' / ' + d.goal : '🎯 Collect ' + FRUIT[d.type] + ' ' + Math.min(G.got, d.goal) + ' / ' + d.goal; }
   function hud() {
-    if (!G) return; $('goal').textContent = goalText(); $('moves').textContent = '👣 ' + G.moves + ' moves'; $('score').textContent = 'Level ' + G.lvl + ' · ⭐ ' + G.score;
-    var d = G.def, pr = d.kind === 'score' ? G.score / d.goal : G.got / d.goal; $('bar').style.width = Math.min(100, pr * 100) + '%'; $('msg').textContent = G.msg; $('coins').textContent = '🪙 ' + S.coins;
+    if (!G) return; $('goal').textContent = goalText(); $('moves').textContent = '👣 ' + G.moves + ' moves'; $('score').textContent = (G.daily ? '📅 Daily' : 'Level ' + G.lvl) + ' · ⭐ ' + G.score;
+    var pr = frac(); $('bar').style.width = Math.min(100, pr * 100) + '%'; $('msg').textContent = G.msg; $('coins').textContent = '🪙 ' + S.coins;
     [].forEach.call(document.querySelectorAll('#gm-boost button'), function (b) { b.disabled = G.over || S.coins < Number(b.getAttribute('data-cost')); });
   }
   var BOOST = [{ id: 'hammer', e: '🔨', n: 'Hammer', cost: 30 }, { id: 'shuffle', e: '🔀', n: 'Shuffle', cost: 20 }, { id: 'more', e: '➕', n: '+3 moves', cost: 40 }];
@@ -44624,9 +44906,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
   function drawMenu() {
     $('menuCoins').textContent = '🪙 ' + S.coins; var tot = 0; Object.keys(S.stars).forEach(function (k) { tot += S.stars[k]; }); $('menuStat').textContent = '⭐ ' + tot + ' of ' + LEVELS * 3 + ' stars · Levels played: ' + S.plays;
+    var dm = $('daily'); if (!dm) { dm = el('button', 'btn'); dm.id = 'gm-daily'; dm.type = 'button'; $('levels').parentNode.insertBefore(dm, $('levels')); dm.addEventListener('click', function () { newGame(0, 1); }); }
+    var dd = dailyDef(); dm.textContent = (S.dd === dayKey() ? '✅ ' : '📅 ') + 'Daily Challenge: score ' + dd.goal + ' in ' + dd.moves + ' moves' + (S.dd === dayKey() ? ' (bonus claimed, play for fun!)' : ' · bonus 🪙 60+') + (S.dstreak > 1 ? ' · 🔥 ' + S.dstreak : '');
     var l = $('levels'); l.textContent = '';
     for (var n = 1; n <= LEVELS; n++) (function (n) {
-      var ok = n <= S.top, d = levelDef(n), b = el('button', 'gm-lv'); b.type = 'button'; b.disabled = !ok; b.setAttribute('aria-label', 'Level ' + n + (ok ? '' : ' locked'));
+      var ok = n <= S.top, d = levelDef(n), b = el('button', 'gm-lv'); b.type = 'button'; b.disabled = !ok; b.setAttribute('aria-label', 'Level ' + n + (ok ? '' : ' locked')); if (n > 20) b.classList.add('gm-lv2');
       b.appendChild(el('b', null, ok ? String(n) : '🔒')); b.appendChild(el('small', null, ok ? '⭐'.repeat(S.stars[n] || 0) + '☆'.repeat(3 - (S.stars[n] || 0)) : ''));
       b.addEventListener('click', function () { newGame(n); }); l.appendChild(b);
     })(n);
@@ -44658,7 +44942,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function enter() { wire(); load(); active = true; lastT = 0; toMenu(); raf = requestAnimationFrame(frame); }
   function leave() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; G = null; }
   window.registerHook('gems', enter, leave);
-  window.__gems = { S: function () { return S; }, G: function () { return G; }, start: function (n) { wire(); load(); newGame(n || 1); }, step: step, swap: trySwap, findMove: findMove, findRuns: findRuns, levelDef: levelDef, draw: draw, hud: hud, enter: enter, smash: smash, LEVELS: LEVELS, boost: function (i) { useBoost(BOOST[i]); } };
+  window.__gems = { S: function () { return S; }, G: function () { return G; }, start: function (n, d) { wire(); load(); newGame(d ? 0 : (n || 1), d); }, step: step, swap: trySwap, findMove: findMove, findRuns: findRuns, levelDef: levelDef, draw: draw, hud: hud, enter: enter, smash: smash, daily: dailyDef, dayKey: dayKey, LEVELS: LEVELS, boost: function (i) { useBoost(BOOST[i]); } };
 })();
 
 </script>
