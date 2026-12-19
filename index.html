@@ -32240,7 +32240,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { id: 'hit', e: '🌟', t: 'Hit Maker', d: 'Make a game that gets 9/10 or better.' },
       { id: 'flop', e: '🍅', t: 'Total Flop', d: 'Make a game that gets 2/10 or worse.' },
       { id: 'mogul', e: '🏢', t: 'Game Mogul', d: 'Earn $100,000 from your games.' },
-      { id: 'cup', e: '🏁', t: 'Overclock Champ', d: 'Win any Overclock Cup race.' },
+      { id: 'cup', e: '🏁', t: 'Stronger PC Champ', d: 'Win any Stronger PC race.' },
       { id: 'diamond', e: '💎', t: 'Diamond Champ', d: 'Win the Diamond Cup.' },
       { id: 'world', e: '🏆', t: 'World Champion', d: 'Win the World Finals.' },
       { id: 'gz5', e: '🗃️', t: 'Collector', d: 'Collect 5 gizmos.' },
@@ -32392,7 +32392,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (race.t < 0) return;
       race.boost = Math.max(0, race.boost - dt * 0.5);
       if (S.fire) { endRace(true); return; }
-      if (running()) race.score += crunch() * (1 + race.boost) * dt;
+      if (running()) race.score += crunch() * (1 + race.boost) * cpuBonus() * dt;
       race.rivals.forEach(function (r) { r.score += r.rate * (1 + 0.12 * Math.sin(race.t * r.w + r.p)) * dt; });
       if (race.t >= RACE_T) endRace(false);
     }
@@ -32931,8 +32931,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     // 🐛 bug hunt
     var bh = null;
     function bhStart() {
-      if (bh || S.fire || Date.now() < S.bhNext) return false;
-      bh = { left: 20, cells: [], spawn: 0.2, score: 0, sq: 0 }; for (var i = 0; i < 16; i++) bh.cells.push(null);
+      if (bh || S.fire || Date.now() < S.bhNext || S.money < bugFee()) return false;
+      S.money -= bugFee();
+      bh = { left: 20 + bhExtra(), ttlK: bhSlow(), cells: [], spawn: 0.2, score: 0, sq: 0 }; for (var i = 0; i < 16; i++) bh.cells.push(null);
       say('🐛 Bug hunt! Tap the bugs 🐛 (🪲 is worth 3). Don’t squash the 💾 files!', 'good'); render(true); return true;
     }
     function bhStep(dt) {
@@ -32943,7 +32944,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (bh.spawn <= 0 && bh.left > 0) {
         bh.spawn = 0.28 + Math.random() * 0.3 - (20 - bh.left) * 0.006;
         var free = []; bh.cells.forEach(function (c, i) { if (!c) free.push(i); });
-        if (free.length) { var k = free[Math.floor(Math.random() * free.length)], q = Math.random(); bh.cells[k] = q < 0.68 ? { t: 'b', ttl: 1.3 } : q < 0.82 ? { t: 'g', ttl: 0.9 } : { t: 'f', ttl: 1.4 }; }
+        if (free.length) { var k = free[Math.floor(Math.random() * free.length)], q = Math.random(); bh.cells[k] = q < 0.68 ? { t: 'b', ttl: 1.3 * (bh.ttlK || 1) } : q < 0.82 ? { t: 'g', ttl: 0.9 * (bh.ttlK || 1) } : { t: 'f', ttl: 1.4 * (bh.ttlK || 1) }; }
       }
       if (bh.left <= 0) bhEnd();
     }
@@ -32956,10 +32957,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     function bhEnd() {
       var B = bh; bh = null;
-      var pay = Math.round(B.score * (10 + income() * 3)); S.money += pay; S.earned += pay;
+      var rv = bugRivals(B.score), pay = Math.round(B.score * (10 + income() * 3) * cpuBonus() * rv.mul); S.money += pay; S.earned += pay;
       S.bhBest = Math.max(S.bhBest, B.score); S.bhNext = Date.now() + 30000;
       if (S.bugs >= 20) award('bug20'); if (S.bugs >= 100) award('bug100'); if (B.score >= 18) award('perfect');
-      say('🐛 Bug hunt over! You squashed ' + B.sq + ' bugs for ' + B.score + ' points and ' + money(pay) + '. ' + (B.score >= 18 ? '🎯 AMAZING!' : B.score >= 10 ? '😃 Nice!' : '🙂 Try again soon.'), 'good');
+      say('🐛 Bug hunt over! You squashed ' + B.sq + ' bugs for ' + B.score + ' points and ' + money(pay) + '. ' + (B.score >= 18 ? '🎯 AMAZING!' : B.score >= 10 ? '😃 Nice!' : '🙂 Try again soon.') + ' ' + rv.text, 'good');
       save(); render(true);
     }
     // 📋 missions
@@ -32970,7 +32971,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       { e: '🎁', t: 'Open a crate', goal: 1, now: sm('crates'), cash: 300 },
       { e: '🧯', t: 'Put out 3 fires', goal: 3, now: sm('out'), cash: 400 },
       { e: '🎮', t: 'Release 2 games', goal: 2, now: sm('gc'), cash: 1000 },
-      { e: '🏁', t: 'Win 2 Overclock Cup races', goal: 2, now: sm('cupWins'), cash: 2500 },
+      { e: '🏁', t: 'Win 2 Stronger PC races', goal: 2, now: sm('cupWins'), cash: 2500 },
       { e: '🗃️', t: 'Collect 6 gizmos', goal: 6, now: gzCount, cash: 0, crate: 'fancy' },
       { e: '💰', t: 'Earn $100,000 in total', goal: 100000, now: sm('earned'), cash: 15000 },
       { e: '🐞', t: 'Squash 100 bugs', goal: 100, now: sm('bugs'), cash: 20000 },
@@ -33057,7 +33058,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       });
       // bug hunt
       var bb = $('bugGo'), cd = Math.max(0, Math.ceil((S.bhNext - Date.now()) / 1000));
-      bb.disabled = !!bh || !!S.fire || cd > 0; bb.textContent = bh ? '🐛 ' + bh.score + ' points · ' + Math.max(0, Math.ceil(bh.left)) + 's' : cd > 0 ? '⏳ Next hunt in ' + cd + 's' : '🐛 Start bug hunt (free!)';
+      bb.disabled = !!bh || !!S.fire || cd > 0 || S.money < bugFee(); bb.textContent = bh ? '🐛 ' + bh.score + ' points · ' + Math.max(0, Math.ceil(bh.left)) + 's' : cd > 0 ? '⏳ Next hunt in ' + cd + 's' : '🐛 Start bug hunt (' + money(bugFee()) + ')';
       $('bugSub').textContent = '🏅 Best: ' + S.bhBest + ' points · 🐛 Squashed in total: ' + S.bugs;
       bugBtns.forEach(function (b, i) {
         var c = bh && bh.cells[i]; b.textContent = c ? (c.t === 'b' ? '🐛' : c.t === 'g' ? '🪲' : '💾') : ''; b.className = 'rg-hole' + (c ? ' up' + (c.t === 'g' ? ' gold' : '') : ''); b.disabled = !bh;
@@ -33233,7 +33234,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         { e: '⭐', t: 'Reboot for your first star', goal: 1, now: function () { return S.reboots || 0; }, cash: 0, crate: 'gold' },
         { e: '🪑', t: 'Get 5 desk items', goal: 5, now: function () { return ['lofi', 'chair', 'stand', 'mon2', 'mon3', 'ultra'].filter(function (k) { return S.ex[k]; }).length; }, cash: 1500000 },
         { e: '🐞', t: 'Squash 500 bugs', goal: 500, now: sm('bugs'), cash: 800000 },
-        { e: '🏁', t: 'Win 10 Overclock Cup races', goal: 10, now: sm('cupWins'), cash: 2000000 },
+        { e: '🏁', t: 'Win 10 Stronger PC races', goal: 10, now: sm('cupWins'), cash: 2000000 },
         { e: '🗃️', t: 'Collect 30 gizmos', goal: 30, now: gzCount, cash: 0, crate: 'gold' },
         { e: '🔁', t: 'Reboot 3 times', goal: 3, now: function () { return S.reboots || 0; }, cash: 5000000 },
         { e: '👑', t: 'Collect all 36 gizmos', goal: 36, now: gzCount, cash: 25000000 }
@@ -33513,6 +33514,247 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       }
       window.__rig.wFactor = wFactor; window.__rig.MX = MX; window.__rig.watts = watts;
 
+
+    // ================= Overclock 7: 🎮 the Games hub (Cup, Bug Hunt, Sports, Chess, Lifetimes) + 🧠 CPU makes games better =================
+      // 🧠 how strong your CPU is for games: more cores and a faster clock = a bigger boost (1 = potato chip)
+      function cpuG() {
+        var c = cpu(); if (!c) return 1;
+        var g = Math.pow(Math.max(1, c.cores * clk() / 4), 0.33) * (S.cpuT > 90 ? 0.85 : 1);
+        return Math.max(1, Math.min(8, g));
+      }
+      function cpuBonus() { return Math.pow(cpuG(), 0.8); }                       // Cup score + Bug Hunt pay
+      function gigBonus() { return 1 + (cpuBonus() - 1) * 0.5; }                  // sports + chess + Lifetimes pay
+      function bhExtra() { return Math.min(10, Math.round((cpuBonus() - 1) * 3)); }   // extra seconds in the bug hunt
+      function bhSlow() { return Math.min(1.8, 1 + 0.15 * (cpuBonus() - 1)); }        // bugs stay on screen longer
+      function arcHeat() { var A = arcDef(); return A ? Math.max(1.05, A.heat / (1 + 0.08 * (cpuG() - 1))) : 1; }
+      function arcPay() { var A = arcDef(); return A ? A.pay * gigBonus() : 1; }
+      function chessPay(elo, res, first) {
+        elo = Math.min(3500, elo); var secs = 10 + elo / 10, floor = 30 * Math.pow(Math.max(1, elo) / 100, 1.5), base = Math.max(floor, income() * secs);
+        return Math.round(base * (res === 'w' ? 1 : res === 'd' ? 0.4 : 0.1) * (first && res === 'w' ? 2 : 1) * gigBonus());
+      }
+      function lifePay(age, gen) {
+        var secs = 5 + age * 2.5, floor = Math.pow(Math.max(1, age), 1.6) * 8, base = Math.max(floor, income() * secs);
+        return Math.round(base * (1 + 0.15 * ((gen || 1) - 1)) * gigBonus());
+      }
+      // the shop doesn't need an Arcade tab any more: it lives in the Games hub
+      (function () { for (var i = TABS.length - 1; i >= 0; i--) if (TABS[i][0] === 'arc') TABS.splice(i, 1); })();
+
+      var hubCss = document.createElement('style');
+      hubCss.textContent = '.rg-gpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0}' +
+        '.rg-gcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;min-height:78px;font-family:var(--font-display);color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:14px;cursor:pointer;text-align:center}' +
+        '.rg-gcard i{font-style:normal;font-size:1.6rem;line-height:1}.rg-gcard b{font-size:.88rem;font-weight:600}.rg-gcard small{font-size:.72rem;color:var(--muted);line-height:1.2}' +
+        '.rg-gcard[aria-pressed="true"]{background:color-mix(in srgb,var(--rg-a) 18%,var(--panel-2));border-color:var(--rg-a)}' +
+        '.rg-gcard:focus-visible{outline:3px solid var(--accent);outline-offset:2px}' +
+        '.rg-gsec{display:flex;flex-direction:column;gap:8px;margin-top:6px}.rg-gsec[hidden]{display:none}' +
+        '.rg-botlist{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto;padding-right:2px}.rg-gcpu{font-size:.8rem;margin:2px 0 0;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--rg-a) 10%,var(--panel-2));border:1px dashed var(--rg-a)}';
+      document.head.appendChild(hubCss);
+
+      var HUB = [['cup', '🏁', 'Stronger PC'], ['bug', '🐛', 'Bug Hunt'], ['sport', '🏟️', 'Sports'], ['chess', '♟️', 'Chess'], ['life', '🧬', 'Lifetimes']];
+      var hub = { cur: null, cards: {}, secs: {}, st: {} };
+      try { var hs = localStorage.getItem('funvault-oc-hub'); if (hs && HUB.some(function (h) { return h[0] === hs; })) hub.cur = hs; } catch (e) {}
+      function setT(node, t) { if (node && node.textContent !== t) node.textContent = t; }
+      function openGame(id) {
+        hub.cur = id === hub.cur ? null : id;
+        try { localStorage.setItem('funvault-oc-hub', hub.cur || ''); } catch (e) {}
+        paintHub();
+      }
+      function paintHub() {
+        HUB.forEach(function (h) { var on = hub.cur === h[0]; hub.cards[h[0]].setAttribute('aria-pressed', on ? 'true' : 'false'); hub.secs[h[0]].hidden = !on; });
+        setT($('gHint'), hub.cur ? '' : '👆 Tap a game to open it!');
+      }
+      function gigRow(sec, emo, title, key, go, btn) {
+        var r = el('div', 'rg-item'), m = el('div'); r.appendChild(el('i', null, emo)); m.appendChild(el('b', null, title)); var sm = el('small'); m.appendChild(sm); r.appendChild(m);
+        var b = el('button', 'rg-buy', btn); b.type = 'button'; b.addEventListener('click', function () { window.go(go); }); r.appendChild(b); sec.appendChild(r); hub.st[key] = sm;
+      }
+      function buildHub() {
+        var cup = $('cup'); if (!cup || $('gpick')) return;
+        var kick = cup.querySelector('.bs-kicker'); if (kick) kick.textContent = '🕹️ Games';
+        var lobby = $('cupLobby'), raceBox = $('cupRace'), bugP = $('bugP');
+        var hint = el('p', 'ch-sub', ''); hint.id = 'rg-gHint'; hint.setAttribute('role', 'status');
+        var cpuL = el('p', 'rg-gcpu'); cpuL.id = 'rg-gCpu';
+        var pick = el('div', 'rg-gpick'); pick.id = 'rg-gpick';
+        HUB.forEach(function (h) {
+          var b = el('button', 'rg-gcard'); b.type = 'button'; b.setAttribute('data-g', h[0]); b.setAttribute('aria-pressed', 'false');
+          b.appendChild(el('i', null, h[1])); b.appendChild(el('b', null, h[2])); var s = el('small'); b.appendChild(s); hub.st['c_' + h[0]] = s;
+          b.addEventListener('click', function () { openGame(h[0]); }); pick.appendChild(b); hub.cards[h[0]] = b;
+          var sec = el('div', 'rg-gsec'); sec.id = 'rg-g-' + h[0]; sec.hidden = true; hub.secs[h[0]] = sec;
+        });
+        cup.appendChild(cpuL); cup.appendChild(pick); cup.appendChild(hint);
+        HUB.forEach(function (h) { cup.appendChild(hub.secs[h[0]]); });
+        // 🏁 Cup: the old lobby + race live here now
+        var sc = hub.secs.cup; if (lobby) sc.appendChild(lobby); if (raceBox) sc.appendChild(raceBox);
+        var cc = el('p', 'rg-gcpu'); cc.id = 'rg-gCupCpu'; sc.insertBefore(cc, sc.firstChild); hub.st.cupCpu = cc;
+        // 🐛 Bug hunt: move the old panel's stuff in
+        var sb = hub.secs.bug;
+        if (bugP) { var kids = [].slice.call(bugP.children); kids.forEach(function (k) { if (!k.classList.contains('bs-kicker')) sb.appendChild(k); }); if (bugP.parentNode) bugP.parentNode.removeChild(bugP); }
+        var bc = el('p', 'rg-gcpu'); bc.id = 'rg-gBugCpu'; sb.insertBefore(bc, sb.firstChild); hub.st.bugCpu = bc;
+        var br = el('p', 'rg-gcpu'); br.id = 'rg-gBugRes'; br.textContent = '🏁 Rivals join every hunt! Beat them for a bonus: 1st +50%, 2nd +25%, 3rd +10%.'; sb.insertBefore(br, bc.nextSibling); hub.st.bugRes = br;
+        // 🏟️ Sports
+        var ss = hub.secs.sport;
+        ss.appendChild(el('p', 'ch-sub', 'Run a sports game on your computer. It heats up and uses more power, but pays a lot more. If it gets too hot, the game crashes to protect your PC.'));
+        var sc2 = el('p', 'rg-gcpu'); sc2.id = 'rg-gSportCpu'; ss.appendChild(sc2); hub.st.sportCpu = sc2; hub.sp = {};
+        var sr = el('p', 'rg-gcpu'); sr.id = 'rg-gSportRes'; sr.textContent = '🏟️ Every game ends with a match against a rival team! Win for a bonus. A strong CPU helps you win.'; ss.appendChild(sr); hub.st.sportRes = sr;
+        SPORTS.forEach(function (X) {
+          var r = el('div', 'rg-item'), m = el('div'); r.appendChild(el('i', null, X.e)); m.appendChild(el('b', null, X.t + ' · ' + X.secs + 's')); var sm = el('small'); m.appendChild(sm); r.appendChild(m);
+          var b = el('button', 'rg-buy', '▶ Play'); b.type = 'button'; b.setAttribute('data-sp', X.id);
+          b.addEventListener('click', function () { startSport(X.id); updArc(); }); r.appendChild(b); ss.appendChild(r); hub.sp[X.id] = sm;
+        });
+        // ♟️ Chess + 🧬 Lifetimes gigs
+        hub.secs.chess.appendChild(el('p', 'ch-sub', 'Pick a bot to play. You start a brand new game with just Arrows, Back, Draw and Resign. The tougher the bot, the more you earn! Your game is saved in Chess so you can review your mistakes.'));
+        var bl = el('div', 'rg-botlist'); bl.id = 'rg-botlist'; hub.secs.chess.appendChild(bl); hub.botList = bl; hub.bots = {};
+        var lc = el('div', 'rg-item'), lcm = el('div'); lc.appendChild(el('i', null, '💵')); lcm.appendChild(el('b', null, 'Last gig payment')); var lcs = el('small'); lcm.appendChild(lcs); lc.appendChild(lcm); hub.secs.chess.appendChild(lc); hub.st.last1 = lcs;
+        hub.secs.life.appendChild(el('p', 'ch-sub', 'Live a life in Lifetimes. When it ends, you earn more the older you got!'));
+        gigRow(hub.secs.life, '🧬', 'Lifetimes gigs', 'lifeTxt', 'life', '🧬 Enter');
+        var lb = hub.secs.life.querySelector('.rg-buy'); lb.id = 'rg-lifeEnter'; hub.lifeBtn = lb;
+        var nlb = lb.cloneNode(true); lb.parentNode.replaceChild(nlb, lb); nlb.addEventListener('click', lifeEnter); hub.lifeBtn = nlb;
+        var lr = el('p', 'rg-gcpu', 'Three rival lives compete with you. Live longer than they do for a bonus: 1st +50%, 2nd +25%, 3rd +10%.'); hub.secs.life.appendChild(lr);
+        var lc2 = el('div', 'rg-item'), lcm2 = el('div'); lc2.appendChild(el('i', null, '💵')); lcm2.appendChild(el('b', null, 'Last gig payment')); var lcs2 = el('small'); lcm2.appendChild(lcs2); lc2.appendChild(lcm2); hub.secs.life.appendChild(lc2); hub.st.last2 = lcs2;
+        paintHub(); updHub();
+      }
+      function updHub() {
+        if (!hub.st.c_cup) return;
+        var b = cpuBonus(), g = gigBonus(), c = cpu(), cd = Math.max(0, Math.ceil((S.bhNext - Date.now()) / 1000));
+        setT($('gCpu'), c ? '🧠 Your ' + c.t + ' gives every game a ×' + b.toFixed(1) + ' boost. More cores and a faster clock = a bigger boost!' : '🧠 Get a CPU to boost your games!');
+        setT(hub.st.cupCpu, '🧠 CPU boost: your race score is ×' + b.toFixed(1) + '.');
+        setT(hub.st.bugCpu, '💸 Entry ' + money(bugFee()) + '. 🧠 CPU boost: pay ×' + b.toFixed(1) + ', +' + bhExtra() + ' seconds, and bugs stay on screen ' + Math.round((bhSlow() - 1) * 100) + '% longer.');
+        setT(hub.st.sportCpu, '🧠 CPU boost: sports pay ×' + g.toFixed(2) + ' more, and run ' + Math.round((1 - 1 / (1 + 0.08 * (cpuG() - 1))) * 100) + '% cooler.');
+        var L = LEAGUES[Math.min(S.cupLv, LEAGUES.length - 1)];
+        setT(hub.st.c_cup, race ? '🏁 Racing!' : L.e + ' ' + L.t);
+        setT(hub.st.c_bug, bh ? '🐛 ' + bh.score + ' points' : cd > 0 ? '⏳ ' + cd + 's' : '✅ Ready!');
+        setT(hub.st.c_sport, S.arc ? '🔥 Playing…' : '6 games');
+        setT(hub.st.c_chess, 'Pick a bot');
+        setT(hub.st.c_life, 'Pays by age');
+        SPORTS.forEach(function (X) {
+          setT(hub.sp[X.id], X.d + ' ' + (X.heat / (1 + 0.08 * (cpuG() - 1))).toFixed(1) + '× heat · ' + (X.pay * g).toFixed(1) + '× pay' + (X.gpu ? ' · needs ' + X.gpu + ' GPU' + (X.gpu > 1 ? 's' : '') : '') + ' · entry ' + money(sportFee(X)) + ' · played ' + ((S.arcN && S.arcN[X.id]) || 0) + '×');
+        });
+        updBots();
+        var armed = gigsLoad().armed;
+        setT(hub.st.lifeTxt, (armed ? '✅ Gig entered! Live a life and get paid when it ends. ' : 'Entry ' + money(lifeFee()) + '. ') + 'Age 30 pays ' + money(lifePay(30, 1)) + ', age 60 ' + money(lifePay(60, 1)) + ', age 90 ' + money(lifePay(90, 1)) + '. Later generations pay a bonus.');
+        if (hub.lifeBtn) { setT(hub.lifeBtn, armed ? '🧬 Play' : '🧬 ' + money(lifeFee())); hub.lifeBtn.disabled = !armed && S.money < lifeFee(); }
+        var lg = S.gigLast || 'No gigs yet. Go play some chess or live a life!'; setT(hub.st.last1, lg); setT(hub.st.last2, lg);
+      }
+      // open the right game by itself when something starts
+      var hubPrev = { race: false, bh: false, arc: false };
+      setInterval(function () {
+        if (!active || !ready) return;
+        buildHub();
+        var r = !!race, h = !!bh, a = !!S.arc;
+        if (r && !hubPrev.race && hub.cur !== 'cup') { hub.cur = null; openGame('cup'); }
+        if (h && !hubPrev.bh && hub.cur !== 'bug') { hub.cur = null; openGame('bug'); }
+        if (a && !hubPrev.arc && hub.cur !== 'sport') { hub.cur = null; openGame('sport'); }
+        hubPrev.race = r; hubPrev.bh = h; hubPrev.arc = a;
+        updHub(); if (hub.cur === 'sport') updArc();
+      }, 300);
+      window.__rig.hub = hub; window.__rig.openGame = openGame; window.__rig.cpuG = cpuG; window.__rig.cpuBonus = cpuBonus; window.__rig.gigBonus = gigBonus; window.__rig.buildHub = buildHub; window.__rig.updHub = updHub;
+
+      // ---------- 💸 every paying game costs money to enter ----------
+      function bugFee() { return Math.max(20, Math.round(income() * 6)); }
+      function sportFee(X) { return Math.round(Math.max(40 * Math.pow(SPORTS.indexOf(X) + 1, 1.5), income() * X.secs * 0.25)); }
+      function chessFee(B) { return Math.round(chessPay(B.elo, 'w', false) * 0.25); }
+      function lifeFee() { return Math.round(lifePay(25, 1) * 0.15); }
+      function gigsLoad() { try { var o = JSON.parse(localStorage.getItem(GKEYG) || '{}') || {}; return { chess: o.chess || [], life: o.life || [], beat: o.beat || {}, armed: o.armed || 0 }; } catch (e) { return { chess: [], life: [], beat: {}, armed: 0 }; } }
+      window.fvLifeDone = function (r) { var o = gigsLoad(); if (!o.armed) return; o.armed = 0; o.life.push(r); o.life = o.life.slice(-20); gigsSave(o); };   // only counts if you paid to enter a Lifetimes gig
+      function startSport(id) {
+        var X = SPB[id]; if (!X || S.arc || S.fire || !running() || Date.now() < (S.arcCd || 0) || race || S.gpus.length < X.gpu) return false;
+        var fee = sportFee(X); if (S.money < fee) return false;
+        S.money -= fee; S.arc = { id: id, left: X.secs, fee: fee }; S.arcN = S.arcN || {};
+        say(X.e + ' ' + X.t + ' is running! You paid ' + money(fee) + ' to enter. Your computer works ' + arcHeat().toFixed(2) + '× harder, and you earn ' + arcPay().toFixed(1) + '× more for ' + X.secs + ' seconds. Watch your temperatures!', 'warn');
+        try { window.fvSfx && window.fvSfx('wave'); } catch (e) {} save(); render(true); upArc(); return true;
+      }
+      function updArc() {
+        var cd = Math.max(0, Math.ceil(((S.arcCd || 0) - Date.now()) / 1000));
+        [].forEach.call(document.querySelectorAll('#rig [data-sp]'), function (b) {
+          var X = SPB[b.getAttribute('data-sp')], fee = sportFee(X), go = '▶ ' + money(fee);
+          var why = S.arc ? 'Playing…' : S.fire ? '🔥' : !running() ? 'Turn on' : race ? 'Racing' : cd > 0 ? cd + 's' : S.gpus.length < X.gpu ? 'Needs GPU' : S.money < fee ? '💸 ' + money(fee) : go;
+          b.textContent = why; b.disabled = why !== go;
+        });
+      }
+      function gigPlay(id) {
+        var B = window.__chess && window.__chess.bots.filter(function (b) { return b.id === id; })[0]; if (!B) return;
+        var fee = chessFee(B); if (S.money < fee) { say('💸 You need ' + money(fee) + ' to enter a game against ' + B.n + '.', 'warn'); return; }
+        S.money -= fee; save(); render(true); say('♟️ You paid ' + money(fee) + ' to play ' + B.e + ' ' + B.n + '. Good luck!', 'good');
+        window.fvGigBot = id; window.go('chess');
+      }
+      function lifeEnter() {
+        var o = gigsLoad(); if (o.armed) { window.go('life'); return; }
+        var fee = lifeFee(); if (S.money < fee) { say('💸 You need ' + money(fee) + ' to enter a Lifetimes gig.', 'warn'); return; }
+        S.money -= fee; o.armed = 1; gigsSave(o); save(); render(true); say('🧬 You paid ' + money(fee) + ' to enter a Lifetimes gig. When your life ends, you get paid!', 'good'); window.go('life');
+      }
+      // ---------- 🏁 competition in every paying game ----------
+      function rpois(l) { var L = Math.exp(-l), k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L && k < 25); return k - 1; }
+      function pickRivals(n) { var names = RIVALS.slice(), out = []; while (out.length < n) out.push(names.splice(Math.floor(Math.random() * names.length), 1)[0]); return out; }
+      var RANKMUL = [1.5, 1.25, 1.1, 1], RANKTXT = ['1st', '2nd', '3rd', '4th'];
+      function bugRivals(score) {   // 🐛 3 rival bug hunters
+        var base = 7 + 3 * (S.cupLv || 0), names = pickRivals(3), sc = names.map(function (n, k) { return Math.round(base * (0.7 + 0.22 * k + Math.random() * 0.25)); });
+        var place = 1; sc.forEach(function (x) { if (x > score) place += 1; });
+        var out = { place: place, mul: RANKMUL[place - 1], scores: sc, names: names };
+        out.text = '🏁 Rivals: ' + names.map(function (n, k) { return n + ' ' + sc[k]; }).join(', ') + ' → you came ' + RANKTXT[place - 1] + (place < 4 ? ' (+' + Math.round((out.mul - 1) * 100) + '% bonus)!' : '.');
+        hub.lastBug = out.text; setT(hub.st.bugRes, out.text); return out;
+      }
+      function lifeRivals(age, gen) {   // 🧬 3 rival lives
+        var ages = [0, 1, 2].map(function () { return Math.round(40 + Math.random() * 45 + ((gen || 1) - 1) * 2); });
+        var place = 1; ages.forEach(function (x) { if (x > age) place += 1; });
+        var out = { place: place, mul: RANKMUL[place - 1], ages: ages };
+        out.text = '🏁 Rival lives: ' + ages.join(', ') + ' → you came ' + RANKTXT[place - 1] + (place < 4 ? ' (+' + Math.round((out.mul - 1) * 100) + '% bonus)!' : '.');
+        return out;
+      }
+      function endSport(why) {   // 🏟️ the match against a rival team happens when your game finishes
+        var X = arcDef(); if (!X) return; var done = why === 'done', msg = '';
+        S.arcN = S.arcN || {};
+        if (done) {
+          S.arcN[X.id] = (S.arcN[X.id] || 0) + 1; achOn('sport1'); if (SPORTS.every(function (Z) { return S.arcN[Z.id]; })) achOn('sport6');
+          var idx = SPORTS.indexOf(X), mine = cpuBonus() * (Math.max(S.cpuT, S.gpuT) > 88 ? 0.85 : 1) * (0.9 + Math.random() * 0.2), theirs = (0.8 + Math.random() * 0.8) * (1 + 0.08 * idx), r = mine / theirs;
+          var me = rpois(1.6 * Math.sqrt(r)), them = rpois(1.6 / Math.sqrt(r)), team = pickRivals(1)[0] + ' FC';
+          var res = me > them ? 'w' : me < them ? 'l' : 'd', bonus = Math.round(income() * X.secs * (res === 'w' ? 0.5 : res === 'd' ? 0.15 : 0));
+          S.money += bonus; S.earned += bonus;
+          msg = X.e + ' ' + X.t + ' final: You ' + me + ' – ' + them + ' ' + team + (res === 'w' ? ' 🏆 You win! Bonus ' + money(bonus) + '!' : res === 'd' ? ' 🤝 Draw. Bonus ' + money(bonus) + '.' : ' 😬 You lost. No bonus.');
+          setT(hub.st.sportRes, msg);
+        }
+        S.arc = null; S.arcCd = Date.now() + (done ? 20000 : 30000);
+        say(done ? X.e + ' ' + X.t + ' finished! GG! 🏅' + (msg ? ' ' + msg.slice(msg.indexOf('final:') + 7) : '') : '🔥 ' + X.t + ' crashed to protect your computer! It got way too hot. Cool it down and try again.', done ? 'good' : 'bad');
+        save(); render(true); upArc();
+      }
+      function claimGigs() {
+        var o = gigsLoad(); if (!o.chess.length && !o.life.length) return;
+        o.chess.forEach(function (r) {
+          var first = r.res === 'w' && !o.beat[r.bot]; if (r.res === 'w') o.beat[r.bot] = 1;
+          var p = chessPay(r.elo || 100, r.res, first); S.money += p; S.earned += p; S.gigLast = '♟️ ' + (r.res === 'w' ? 'Beat ' : r.res === 'd' ? 'Drew with ' : 'Lost to ') + (r.name || 'a bot') + ' (' + r.elo + '): +' + money(p);
+          say('♟️ Chess gig! ' + (r.res === 'w' ? 'You beat ' : r.res === 'd' ? 'You drew with ' : 'You lost to ') + (r.e || '') + ' ' + (r.name || 'a bot') + ' (rated ' + r.elo + '). You earned ' + money(p) + (first ? ' (first win bonus ×2!)' : '') + '.', r.res === 'l' ? 'warn' : 'good');
+          if (r.res === 'w') achOn('gigchess');
+        });
+        o.life.forEach(function (r) {
+          var rv = lifeRivals(r.age || 0, r.gen), p = Math.round(lifePay(r.age || 0, r.gen) * rv.mul); S.money += p; S.earned += p; S.gigLast = '🧬 ' + (r.name || 'A life') + ' lived to ' + r.age + ': +' + money(p);
+          say('🧬 Lifetimes gig! ' + (r.name || 'Your character') + ' lived to age ' + r.age + (r.cause ? ' (' + r.cause + ')' : '') + '. You earned ' + money(p) + '. ' + rv.text, 'good');
+          if ((r.age || 0) >= 70) achOn('giglife');
+        });
+        o.chess = []; o.life = []; gigsSave(o); save(); render(true);
+      }
+      // ♟️ the bot picker
+      function buildBots() {
+        if (hub.botsBuilt || !hub.botList || !window.__chess || !window.__chess.bots) return;
+        hub.botsBuilt = true;
+        window.__chess.bots.forEach(function (B) {
+          var r = el('div', 'rg-item'), m = el('div'); r.appendChild(el('i', null, B.e)); m.appendChild(el('b', null, B.n + ' · ' + B.elo)); var sm = el('small'); m.appendChild(sm); r.appendChild(m);
+          var b = el('button', 'rg-buy', '▶ Entry'); b.type = 'button'; b.setAttribute('data-bot', B.id); b.addEventListener('click', function () { gigPlay(B.id); }); r.appendChild(b);
+          hub.botList.appendChild(r); hub.bots[B.id] = { sm: sm, B: B, b: b };
+        });
+      }
+      function updBots() {
+        buildBots(); if (!hub.botsBuilt || hub.cur !== 'chess') return;
+        var beat = gigsLoad().beat;
+        Object.keys(hub.bots).forEach(function (id) {
+          var B = hub.bots[id].B, first = !beat[id];
+          var fee = chessFee(B); hub.bots[id].b.disabled = S.money < fee; setT(hub.bots[id].b, '▶ ' + money(fee)); setT(hub.bots[id].sm, '💸 Entry ' + money(fee) + ' · 🏆 Win ' + money(chessPay(B.elo, 'w', first)) + (first ? ' (first win ×2!)' : '') + ' · 🤝 Draw ' + money(chessPay(B.elo, 'd', false)) + ' · 😢 Loss ' + money(chessPay(B.elo, 'l', false)));
+        });
+      }
+      window.fvGigInfo = function (botId, res, n) {
+        var B = window.__chess && window.__chess.bots.filter(function (b) { return b.id === botId; })[0]; if (!B) return null;
+        if (n < 8) return { p: 0, text: 'Games shorter than 8 moves don’t pay.' };
+        var first = res === 'w' && !gigsLoad().beat[botId], p = chessPay(B.elo, res, first);
+        return { p: p, text: 'You earn ' + money(p) + ' in Overclock' + (first ? ' (first win bonus ×2!)' : '') + '. It is paid when you open Overclock.' };
+      };
+      window.__rig.bugRivals = bugRivals; window.__rig.lifeRivals = lifeRivals; window.__rig.gigPlay = gigPlay; window.__rig.buildBots = buildBots;
+      try { buildHub(); } catch (e) {}
 
     window.registerHook('rig', enter, leave);
   })();
@@ -38883,7 +39125,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (G.turn() === game.you) t = G.inCheck() ? '⚠️ Check! Save your king!' : hintBusy ? '💡 Finding a good move…' : game.after && AFTERST[game.after.mode] ? AFTERST[game.after.mode] : 'Your move';
       el.textContent = t; el.className = cls + (!game.over && /^✅/.test(t) ? ' win' : '');
       $('after').hidden = !game.over;
-      if (game.over) { $('rematch').textContent = game.mode === 'friend' ? '🔁 Rematch' : '🔁 Play again'; $('pick').textContent = game.mode === 'friend' ? '♟️ Menu' : '🤖 Pick a bot'; }
+      if (game.over) { $('rematch').textContent = game.mode === 'friend' ? '🔁 Rematch' : '🔁 Play again'; $('pick').textContent = game.gig ? '🕹️ Back to Games' : game.mode === 'friend' ? '♟️ Menu' : '🤖 Pick a bot'; $('rematch').hidden = !!game.gig; }
     }
     function humanTurn() { return game.mode === 'friend' || G.turn() === game.you; }
     // ◀️ ▶️ looking back: step through the moves already played. game.fwd keeps the moves "in the future", so nothing is lost until you play a DIFFERENT move.
@@ -38910,6 +39152,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     function viewPlay(uci, dragged) {   // you moved while looking at an old position
       if (game.fwd[0] === uci) { viewGo(game.moves.length + 1); return; }   // the same move as before: it's just ▶️
+      if (game.gig) { viewGo(game.moves.length + game.fwd.length); return; }   // 🕹️ no take-backs: go back to the real game
       game.fwd = []; game.fwdS = [];   // a DIFFERENT move: the game changes from here
       game.undos = (game.undos || 0) + 1; loseCrown(); game.botScore = null;
       if (game.after) { game.after.mode = ''; game.after.want = null; game.after.text = ''; game.arrows = null; }
@@ -38917,7 +39160,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       playMove(uci, false, dragged);
     }
     // 👑 crowns: you start every game against a bot with 3. Each hint or undo costs 1 (you always keep at least 1). Win with more crowns = a prouder win!
-    function crownGame() { return !!game && game.mode === 'bot' && !game.practice && !game.after; }
+    function crownGame() { return !!game && game.mode === 'bot' && !game.practice && !game.after && !game.gig; }
     function crownsOf() { return game && game.crowns != null ? game.crowns : 3; }
     function loseCrown() { if (!crownGame()) return; var c = crownsOf(); if (c > 1) { game.crowns = c - 1; game.crownLost = Date.now() + 1200; } else game.crowns = 1; }
     function crownRow(n) { var h = ''; for (var i = 0; i < 3; i++) h += '<span class="chs-crown' + (i < n ? '' : ' off') + '">👑</span>'; return h; }
@@ -38930,6 +39173,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     function renderTools() {
       renderCrowns();
+      var gg = !!game.gig; $('flip').hidden = $('menuBtn').hidden = $('lookBtn').hidden = gg;   // 🕹️ gig games: only Arrows, Back, Draw, Resign
       if (game.mode === 'pz') {
         $('undo').hidden = $('fwd').hidden = $('draw').hidden = $('resign').hidden = $('restart').hidden = true; $('hint').hidden = false; $('beat').hidden = true;
         $('menuBtn').innerHTML = '<span>🧩</span>Puzzles'; $('hint').disabled = !!game.pz.done || !!game.busy || !!game.show; $('hint').classList.remove('busy'); return;
@@ -38938,6 +39182,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       $('beat').hidden = game.mode !== 'bot' || !window.fvRep || !window.fvRep.help; $('beat').disabled = over;   // 🛡️ not sure how to answer the bot's opening? tap it
       $('undo').hidden = $('draw').hidden = $('resign').hidden = les; $('fwd').hidden = les || over || !viewing(); $('restart').hidden = game.mode !== 'lesson'; $('hint').hidden = les && game.phase === 'test' && !game.tour;
       $('menuBtn').innerHTML = dr || game.practice ? '<span>🎯</span>Practice' : les ? '<span>📚</span>Lessons' : game.mode === 'friend' ? '<span>♟️</span>Menu' : '<span>🤖</span>Bots';
+      if (game.gig) { $('hint').hidden = $('beat').hidden = true; }
       if (dr) { $('hint').disabled = ps !== 'fix'; $('hint').classList.remove('busy'); return; }
       if (les) { $('hint').disabled = game.tour ? !planWant() || !!game.tour.busy : !!game.busy || !!game.done || hintBusy; $('hint').classList.toggle('busy', hintBusy); return; }
       $('hint').disabled = over || !ht || thinking || hintBusy || (!!ps && ps !== 'fix'); $('hint').classList.toggle('busy', hintBusy);
@@ -39292,7 +39537,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       }
       if (game.mode === 'bot' && !game.rated && game.vr && game.vr.id !== 'custom') rateVar(res === 'd' ? 0.5 : res === game.you ? 1 : 0);   // ⭐ the mode's own rating
       if (game.mode === 'bot' && !game.rated && !game.practice && !game.vr) rate(res === 'd' ? 0.5 : res === game.you ? 1 : 0);   // (🎯 practice games don't change your rating)
-      if (window.fvChessDone && game.mode === 'bot' && !game.practice && !game.vr && !game.pw && !game.gigDone && game.moves && game.moves.length >= 8 && BOT[game.bot]) { game.gigDone = 1; try { window.fvChessDone({ bot: game.bot, elo: BOT[game.bot].elo, name: BOT[game.bot].n, e: BOT[game.bot].e, res: res === 'd' ? 'd' : res === game.you ? 'w' : 'l' }); } catch (e) {} }   // 💵 Overclock chess gigs
+      if (window.fvChessDone && game.mode === 'bot' && !game.practice && !game.vr && !game.pw && game.gig && !game.gigDone && game.moves && game.moves.length >= 8 && BOT[game.bot]) { game.gigDone = 1; try { window.fvChessDone({ bot: game.bot, elo: BOT[game.bot].elo, name: BOT[game.bot].n, e: BOT[game.bot].e, res: res === 'd' ? 'd' : res === game.you ? 'w' : 'l' }); } catch (e) {} }   // 💵 Overclock chess gigs
       if (game.mode === 'bot' && !game.noted) { game.noted = true; noteGame(game); if (window.fvSmart) window.fvSmart.game(game, res); keepBotGame(game); }   // 🧭 + 📂
       if (game.mode === 'friend') {
         if (game.clock && game.clock.at) { var tc = G.turn(); game.clock[tc] = Math.max(0, game.clock[tc] - (Date.now() - game.clock.at)); game.clock.at = null; }
@@ -39328,6 +39573,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         if (game.practice) practiceSummary(c);   // 🎯 the mistakes you fixed, and what to practice next
         if (game.copen && OPEN[game.copen]) { var cl = mk('button', 'btn ghost', '📖 Learn the ' + OPEN[game.copen].n + ' (Coach’s tip)'); cl.type = 'button'; cl.id = 'chs-coachLearn'; cl.addEventListener('click', function () { var id = game.copen; closeCard(); startLesson('op', id); }); c.appendChild(cl); }
         reviewBtn(c);   // 🔍
+        if (game.gig) {   // 🕹️ a gig game: show the pay, the review, and a way back
+          var gi = window.fvGigInfo ? window.fvGigInfo(game.bot, draw ? 'd' : won ? 'w' : 'l', game.moves.length) : null;
+          c.appendChild(mk('p', 'chs-quote', '💵 ' + (gi ? gi.text : 'Overclock pays you for this game.')));
+          c.appendChild(mk('p', null, '📂 This game is saved in your chess games. Tap 🔍 to see what went wrong, or review it any time!'));
+          var gb2 = mk('button', 'btn', '🕹️ Back to Games'); gb2.type = 'button'; gb2.id = 'chs-gigBack'; gb2.addEventListener('click', function () { closeCard(); window.go('rig'); }); c.appendChild(gb2);
+          var gb3 = mk('button', 'btn ghost', '👀 See board'); gb3.type = 'button'; gb3.addEventListener('click', closeCard); c.appendChild(gb3);
+          return;
+        }
         var again = mk('button', 'btn', game.mode === 'friend' ? '🔁 Rematch (switch colors)' : game.after ? '🔁 Same opening again' : game.practice ? '🔁 Practice again' : '🔁 Play again'); again.type = 'button'; again.id = 'chs-again';
         var owed = game.learn && game.pr ? game.pr.mist.filter(function (mid) { var mm = mistById(mid); return mm && !mm.n; }) : [];   // 🎓 Learn mode: fix what you got wrong BEFORE the next game
         if (owed.length) again.textContent = '🔒 Fix your ' + (owed.length === 1 ? 'mistake' : owed.length + ' mistakes') + ' first (then play again)';
@@ -39436,7 +39689,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       else if (e.target.closest('[data-skip]') && game && game.mode === 'drill' && game.pr && game.pr.state === 'fix') drillNext();
     });
     $('rematch').addEventListener('click', rematch);
-    $('pick').addEventListener('click', showMenu);
+    $('pick').addEventListener('click', function () { if (game && game.gig) { window.go('rig'); return; } showMenu(); });
 
     // ---- 🎓 lessons with Coach Hoot, then a test against 🤖 Test Bot ----
     // S.learn['op:italian']: 1 = you did the lesson (the test is still left), 2 = you passed the test too (⭐)
@@ -43842,6 +44095,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var you = side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side === 'b' ? 'b' : 'w';
       game = { mode: mode, bot: botId || null, pick: side || 'w', you: mode === 'bot' ? you : null, orient: mode === 'bot' ? you : 'w', moves: [], sans: [], hints: 0, undos: 0, over: null, rated: false };
       if (practice) { game.practice = true; game.pr = { state: null, fix: null, log: [], mist: [], note: '', open: '' }; }
+      if (window.fvGigNow) game.gig = 1;   // 🕹️
       if (pendingVr) { game.vr = pendingVr; pendingVr = null; }   // 🎲 a game mode
       var T = null; TCS.forEach(function (o) { if (o[0] === tc && o[2]) T = o; });
       if (mode === 'bot' && T && !practice && !fen && !(moves && moves.length)) { game.tc = T[0]; game.clock = { base: T[2], inc: T[3], w: T[2], b: T[2], at: null }; }   // ⏱️
@@ -43877,6 +44131,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var cur = savedGame();
       if (cur) useGame(cur);
       sel = null; targets = []; hint = null; thinking = false; hintBusy = false;
+      if (window.fvGigBot && BOT[window.fvGigBot]) { var gb = window.fvGigBot; window.fvGigBot = null; window.fvGigNow = 1; try { newGame('bot', gb, 'r', false, null, null, 0); } finally { window.fvGigNow = 0; } return; }   // 🕹️ a gig game from Overclock: brand new, nothing else
       if (game && !game.over) showGame(); else showMenu();
     }
     function leave() { cancelThinking(); clearTimeout(finish.tm); clearTimeout(lessonTm); clearTimeout(fixTm); clearTimeout(flipTm); clearInterval(clockIv); pauseClock(); dropGhost(); down = null; closeCard(); if (game) save(); }
@@ -45128,7 +45383,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var st = document.createElement('div'); st.className = 'rg-sticky';
     hud.parentNode.insertBefore(st, hud); st.appendChild(hud);
     var nav = document.createElement('nav'); nav.className = 'rg-nav'; nav.setAttribute('aria-label', 'Jump to a part of the game');
-    var JUMPS = [['💻 Computer', 'rg-case'], ['🔬 Inside', 'rg-inside'], ['⚡ Bill', 'rg-elec'], ['🏁 Cup', 'rg-cup'], ['🎮 Studio', '.rg-studio'], ['🛒 Shop', '.rg-shop'], ['📋 Missions', 'rg-missP'], ['🐛 Bugs', 'rg-bugP'], ['🗃️ Gizmos', 'rg-gizmos'], ['🏆 Trophies', '.rg-more']];
+    var JUMPS = [['💻 Computer', 'rg-case'], ['🔬 Inside', 'rg-inside'], ['⚡ Bill', 'rg-elec'], ['🕹️ Games', 'rg-cup'], ['🎮 Studio', '.rg-studio'], ['🛒 Shop', '.rg-shop'], ['📋 Missions', 'rg-missP'], ['🗃️ Gizmos', 'rg-gizmos'], ['🏆 Trophies', '.rg-more']];
     JUMPS.forEach(function (j) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = j[0];
       b.addEventListener('click', function () {
@@ -45142,7 +45397,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     st.appendChild(nav);
   }
   // 2) panels that fold away (tap the little title)
-  var FOLD = [['rg-inside'], ['rg-elec'], ['rg-cup'], ['.rg-studio'], ['.rg-shop'], ['rg-missP'], ['rg-bugP'], ['rg-gizmos'], ['.rg-more']];
+  var FOLD = [['rg-inside'], ['rg-elec'], ['rg-cup'], ['.rg-studio'], ['.rg-shop'], ['rg-missP'], ['rg-gizmos'], ['.rg-more']];
   FOLD.forEach(function (f) {
     var p = f[0].charAt(0) === '.' ? root.querySelector(f[0]) : document.getElementById(f[0]); if (!p) return;
     var key = f[0], head = p.querySelector('.bs-kicker'); if (!head) return;
