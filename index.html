@@ -17334,7 +17334,7 @@
       }).then(function (ok) {
         busy = false; send.disabled = false;
         if (ok) { rec.sent = true; var l2 = loadLocal().map(function (r) { if (r.id === rec.id) r.sent = true; return r; }); saveLocal(l2); msg.textContent = '🎉 Sent! Claude can read it now.'; }
-        else msg.textContent = '💾 Saved! This copy can’t reach Claude by itself — tap 📋 Copy all and paste it to Claude in the chat.';
+        else { try { copy.onclick(); } catch (e) {} msg.textContent = '💾 Saved and 📋 copied! This copy can’t reach Claude by itself, so paste it to Claude in the chat.'; }
         ta.value = ''; drawList();
       });
     };
@@ -33560,6 +33560,18 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         return Math.max(0, Math.min(1, L));
       }
       window.fvPcLag = pcLag;
+      // 🎁 the daily gift: come back every day for a bigger and bigger prize (7 days in a row = the biggest)
+      function dayKey(off) { var d = new Date(Date.now() - (off || 0) * 864e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+      function giftInfo() {
+        var g = S.dg || { day: '', n: 0 }, can = g.day !== dayKey(0), n = (g.day === dayKey(0) || g.day === dayKey(1)) ? g.n : 0;   // n = days in a row so far
+        var next = can ? n + 1 : n + 1, amt = Math.round(Math.max(250, income() * 900) * (1 + 0.4 * (Math.min(next, 7) - 1)));
+        return { can: can, n: n, next: next, amt: amt };
+      }
+      function claimGift() {
+        var gi = giftInfo(); if (!gi.can) return;
+        S.dg = { day: dayKey(0), n: gi.next }; S.money += gi.amt; S.earned += gi.amt; save(); render(true);
+        say('🎁 Daily gift! Day ' + gi.next + ' in a row: +' + money(gi.amt) + (gi.next >= 7 ? ' (the biggest gift, nice streak!)' : '. Come back tomorrow for an even bigger one!'), 'good');
+      }
       function bhExtra() { return Math.min(10, Math.round((cpuBonus() - 1) * 3)); }   // extra seconds in the bug hunt
       function bhSlow() { return Math.min(1.8, 1 + 0.15 * (cpuBonus() - 1)); }        // bugs stay on screen longer
       function arcHeat() { var A = arcDef(); return A ? Math.max(1.05, A.heat / (1 + 0.08 * (cpuG() - 1))) : 1; }
@@ -33619,7 +33631,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         var lagT = el('span'); lagT.id = 'rg-gLag'; lagRow.appendChild(lagT); lagRow.appendChild(document.createElement('br'));
         var lagB = el('button', 'btn ghost slim'); lagB.id = 'rg-lagBtn'; lagB.type = 'button'; lagB.style.marginTop = '6px';
         lagB.addEventListener('click', function () { if (window.fvLag) window.fvLag.cycle(); updHub(); }); lagRow.appendChild(lagB);
-        cup.appendChild(cpuL); cup.appendChild(lagRow); cup.appendChild(pick); cup.appendChild(hint);
+        var giftRow = el('div', 'rg-gcpu'); giftRow.id = 'rg-giftRow';
+        var giftT = el('span'); giftT.id = 'rg-gGift'; giftRow.appendChild(giftT); giftRow.appendChild(document.createElement('br'));
+        var giftB = el('button', 'btn slim'); giftB.id = 'rg-giftBtn'; giftB.type = 'button'; giftB.style.marginTop = '6px'; giftB.textContent = '🎁 Open it!';
+        giftB.addEventListener('click', function () { claimGift(); updHub(); }); giftRow.appendChild(giftB);
+        cup.appendChild(cpuL); cup.appendChild(giftRow); cup.appendChild(lagRow); cup.appendChild(pick); cup.appendChild(hint);
         HUB.forEach(function (h) { cup.appendChild(hub.secs[h[0]]); });
         // 🏁 Cup: the old lobby + race live here now
         var sc = hub.secs.cup; if (lobby) sc.appendChild(lobby); if (raceBox) sc.appendChild(raceBox);
@@ -33640,7 +33656,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           b.addEventListener('click', function () { startSport(X.id); updArc(); }); r.appendChild(b); ss.appendChild(r); hub.sp[X.id] = sm;
         });
         // ♟️ Chess + 🧬 Lifetimes gigs
-        hub.secs.chess.appendChild(el('p', 'ch-sub', 'Pick a bot to play. You start a brand new game with just Arrows, Back, Draw and Resign. The tougher the bot, the more you earn! Your game is saved in Chess so you can review your mistakes.'));
+        hub.secs.chess.appendChild(el('p', 'ch-sub', 'Pick a bot to play. You start a brand new game with a real ⏱️ 10-minute clock and just Arrows, Back, Draw and Resign. The tougher the bot, the more you earn! Your game is saved in Chess so you can review your mistakes.'));
         var bl = el('div', 'rg-botlist'); bl.id = 'rg-botlist'; hub.secs.chess.appendChild(bl); hub.botList = bl; hub.bots = {};
         var lc = el('div', 'rg-item'), lcm = el('div'); lc.appendChild(el('i', null, '💵')); lcm.appendChild(el('b', null, 'Last gig payment')); var lcs = el('small'); lcm.appendChild(lcs); lc.appendChild(lcm); hub.secs.chess.appendChild(lc); hub.st.last1 = lcs;
         hub.secs.life.appendChild(el('p', 'ch-sub', 'Live a life in Lifetimes. When it ends, you earn more the older you got!'));
@@ -33653,6 +33669,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       }
       function updHub() {
         if (!hub.st.c_cup) return;
+        try {
+          var gi = giftInfo(), gt = $('gGift'), gb = $('giftBtn');
+          if (gt) setT(gt, gi.can ? '🎁 Your daily gift is ready! Day ' + gi.next + (gi.next > 1 ? ' in a row' : '') + ': ' + money(gi.amt) + '.' : '🎁 Gift opened! Come back tomorrow for day ' + gi.next + ': ' + money(gi.amt) + '. Days in a row: ' + gi.n + '.');
+          if (gb) { gb.disabled = !gi.can; gb.hidden = !gi.can; }
+        } catch (e) {}
         try {
           var lg = pcLag(), lt = $('gLag'), lb = $('lagBtn');
           if (lt) setT(lt, (!S.intro ? '⚪ Start your computer first!' : lg < 0.05 ? '🟢 Your PC is strong: games run smooth!' : lg < 0.35 ? '🟡 Your PC is a little slow: games lag sometimes.' : lg < 0.7 ? '🟠 Your PC is slow: taps get missed and games freeze for a moment.' : '🔴 Your PC is very slow: games lag a lot! ') + ' A better CPU, more memory, a fast drive and a cool computer all make games smoother.');
@@ -43935,10 +43956,10 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function resumeClock() { if (clockOn() && !game.over && game.moves.length && !game.clock.at && !viewing()) game.clock.at = Date.now(); }   // the clock starts after White's first move
     function tickClock() {
       if (!clockOn() || game.over || $('game').hidden) return;
-      var lagFrz = window.fvLag && window.fvLag.frozen(), lagOff = window.fvLag ? window.fvLag.clockOff() : 0;   // 🐌 weak-PC lag
+      var lagFrz = window.fvLag && window.fvLag.frozen(), lagOff = window.fvLag ? window.fvLag.clockOff() : 0, lagTxt = window.fvLag ? window.fvLag.clockGarble() : null;   // 🐌 weak-PC lag
       if (!lagFrz) [].forEach.call(root.querySelectorAll('.chs-clock'), function (el) {
         var c = el.getAttribute('data-c'), left = clockLeft(c);
-        el.textContent = fmtClock(Math.max(0, left + lagOff)); el.classList.toggle('low', left < 20000); el.classList.toggle('on', G.turn() === c);
+        el.textContent = lagTxt || fmtClock(Math.max(0, left + lagOff)); el.classList.toggle('low', left < 20000); el.classList.toggle('on', G.turn() === c);
       });
       if (game.clock.at && clockLeft(G.turn()) <= 0) flagFall(G.turn());
     }
@@ -44196,7 +44217,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       var cur = savedGame();
       if (cur) useGame(cur);
       sel = null; targets = []; hint = null; thinking = false; hintBusy = false;
-      if (window.fvGigBot && BOT[window.fvGigBot]) { var gb = window.fvGigBot; window.fvGigBot = null; window.fvGigNow = 1; try { newGame('bot', gb, 'r', false, null, null, 0); } finally { window.fvGigNow = 0; } return; }   // 🕹️ a gig game from Overclock: brand new, nothing else
+      if (window.fvGigBot && BOT[window.fvGigBot]) { var gb = window.fvGigBot; window.fvGigBot = null; window.fvGigNow = 1; try { newGame('bot', gb, 'r', false, null, null, 'rapid'); } finally { window.fvGigNow = 0; } return; }   // 🕹️ a gig game from Overclock: brand new, nothing else
       if (game && !game.over) showGame(); else showMenu();
     }
     function leave() { cancelThinking(); clearTimeout(finish.tm); clearTimeout(lessonTm); clearTimeout(fixTm); clearTimeout(flipTm); clearInterval(clockIv); pauseClock(); dropGhost(); down = null; closeCard(); if (game) save(); }
@@ -45674,8 +45695,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   var mode = 'all'; try { var m = localStorage.getItem(KEY); if (MODES.indexOf(m) >= 0) mode = m; } catch (e) {}
   // the games that lag (quizzes, calculator, deals and other plain pages never do)
   var LAGGY = { chess: 1, cave: 1, gadget: 1, orbit: 1, gems: 1, squad: 1, beat: 1, parry: 1, wpm: 1, life: 1, race: 1, foul: 1, boss: 1, cheat: 1, trick: 1 };
-  var cur = null, L = 0, spikeEnd = 0, glitchEnd = 0, nextSpike = 0, nextGlitch = 0, clockOff = 0, dropUntil = 0, told = 0, held = {};
-  var forceSpike = 0;
+  var cur = null, L = 0, spikeEnd = 0, glitchEnd = 0, visEnd = 0, gKind = 'off', garble = '', nextSpike = 0, nextGlitch = 0, clockOff = 0, dropUntil = 0, told = 0, held = {};
+  var quiet = 0;   // (tests: no random lag, only the ones you ask for)
 
   var css = document.createElement('style');
   css.textContent = '.fv-lagging{opacity:.86}.fv-lagging *{cursor:wait!important}.fv-glitch{filter:hue-rotate(70deg) contrast(1.25) saturate(1.4)}' +
@@ -45719,12 +45740,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     flush();
   }
   // ---- 👾 glitches: flashy colours, the chess clock shows the wrong time, a chosen chess piece gets un-chosen
-  function startGlitch(ms) {
-    glitchEnd = Date.now() + ms; clockOff = (Math.random() < 0.5 ? -1 : 1) * Math.round(rnd(1000, 9000));
+  var GARBLE = ['--:--', '8:88', '0:00', 'NaN:NaN', '9:99', 'ERR'];
+  function startGlitch(ms, kind) {
+    var now = Date.now(); glitchEnd = now + ms; visEnd = now + Math.min(ms, 300);
+    gKind = kind || (Math.random() < 0.5 ? 'off' : 'text');
+    clockOff = (Math.random() < 0.5 ? -1 : 1) * Math.round(rnd(1000, 9000)); garble = GARBLE[Math.floor(Math.random() * GARBLE.length)];
     if (cur) { cur.classList.add('fv-glitch'); if (cur.id === 'chess' && window.fvChessGlitch) try { window.fvChessGlitch(); } catch (e) {} }
   }
   function endGlitch() {
-    if (!glitchEnd) return; glitchEnd = 0; clockOff = 0;
+    if (!glitchEnd) return; glitchEnd = 0; visEnd = 0; clockOff = 0;
     [].forEach.call(document.querySelectorAll('.fv-glitch'), function (e) { e.classList.remove('fv-glitch'); });
   }
 
@@ -45761,11 +45785,13 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     L = cur ? lvl : 0;
     if (!cur || L < 0.02) { endSpike(); endGlitch(); nextSpike = nextGlitch = 0; return; }
     if (!nextSpike) nextSpike = now + rnd(4000, 9000) * (1.4 - L * 0.4);
-    if (!nextGlitch) nextGlitch = now + rnd(5000, 12000) * (1.4 - L * 0.4);
+    var chessNow = cur.id === 'chess';
+    if (!nextGlitch) nextGlitch = now + rnd(chessNow ? 3000 : 5000, chessNow ? 7000 : 12000) * (1.4 - L * 0.4);
     if (spikeEnd && now >= spikeEnd) endSpike();
+    if (visEnd && now >= visEnd) { visEnd = 0; [].forEach.call(document.querySelectorAll('.fv-glitch'), function (e) { e.classList.remove('fv-glitch'); }); }
     if (glitchEnd && now >= glitchEnd) endGlitch();
-    if (!spikeEnd && now >= nextSpike) { startSpike((200 + 500 * L) * rnd(0.7, 1.3)); nextSpike = now + (16000 - 9000 * L) * rnd(0.5, 1.5); }
-    if (!glitchEnd && now >= nextGlitch) { startGlitch(rnd(150, 400)); nextGlitch = now + (11000 - 6000 * L) * rnd(0.5, 1.5); }
+    if (!spikeEnd && !quiet && now >= nextSpike) { startSpike((200 + 500 * L) * rnd(0.7, 1.3)); nextSpike = now + (16000 - 9000 * L) * rnd(0.5, 1.5); }
+    if (!glitchEnd && !quiet && now >= nextGlitch) { startGlitch(chessNow ? rnd(700, 1800) : rnd(150, 400)); nextGlitch = now + (chessNow ? 8000 - 4500 * L : 11000 - 6000 * L) * rnd(0.5, 1.5); }
   }
   setInterval(tick, 200);
 
@@ -45775,11 +45801,13 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     setMode: function (m) { if (MODES.indexOf(m) < 0) return; mode = m; try { localStorage.setItem(KEY, m); } catch (e) {} tick(); },
     cycle: function () { this.setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]); },
     frozen: function () { return spiking() && !!cur; },          // 🧊 chess clock stops updating while this is true
-    clockOff: function () { return glitchEnd && Date.now() < glitchEnd ? clockOff : 0; },   // 👾 chess clock shows the wrong time
+    clockOff: function () { return glitchEnd && Date.now() < glitchEnd && gKind === 'off' ? clockOff : 0; },   // 👾 chess clock shows the wrong time
+    clockGarble: function () { return glitchEnd && Date.now() < glitchEnd && gKind === 'text' ? garble : null; },   // 👾 chess clock shows nonsense
     level: function () { return L; },
     active: function () { return cur ? cur.id : null; },
     spike: function (ms) { tick(); if (cur) startSpike(ms || 600); },        // (for tests)
-    glitch: function (ms) { tick(); if (cur) startGlitch(ms || 300); },
+    glitch: function (ms, kind) { tick(); if (cur) startGlitch(ms || 300, kind); },
+    quiet: function (q) { quiet = q ? 1 : 0; },
     tick: tick
   };
 })();
