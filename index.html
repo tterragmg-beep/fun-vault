@@ -33548,6 +33548,18 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       }
       function cpuBonus() { return Math.pow(cpuG(), 0.8); }                       // Cup score + Bug Hunt pay
       function gigBonus() { return 1 + (cpuBonus() - 1) * 0.5; }                  // sports + chess + Lifetimes pay
+      // 🐌 how laggy your computer makes games feel (0 = smooth, 1 = very laggy): a weak, hot or old computer = a bad device
+      function pcLag() {
+        if (!S.intro) return 0;
+        var L = (2.8 - (cpu() ? cpuG() : 1)) / 1.8;
+        if (S.ram === 'r4') L += 0.1;
+        if (S.ssd === 'hdd') L += 0.08;
+        var hot = Math.max(S.cpuT, S.gpus.length ? S.gpuT : 0);
+        if (hot >= 95) L += 0.3; else if (hot >= 88) L += 0.12;
+        if (S.fire) L = 1;
+        return Math.max(0, Math.min(1, L));
+      }
+      window.fvPcLag = pcLag;
       function bhExtra() { return Math.min(10, Math.round((cpuBonus() - 1) * 3)); }   // extra seconds in the bug hunt
       function bhSlow() { return Math.min(1.8, 1 + 0.15 * (cpuBonus() - 1)); }        // bugs stay on screen longer
       function arcHeat() { var A = arcDef(); return A ? Math.max(1.05, A.heat / (1 + 0.08 * (cpuG() - 1))) : 1; }
@@ -33603,7 +33615,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           b.addEventListener('click', function () { openGame(h[0]); }); pick.appendChild(b); hub.cards[h[0]] = b;
           var sec = el('div', 'rg-gsec'); sec.id = 'rg-g-' + h[0]; sec.hidden = true; hub.secs[h[0]] = sec;
         });
-        cup.appendChild(cpuL); cup.appendChild(pick); cup.appendChild(hint);
+        var lagRow = el('div', 'rg-gcpu'); lagRow.id = 'rg-lagRow';
+        var lagT = el('span'); lagT.id = 'rg-gLag'; lagRow.appendChild(lagT); lagRow.appendChild(document.createElement('br'));
+        var lagB = el('button', 'btn ghost slim'); lagB.id = 'rg-lagBtn'; lagB.type = 'button'; lagB.style.marginTop = '6px';
+        lagB.addEventListener('click', function () { if (window.fvLag) window.fvLag.cycle(); updHub(); }); lagRow.appendChild(lagB);
+        cup.appendChild(cpuL); cup.appendChild(lagRow); cup.appendChild(pick); cup.appendChild(hint);
         HUB.forEach(function (h) { cup.appendChild(hub.secs[h[0]]); });
         // 🏁 Cup: the old lobby + race live here now
         var sc = hub.secs.cup; if (lobby) sc.appendChild(lobby); if (raceBox) sc.appendChild(raceBox);
@@ -33637,6 +33653,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       }
       function updHub() {
         if (!hub.st.c_cup) return;
+        try {
+          var lg = pcLag(), lt = $('gLag'), lb = $('lagBtn');
+          if (lt) setT(lt, (!S.intro ? '⚪ Start your computer first!' : lg < 0.05 ? '🟢 Your PC is strong: games run smooth!' : lg < 0.35 ? '🟡 Your PC is a little slow: games lag sometimes.' : lg < 0.7 ? '🟠 Your PC is slow: taps get missed and games freeze for a moment.' : '🔴 Your PC is very slow: games lag a lot! ') + ' A better CPU, more memory, a fast drive and a cool computer all make games smoother.');
+          if (lb && window.fvLag) setT(lb, '🐌 Weak-PC lag: ' + window.fvLag.modeName());
+        } catch (e) {}
         var b = cpuBonus(), g = gigBonus(), c = cpu(), cd = Math.max(0, Math.ceil((S.bhNext - Date.now()) / 1000));
         setT($('gCpu'), c ? '🧠 Your ' + c.t + ' gives every game a ×' + b.toFixed(1) + ' boost. More cores and a faster clock = a bigger boost!' : '🧠 Get a CPU to boost your games!');
         setT(hub.st.cupCpu, '🧠 CPU boost: your race score is ×' + b.toFixed(1) + '.');
@@ -43914,12 +43935,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function resumeClock() { if (clockOn() && !game.over && game.moves.length && !game.clock.at && !viewing()) game.clock.at = Date.now(); }   // the clock starts after White's first move
     function tickClock() {
       if (!clockOn() || game.over || $('game').hidden) return;
-      [].forEach.call(root.querySelectorAll('.chs-clock'), function (el) {
+      var lagFrz = window.fvLag && window.fvLag.frozen(), lagOff = window.fvLag ? window.fvLag.clockOff() : 0;   // 🐌 weak-PC lag
+      if (!lagFrz) [].forEach.call(root.querySelectorAll('.chs-clock'), function (el) {
         var c = el.getAttribute('data-c'), left = clockLeft(c);
-        el.textContent = fmtClock(left); el.classList.toggle('low', left < 20000); el.classList.toggle('on', G.turn() === c);
+        el.textContent = fmtClock(Math.max(0, left + lagOff)); el.classList.toggle('low', left < 20000); el.classList.toggle('on', G.turn() === c);
       });
       if (game.clock.at && clockLeft(G.turn()) <= 0) flagFall(G.turn());
     }
+    window.fvChessGlitch = function () { if (game && !game.over && sel && !$('game').hidden) { sel = null; targets = []; renderBoard(); } };   // 🐌 a lag glitch un-chooses your piece
     function flagFall(c) {   // c ran out of time: the other player wins, unless they don't have enough pieces left to ever checkmate
       var other = c === 'w' ? 'b' : 'w', army = G.pieces().filter(function (p) { return p && p.charAt(0) === other && p.charAt(1) !== 'K'; });
       game.clock[c] = 0; game.clock.at = null;
@@ -45640,6 +45663,125 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   setTimeout(function () { checkAll(false); }, 3500);
   setInterval(function () { checkAll(false); }, 5 * 60 * 1000);
   window.__steamwatch = { W: W, watch: watch, unwatch: unwatch, check: checkAll, draw: draw, look: look, onSale: onSale };
+})();
+
+</script>
+<script>
+// ============ 🐌 Weak-PC lag: a slow Overclock computer makes games feel like a bad device ============
+(function () {
+  var KEY = 'funvault-lag-v1', MODES = ['all', 'gigs', 'off'];
+  var NAMES = { all: 'All games', gigs: 'Only games played in Overclock', off: 'Off' };
+  var mode = 'all'; try { var m = localStorage.getItem(KEY); if (MODES.indexOf(m) >= 0) mode = m; } catch (e) {}
+  // the games that lag (quizzes, calculator, deals and other plain pages never do)
+  var LAGGY = { chess: 1, cave: 1, gadget: 1, orbit: 1, gems: 1, squad: 1, beat: 1, parry: 1, wpm: 1, life: 1, race: 1, foul: 1, boss: 1, cheat: 1, trick: 1 };
+  var cur = null, L = 0, spikeEnd = 0, glitchEnd = 0, nextSpike = 0, nextGlitch = 0, clockOff = 0, dropUntil = 0, told = 0, held = {};
+  var forceSpike = 0;
+
+  var css = document.createElement('style');
+  css.textContent = '.fv-lagging{opacity:.86}.fv-lagging *{cursor:wait!important}.fv-glitch{filter:hue-rotate(70deg) contrast(1.25) saturate(1.4)}' +
+    '#fvlag-badge{position:fixed;top:8px;right:8px;z-index:99999;padding:5px 11px;border-radius:99px;background:#1f2937;color:#fff;font:700 .78rem system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .12s}#fvlag-badge.on{opacity:.95}' +
+    '.fvlag-miss{position:fixed;z-index:99999;pointer-events:none;font-size:1.15rem;margin:-14px 0 0 -10px;animation:fvmiss .6s ease-out forwards}@keyframes fvmiss{to{transform:translateY(-24px);opacity:0}}' +
+    '#fvlag-toast{position:fixed;left:10px;right:10px;bottom:14px;z-index:99999;padding:10px 13px;border-radius:14px;background:#1f2937;color:#fff;font:700 .85rem system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#fvlag-toast.on{opacity:.96}';
+  document.head.appendChild(css);
+  var badge = document.createElement('div'); badge.id = 'fvlag-badge'; badge.textContent = '🐌 Lagging…'; badge.setAttribute('aria-hidden', 'true'); document.body.appendChild(badge);
+  var toast = document.createElement('div'); toast.id = 'fvlag-toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast);
+  function say(t) { toast.textContent = t; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 4200); }
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function spiking() { return !!spikeEnd && Date.now() < spikeEnd; }
+  function pickGame() {
+    var list = document.querySelectorAll('.screen.active');
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      if (LAGGY[g.id] && (mode === 'all' || (mode === 'gigs' && g.classList.contains('embedded')))) return g;
+    }
+    return null;
+  }
+
+  // ---- 🧊 freezes: animations stall, taps are ignored
+  var raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (cb) {
+    var id = raf(function (t) { if (spiking() && cur) held[id] = cb; else cb(t); });
+    return id;
+  };
+  window.cancelAnimationFrame = function (id) { delete held[id]; return caf(id); };
+  function flush() {
+    var q = held; held = {};
+    raf(function (t) { Object.keys(q).forEach(function (k) { try { q[k](t); } catch (e) {} }); });
+  }
+  function startSpike(ms) {
+    spikeEnd = Date.now() + ms; if (cur) cur.classList.add('fv-lagging'); badge.classList.add('on');
+    if (!told) { told = 1; say('📶 Your computer is lagging! A stronger PC in Overclock fixes it.'); }
+  }
+  function endSpike() {
+    if (!spikeEnd) return; spikeEnd = 0; badge.classList.remove('on');
+    [].forEach.call(document.querySelectorAll('.fv-lagging'), function (e) { e.classList.remove('fv-lagging'); });
+    flush();
+  }
+  // ---- 👾 glitches: flashy colours, the chess clock shows the wrong time, a chosen chess piece gets un-chosen
+  function startGlitch(ms) {
+    glitchEnd = Date.now() + ms; clockOff = (Math.random() < 0.5 ? -1 : 1) * Math.round(rnd(1000, 9000));
+    if (cur) { cur.classList.add('fv-glitch'); if (cur.id === 'chess' && window.fvChessGlitch) try { window.fvChessGlitch(); } catch (e) {} }
+  }
+  function endGlitch() {
+    if (!glitchEnd) return; glitchEnd = 0; clockOff = 0;
+    [].forEach.call(document.querySelectorAll('.fv-glitch'), function (e) { e.classList.remove('fv-glitch'); });
+  }
+
+  // ---- 👆 missed taps
+  function skip(t) { return !!(t && t.closest && t.closest('.back,.rg-embbar,[data-nolag],input,textarea,select,#fvlag-badge')); }
+  function miss(e) {
+    if (e.clientX == null || !(e.type === 'pointerdown' || e.type === 'mousedown')) return;
+    var s = document.createElement('span'); s.className = 'fvlag-miss'; s.textContent = '💤'; s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
+    document.body.appendChild(s); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 650);
+  }
+  function drop(e, quiet) { e.stopImmediatePropagation(); if (e.type === 'click') e.preventDefault(); if (!quiet) miss(e); }
+  function dropChance() { return 0.01 + 0.12 * L; }
+  function onPointer(e) {
+    if (!cur || L <= 0 || skip(e.target) || !cur.contains(e.target)) { return; }
+    if (spiking() || Math.random() < dropChance()) { dropUntil = Date.now() + 800; drop(e); } else dropUntil = 0;
+  }
+  function onFollow(e) {
+    if (!cur || !cur.contains(e.target) || skip(e.target)) return;
+    var up = /up$|end$/.test(e.type);   // never swallow the end of a press: that could leave a game stuck
+    if ((!up && spiking()) || Date.now() < dropUntil) drop(e, true);
+  }
+  ['pointerdown'].forEach(function (n) { document.addEventListener(n, onPointer, { capture: true }); });
+  ['mousedown', 'touchstart', 'pointerup', 'mouseup', 'touchend', 'click'].forEach(function (n) { document.addEventListener(n, onFollow, { capture: true, passive: false }); });
+  document.addEventListener('keydown', function (e) {
+    if (!cur || L <= 0 || skip(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (spiking() || Math.random() < dropChance() * 0.5) e.stopImmediatePropagation();
+  }, true);
+
+  // ---- ⏱️ the heartbeat: decides when the lag spikes and glitches happen
+  function tick() {
+    var g = pickGame(), now = Date.now();
+    var lvl = 0; try { lvl = g && window.fvPcLag ? window.fvPcLag() : 0; } catch (e) {}
+    if (g !== cur) { endSpike(); endGlitch(); cur = g; nextSpike = nextGlitch = 0; }
+    L = cur ? lvl : 0;
+    if (!cur || L < 0.02) { endSpike(); endGlitch(); nextSpike = nextGlitch = 0; return; }
+    if (!nextSpike) nextSpike = now + rnd(4000, 9000) * (1.4 - L * 0.4);
+    if (!nextGlitch) nextGlitch = now + rnd(5000, 12000) * (1.4 - L * 0.4);
+    if (spikeEnd && now >= spikeEnd) endSpike();
+    if (glitchEnd && now >= glitchEnd) endGlitch();
+    if (!spikeEnd && now >= nextSpike) { startSpike((200 + 500 * L) * rnd(0.7, 1.3)); nextSpike = now + (16000 - 9000 * L) * rnd(0.5, 1.5); }
+    if (!glitchEnd && now >= nextGlitch) { startGlitch(rnd(150, 400)); nextGlitch = now + (11000 - 6000 * L) * rnd(0.5, 1.5); }
+  }
+  setInterval(tick, 200);
+
+  window.fvLag = {
+    mode: function () { return mode; },
+    modeName: function () { return NAMES[mode]; },
+    setMode: function (m) { if (MODES.indexOf(m) < 0) return; mode = m; try { localStorage.setItem(KEY, m); } catch (e) {} tick(); },
+    cycle: function () { this.setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]); },
+    frozen: function () { return spiking() && !!cur; },          // 🧊 chess clock stops updating while this is true
+    clockOff: function () { return glitchEnd && Date.now() < glitchEnd ? clockOff : 0; },   // 👾 chess clock shows the wrong time
+    level: function () { return L; },
+    active: function () { return cur ? cur.id : null; },
+    spike: function (ms) { tick(); if (cur) startSpike(ms || 600); },        // (for tests)
+    glitch: function (ms) { tick(); if (cur) startGlitch(ms || 300); },
+    tick: tick
+  };
 })();
 
 </script>
