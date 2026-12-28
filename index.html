@@ -46212,5 +46212,217 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
 })();
 
 </script>
+<script>
+// 🎮 Fun Pass (v164): XP + levels, daily quests, 🔥 streak, 📒 stamp book, 🏆 trophies for the WHOLE Vault
+(function () {
+  var KEY = 'funvault-fun-v1', S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  S.xp = S.xp || 0; S.days = S.days || {}; S.done = S.done || {}; S.tro = S.tro || {}; S.tot = S.tot || {}; S.qn = S.qn || 0; S.lvl = S.lvl || 1;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function today(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rnd(seed) { var a = seed; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var NOPLAY = { calc: 1, steam: 1, home: 1 };
+
+  // ---------- the games ----------
+  function games() {
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#vault-grid .card[data-goto]'), function (c) {
+      var id = c.getAttribute('data-goto'); if (NOPLAY[id] && id !== 'calc' && id !== 'steam') return;
+      var h = c.querySelector('h2'), ic = c.querySelector('.icon');
+      if (!h || out.some(function (g) { return g.id === id; })) return;
+      out.push({ id: id, name: h.textContent.trim(), icon: ic ? ic.innerHTML : '🎮', hue: c.getAttribute('style') || '' });
+    });
+    return out;
+  }
+  function playable() { return games().filter(function (g) { return !NOPLAY[g.id]; }); }
+  function gname(id) { var g = games().filter(function (x) { return x.id === id; })[0]; return g ? g.name : id; }
+
+  // ---------- today ----------
+  function day(k) { k = k || today(); var d = S.days[k]; if (!d) { d = S.days[k] = { sec: {}, open: {} }; } return d; }
+  function sumSec(d) { var t = 0; Object.keys(d.sec).forEach(function (k) { t += d.sec[k]; }); return t; }
+  function totalSec() { var t = 0; Object.keys(S.tot).forEach(function (k) { t += S.tot[k]; }); return t; }
+  function streak() {
+    var n = 0, d = new Date(); var k = today(d);
+    if (!(S.days[k] && sumSec(S.days[k]) >= 20) && !(S.days[k] && Object.keys(S.days[k].open).length)) d.setDate(d.getDate() - 1);
+    for (;;) { var dd = S.days[today(d)]; if (dd && (sumSec(dd) >= 20 || Object.keys(dd.open).length)) { n++; d.setDate(d.getDate() - 1); } else break; if (n > 400) break; }
+    return n;
+  }
+  function gotd() { var L = playable(); if (!L.length) return null; return L[hash('gotd' + today()) % L.length]; }
+
+  // ---------- quests (3 a day, the same all day) ----------
+  function quests() {
+    var k = today(), R = rnd(hash('q' + k)), L = playable(), g = gotd(), Q = [];
+    Q.push({ id: 'open3', ic: '🧭', t: 'Open 3 different games', xp: 30, need: 3, val: function (d) { return Object.keys(d.open).length; } });
+    if (g) Q.push({ id: 'gotd', ic: '⭐', t: 'Play ' + g.name + ' for 5 minutes', xp: 50, need: 300, val: function (d) { return d.sec[g.id] || 0; }, fmt: 'sec', game: g.id });
+    var pool = [
+      { id: 'min15', ic: '⏱️', t: 'Play 15 minutes in total', xp: 40, need: 900, val: function (d) { return sumSec(d); }, fmt: 'sec' },
+      { id: 'two3', ic: '✌️', t: 'Play 2 different games for 3 minutes each', xp: 45, need: 2, val: function (d) { return Object.keys(d.sec).filter(function (x) { return d.sec[x] >= 180 && !NOPLAY[x]; }).length; } },
+      { id: 'new', ic: '🆕', t: 'Try a game you have never opened', xp: 40, need: 1, val: function (d) { return Object.keys(d.open).filter(function (x) { return !NOPLAY[x] && (S.tot[x] || 0) <= (d.sec[x] || 0); }).length; } },
+      { id: 'min8', ic: '🎯', t: 'Play 8 minutes in a row-ish (any game)', xp: 30, need: 480, val: function (d) { return sumSec(d); }, fmt: 'sec' }
+    ];
+    var untried = L.filter(function (x) { return !S.tot[x.id]; }).length;
+    pool = pool.filter(function (q) { return q.id !== 'new' || untried > 0; });
+    Q.push(pool[Math.floor(R() * pool.length)]);
+    return Q;
+  }
+  function qprog(q) { var d = day(), v = q.val(d); return { v: Math.min(v, q.need), done: !!S.done[today() + ':' + q.id] || v >= q.need }; }
+
+  // ---------- levels ----------
+  var TITLES = ['Rookie', 'Button Masher', 'Player', 'Gamer', 'Pro', 'Champ', 'Boss', 'Legend', 'Mythic', 'Vault Master'];
+  function lvlOf(xp) { return Math.floor(Math.sqrt(xp / 40)) + 1; }
+  function lvlStart(l) { return (l - 1) * (l - 1) * 40; }
+  function title(l) { return TITLES[Math.min(TITLES.length - 1, Math.floor((l - 1) / 2))]; }
+
+  // ---------- trophies ----------
+  function nTried() { return Object.keys(S.tot).filter(function (k) { return !NOPLAY[k] && S.tot[k] > 0; }).length; }
+  var TROPHIES = [
+    ['first', '🎮', 'First Steps', 'Play a game for a minute', function () { return totalSec() >= 60; }],
+    ['t5', '🧭', 'Explorer', 'Try 5 different games', function () { return nTried() >= 5; }],
+    ['t10', '🗺️', 'World Traveler', 'Try 10 different games', function () { return nTried() >= 10; }],
+    ['tall', '📒', 'Full Stamp Book', 'Try EVERY game', function () { var p = playable(); return p.length > 0 && p.every(function (g) { return S.tot[g.id] > 0; }); }],
+    ['s3', '🔥', 'On Fire', 'Play 3 days in a row', function () { return streak() >= 3; }],
+    ['s7', '🌋', 'Week Warrior', 'Play 7 days in a row', function () { return streak() >= 7; }],
+    ['s14', '☄️', 'Unstoppable', 'Play 14 days in a row', function () { return streak() >= 14; }],
+    ['h1', '⏳', 'One Hour Club', 'Play 1 hour in total', function () { return totalSec() >= 3600; }],
+    ['h5', '⌛', 'Five Hour Club', 'Play 5 hours in total', function () { return totalSec() >= 18000; }],
+    ['h20', '🕰️', 'Time Lord', 'Play 20 hours in total', function () { return totalSec() >= 72000; }],
+    ['l3', '🥉', 'Level 3', 'Reach level 3', function () { return lvlOf(S.xp) >= 3; }],
+    ['l6', '🥈', 'Level 6', 'Reach level 6', function () { return lvlOf(S.xp) >= 6; }],
+    ['l10', '🥇', 'Level 10', 'Reach level 10', function () { return lvlOf(S.xp) >= 10; }],
+    ['q5', '📜', 'Quest Taker', 'Finish 5 quests', function () { return S.qn >= 5; }],
+    ['q25', '🛡️', 'Quest Hero', 'Finish 25 quests', function () { return S.qn >= 25; }],
+    ['q3', '🌟', 'Triple Threat', 'Finish all 3 quests in one day', function () { return quests().every(function (q) { return S.done[today() + ':' + q.id]; }); }],
+    ['mara', '🏃', 'Marathon', 'Play one game for 30 minutes in a day', function () { var d = day(); return Object.keys(d.sec).some(function (k) { return d.sec[k] >= 1800 && !NOPLAY[k]; }); }],
+    ['owl', '🦉', 'Night Owl', 'Play after 10 pm', function () { return !!S.owl; }],
+    ['bird', '🐦', 'Early Bird', 'Play before 7 am', function () { return !!S.bird; }],
+    ['mode', '🌗', 'Style Switcher', 'Change the Dark / Light mode', function () { try { return !!localStorage.getItem('funvault-colormode'); } catch (e) { return false; } }],
+    ['fav', '⭐', 'Favorite Finder', 'Star a game', function () { try { var q = JSON.parse(localStorage.getItem('funvault-qol-v1') || '{}'); return !!(q.fav && q.fav.length); } catch (e) { return false; } }]
+  ];
+
+  // ---------- little effects ----------
+  function calm() { return document.documentElement.classList.contains('fvq-calm'); }
+  function confetti() {
+    if (calm()) return; var box = mk('div', 'fvp-conf'); var E = ['🎉', '⭐', '✨', '🎊', '💥', '🌟'];
+    for (var i = 0; i < 26; i++) { var s = mk('span', '', E[i % E.length]); s.style.left = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * .4) + 's'; s.style.fontSize = (16 + Math.random() * 18) + 'px'; box.appendChild(s); }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 2600);
+  }
+  var toastQ = [], toasting = false;
+  function toast(html, big) { toastQ.push([html, big]); if (!toasting) nextToast(); }
+  function nextToast() {
+    var t = toastQ.shift(); if (!t) { toasting = false; return; } toasting = true;
+    var e = mk('div', 'fvp-toast' + (t[1] ? ' big' : ''), t[0]); document.body.appendChild(e);
+    requestAnimationFrame(function () { e.classList.add('in'); }); if (t[1]) confetti();
+    setTimeout(function () { e.classList.remove('in'); setTimeout(function () { e.remove(); nextToast(); }, 300); }, t[1] ? 3200 : 2400);
+  }
+
+  // ---------- giving XP and checking progress ----------
+  function addXp(n) {
+    var before = lvlOf(S.xp); S.xp += n; var after = lvlOf(S.xp);
+    if (after > before) { toast('⬆️ <b>LEVEL ' + after + '!</b><br><small>You are now a ' + title(after) + '</small>', 1); }
+  }
+  function check() {
+    quests().forEach(function (q) {
+      var k = today() + ':' + q.id; if (S.done[k]) return;
+      if (qprog(q).done) { S.done[k] = 1; S.qn++; addXp(q.xp); toast('✅ <b>Quest done!</b> ' + q.ic + ' ' + esc(q.t) + '<br><small>+' + q.xp + ' XP</small>', 1); }
+    });
+    TROPHIES.forEach(function (T) { if (!S.tro[T[0]] && T[4]()) { S.tro[T[0]] = today(); toast('🏆 <b>Trophy: ' + T[2] + '!</b><br><small>' + T[3] + '</small>', 1); } });
+    save(); paintHome();
+  }
+
+  // ---------- watching what you play ----------
+  var cur = 'home', lastAct = Date.now(), lastTick = Date.now();
+  function activeScreen() { var s = document.querySelector('.screen.active'); return s ? s.id : 'home'; }
+  function onScreen() {
+    var n = activeScreen(); if (n === cur) return; cur = n;
+    if (n !== 'home' && !NOPLAY[n] || n === 'calc' || n === 'steam') {
+      var d = day(); if (!d.open[n]) { d.open[n] = 1; if (!S.tot[n]) S.tot[n] = 0; addXp(5); }
+      var h = new Date().getHours(); if (h >= 22 || h < 4) S.owl = 1; if (h >= 4 && h < 7) S.bird = 1;
+      check();
+    }
+  }
+  ['pointerdown', 'keydown', 'touchstart', 'mousemove'].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
+  setInterval(function () {
+    var now = Date.now(), dt = Math.min(10, (now - lastTick) / 1000); lastTick = now;
+    onScreen();
+    if (document.visibilityState !== 'visible' || cur === 'home') return;
+    if (now - lastAct > 60000) return;      // only count time when you are really playing
+    var d = day(), g = gotd(), prev = Math.floor(d.sec[cur] || 0);
+    d.sec[cur] = (d.sec[cur] || 0) + dt; S.tot[cur] = (S.tot[cur] || 0) + dt;
+    if (Math.floor(d.sec[cur]) % 30 === 0 && Math.floor(d.sec[cur]) !== prev) { }
+    // 1 XP every 30 seconds (2x in the game of the day), up to 60 minutes a day
+    var m = Math.floor(sumSec(d) / 30), pm = Math.floor((sumSec(d) - dt) / 30);
+    if (m > pm && sumSec(d) <= 3600) addXp(g && g.id === cur ? 2 : 1);
+    if (m > pm) check(); else if (Math.floor(sumSec(d)) % 10 === 0) save();
+  }, 2000);
+  var mo = new MutationObserver(onScreen); document.addEventListener('DOMContentLoaded', function () { Array.prototype.forEach.call(document.querySelectorAll('.screen'), function (s) { mo.observe(s, { attributes: true, attributeFilter: ['class'] }); }); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
+
+  // ---------- 🎨 styles ----------
+  var css = mk('style');
+  css.textContent = '#fvp-card{display:block;width:100%;text-align:left;margin:14px 0 4px;padding:12px 14px;border-radius:18px;border:2px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),var(--panel));color:var(--fg);font:inherit;cursor:pointer}' +
+    '#fvp-card:hover{border-color:var(--accent)}#fvp-card .r1{display:flex;align-items:center;gap:10px;font-weight:800}#fvp-card .lv{background:var(--accent);color:#1b1b25;border-radius:999px;padding:2px 10px;font-weight:900}' +
+    '#fvp-card .sp{flex:1}#fvp-card .bar,.fvp-sheet .bar{height:10px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin:8px 0 4px;border:1px solid var(--line)}' +
+    '#fvp-card .bar i,.fvp-sheet .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:99px;transition:width .5s}#fvp-card small{color:var(--muted)}' +
+    '.fvp-modal{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px}.fvp-sheet{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:22px;padding:16px 16px 20px;position:relative}' +
+    '.fvp-sheet h3{margin:14px 0 6px;font-size:1.1rem}.fvp-x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-size:1.1rem;cursor:pointer}' +
+    '.fvp-q{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:6px 0}.fvp-q.ok{border-color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,var(--panel))}.fvp-q .ic{font-size:1.5rem}.fvp-q .tx{flex:1;font-weight:700}.fvp-q .tx small{display:block;color:var(--muted);font-weight:600}' +
+    '.fvp-go{border:0;border-radius:999px;background:var(--accent);color:#1b1b25;font:inherit;font-weight:800;padding:6px 12px;cursor:pointer}' +
+    '.fvp-stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fvp-st{border:2px dashed var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:.7rem;font-weight:700;background:var(--panel);color:var(--muted);position:relative;min-height:74px}' +
+    '.fvp-st svg{width:26px;height:26px;display:block;margin:0 auto 4px;opacity:.35}.fvp-st.on{border-style:solid;border-color:var(--accent);color:var(--fg)}.fvp-st.on svg{opacity:1}.fvp-st.star::after{content:"⭐";position:absolute;top:-6px;right:-4px;font-size:1rem}' +
+    '.fvp-tro{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fvp-t{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);opacity:.45;filter:grayscale(1)}.fvp-t.on{opacity:1;filter:none;border-color:var(--accent)}.fvp-t .ic{font-size:1.5rem}.fvp-t b{display:block;font-size:.85rem}.fvp-t small{color:var(--muted);font-size:.7rem;line-height:1.2;display:block}' +
+    '.fvp-toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,30px);opacity:0;z-index:10000;background:var(--panel);color:var(--fg);border:2px solid var(--accent);border-radius:16px;padding:10px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:all .3s;max-width:90vw;pointer-events:none}.fvp-toast.in{opacity:1;transform:translate(-50%,0)}.fvp-toast.big{font-size:1.05rem}' +
+    '.fvp-conf{position:fixed;inset:0;pointer-events:none;z-index:10001;overflow:hidden}.fvp-conf span{position:absolute;top:-30px;animation:fvpfall 2.2s ease-in forwards}@keyframes fvpfall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}';
+  document.head.appendChild(css);
+
+  // ---------- 🏠 the card on the home screen ----------
+  function fmtT(s) { s = Math.round(s); return s >= 3600 ? Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm' : s >= 60 ? Math.floor(s / 60) + ' min' : s + ' s'; }
+  function paintHome() {
+    var c = $('fvp-card'); if (!c) return;
+    var l = lvlOf(S.xp), a = lvlStart(l), b = lvlStart(l + 1), st = streak(), Q = quests(), dn = Q.filter(function (q) { return qprog(q).done; }).length;
+    c.innerHTML = '<div class="r1"><span class="lv">LV ' + l + '</span><span>' + title(l) + '</span><span class="sp"></span><span>🔥 ' + st + '</span><span>' + (dn === Q.length ? '✅' : '📜') + ' ' + dn + '/' + Q.length + '</span></div>' +
+      '<div class="bar"><i style="width:' + Math.round((S.xp - a) / (b - a) * 100) + '%"></i></div><small>' + (S.xp - a) + ' / ' + (b - a) + ' XP to level ' + (l + 1) + ' · tap for quests, stamps &amp; trophies</small>';
+  }
+  function mount() {
+    if ($('fvp-card')) return; var bar = document.querySelector('#home .vs-bar'); if (!bar) return;
+    var c = mk('button', ''); c.id = 'fvp-card'; c.type = 'button'; c.addEventListener('click', sheet); bar.parentNode.insertBefore(c, bar); paintHome();
+  }
+
+  // ---------- 📜 the sheet ----------
+  function sheet() {
+    var m = mk('div', 'fvp-modal'), s = mk('div', 'fvp-sheet'); m.appendChild(s); m.id = 'fvp-sheet';
+    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+    function draw() {
+      var l = lvlOf(S.xp), a = lvlStart(l), b = lvlStart(l + 1), g = gotd(), st = streak(), Q = quests(), P = playable();
+      var h = '<button class="fvp-x" id="fvp-close" type="button" aria-label="Close">✕</button>' +
+        '<h2 style="margin:0">🎮 Fun Pass</h2><p style="margin:4px 0;color:var(--muted)">Play games, finish quests, collect stamps and trophies!</p>' +
+        '<div class="fvq-row"><b>LV ' + l + ' · ' + title(l) + '</b> <span style="margin-left:auto">⭐ ' + S.xp + ' XP</span></div><div class="bar"><i style="width:' + Math.round((S.xp - a) / (b - a) * 100) + '%"></i></div>' +
+        '<p style="margin:4px 0">🔥 <b>' + st + '-day streak</b> · ⏱️ ' + fmtT(totalSec()) + ' played · 📜 ' + S.qn + ' quests done</p>';
+      if (g) h += '<p style="margin:8px 0">⭐ <b>Game of the day: ' + esc(g.name) + '</b> — double XP while you play it! <button class="fvp-go" data-go="' + g.id + '" type="button">Play</button></p>';
+      h += '<h3>📜 Today\'s quests</h3>';
+      Q.forEach(function (q) {
+        var p = qprog(q), v = q.fmt === 'sec' ? fmtT(p.v) + ' / ' + fmtT(q.need) : p.v + ' / ' + q.need;
+        h += '<div class="fvp-q' + (p.done ? ' ok' : '') + '"><span class="ic">' + (p.done ? '✅' : q.ic) + '</span><span class="tx">' + esc(q.t) + '<small>' + v + ' · +' + q.xp + ' XP</small></span>' + (!p.done && q.game ? '<button class="fvp-go" data-go="' + q.game + '" type="button">Go</button>' : '') + '</div>';
+      });
+      h += '<h3>📒 Stamp book <small style="color:var(--muted);font-weight:600">' + nTried() + ' / ' + P.length + ' · ⭐ = 10+ minutes</small></h3><div class="fvp-stamps">';
+      P.forEach(function (x) { var t = S.tot[x.id] || 0; h += '<div class="fvp-st' + (t > 0 ? ' on' : '') + (t >= 600 ? ' star' : '') + '">' + (x.icon.charAt(0) === '<' ? x.icon : '<span style="font-size:22px">' + x.icon + '</span>') + esc(x.name) + '</div>'; });
+      h += '</div><h3>🏆 Trophies <small style="color:var(--muted);font-weight:600">' + Object.keys(S.tro).length + ' / ' + TROPHIES.length + '</small></h3><div class="fvp-tro">';
+      TROPHIES.forEach(function (T) { h += '<div class="fvp-t' + (S.tro[T[0]] ? ' on' : '') + '"><span class="ic">' + T[1] + '</span><span><b>' + T[2] + '</b><small>' + T[3] + '</small></span></div>'; });
+      h += '</div>';
+      s.innerHTML = h;
+      s.querySelector('#fvp-close').addEventListener('click', function () { m.remove(); });
+      Array.prototype.forEach.call(s.querySelectorAll('[data-go]'), function (b2) { b2.addEventListener('click', function () { var id = b2.getAttribute('data-go'); m.remove(); if (window.go) window.go(id); }); });
+    }
+    draw(); document.body.appendChild(m);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); check(); }); else { mount(); check(); }
+  window.fvFun = { S: function () { return S; }, quests: quests, check: check, sheet: sheet, addXp: addXp, gotd: gotd, streak: streak, trophies: TROPHIES, today: today, lvlOf: lvlOf };
+})();
+
+</script>
 </body>
 </html>
