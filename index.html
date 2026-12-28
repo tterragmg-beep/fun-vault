@@ -37228,6 +37228,35 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           ['b1c3', 'Take back with your knight. You’re just one pawn behind, and your pieces are super fast. Careful: in the main line a knight on c3 would block your b2 bishop, so only do this here.'],
           ['b8c6', 'Black develops.'],
           ['g1f3', 'Knight to f3, then castle. Your bishops love the open lines!']] }] },
+      { id: 'bdg', e: '🐕', n: 'Blackmar-Diemer Gambit', side: 'w', deadly: 1, d: 'Like the London, but WAY more aggressive! Give a pawn with e4 and f3 so your pieces rush at Black’s king.', plan: [['Pin Black’s knight with Bg5, then bring your bishop to d3. It aims right at Black’s king side.', 'c1g5 f1d3'], ['Queen to e2, then castle. Your pieces are ready to attack!', 'd1e2 e1g1'], ['Look for e5 and a knight jump to e5. Black is a pawn up, but has to be super careful!', '~d3h7']], line: [
+        ['d2d4', 'Pawn to d4.'],
+        ['d7d5', 'Black plays d5.'],
+        ['e2e4', 'Push e4! That’s the Blackmar-Diemer Gambit: you’re offering a pawn to open the center.'],
+        ['d5e4', 'Black takes the pawn.'],
+        ['b1c3', 'Knight to c3. It attacks the pawn on e4.'],
+        ['g8f6', 'Black protects the pawn with the knight.'],
+        ['f2f3', 'Push f3! This is the big idea: you give a second chance to take.'],
+        ['e4f3', 'Black takes again. Now Black is a pawn up.'],
+        ['g1f3', 'Take back with your knight. You gave a pawn, but ALL your pieces are out and the f-file is half open.'],
+        ['e7e6', 'Black plays e6, the Euwe Defense.'],
+        ['c1g5', 'Bishop to g5, pinning Black’s knight to the queen.'],
+        ['f8e7', 'Black develops the bishop.'],
+        ['f1d3', 'Bishop to d3, aiming at h7 and Black’s king.'],
+        ['b8d7', 'Black develops the knight.'],
+        ['d1e2', 'Queen to e2. Next you castle, and your pieces can attack the king. The game is about equal, and so much more fun for you!']],
+      alts: [
+        { at: 9, line: [
+          ['c8g4', 'Black pins your knight with Bg4. That’s the Teichmann Defense.'],
+          ['h2h3', 'Ask the bishop a question with h3.'],
+          ['g4f3', 'Black takes your knight.'],
+          ['d1f3', 'Take back with your queen. It’s aiming at f6 and the c6 square!'],
+          ['c7c6', 'Black plays c6 to hold the center.'],
+          ['c1e3', 'Bishop to e3. Next: Bd3, Rd1 and castle long. You have the bishop pair and a big lead in development!']] },
+        { at: 7, line: [
+          ['e7e6', 'Black says no thanks, and plays e6 to keep the pawn structure safe.'],
+          ['c1g5', 'Bishop to g5, pinning the knight.'],
+          ['f8e7', 'Black develops.'],
+          ['f3e4', 'Take the pawn back with fxe4! The game is equal now, and you have more space.']] }] },
       { id: 'morra', e: '🌪️', n: 'Smith-Morra Gambit', side: 'w', deadly: 1, d: 'The Sicilian’s nightmare: give a pawn for fast pieces and open lines.', plan: [['Queen to e2, so your rooks can come to the middle.', 'd1e2'], ['Bishop to f4. It aims at Black’s weak d6 pawn.', 'c1f4'], ['Rooks to d1 and c1: they aim at d6 and the open c-file. Look for knight jumps to d5 or b5!', 'f1d1 a1c1']], line: [
         ['e2e4', 'Pawn to e4.'],
         ['c7c5', 'Black plays the Sicilian Defense.'],
@@ -37794,6 +37823,31 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           ['d4c3', 'Take the c3 pawn! Now you’re two pawns ahead.'],
           ['b1c3', 'White takes back. You’re still a pawn ahead.'],
           ['d5d4', 'Push d4, kicking the knight! Your pawn grabs lots of space.']] }] },
+      { id: 'vsbdg', e: '🐕', n: 'Beat the Blackmar-Diemer Gambit', side: 'b', counter: 1, d: 'White gives a pawn to attack you fast. Take it, but trade off the dangerous bishop with Bg4 and keep your king safe!', plan: [['Pin the knight with Bg4, then take it. White’s attack gets much slower.', 'c8g4 g4f3'], ['Play c6 and e6 to build a solid wall in the middle.', 'c7c6 e7e6'], ['Knight to d7 and castle. You are a pawn up with a safe king!', 'b8d7 e8g8']], line: [
+        ['d2d4', 'White plays d4.'],
+        ['d7d5', 'Answer with d5.'],
+        ['e2e4', 'White pushes e4! That’s the Blackmar-Diemer Gambit 🐕'],
+        ['d5e4', 'Take the pawn.'],
+        ['b1c3', 'White attacks e4.'],
+        ['g8f6', 'Protect the pawn with your knight.'],
+        ['f2f3', 'White pushes f3, offering another chance to take.'],
+        ['e4f3', 'Take again. You are a pawn up!'],
+        ['g1f3', 'White takes back with the knight.'],
+        ['c8g4', 'Bishop to g4! It pins the knight. That’s the Teichmann Defense, a safe way to play.'],
+        ['h2h3', 'White asks your bishop a question.'],
+        ['g4f3', 'Take the knight! You trade off White’s dangerous piece.'],
+        ['d1f3', 'White takes back with the queen.'],
+        ['c7c6', 'Play c6. It guards d5 and makes a solid wall.'],
+        ['c1e3', 'White develops the bishop.'],
+        ['e7e6', 'Play e6. Now your bishop on f8 can come out, and your king is safe.'],
+        ['f1d3', 'White aims the bishop at your king side.'],
+        ['b8d7', 'Knight to d7. Next: castle! You’re a pawn up and everything is protected.']],
+      alts: [
+        { at: 14, line: [
+          ['g2g4', 'White tries the wild g4!'],
+          ['e7e6', 'Stay calm and play e6.'],
+          ['g4g5', 'White kicks your knight.'],
+          ['f6d5', 'Knight to d5! It trades off White’s knight, and White’s pawns on the king side are too far forward.']] }] },
       { id: 'vsmorra', e: '🌪️', n: 'Beat the Smith-Morra', side: 'b', counter: 1, d: 'White wants to give a pawn for fast pieces. Say “no thanks” with Nf6, and play an easy, solid game.', plan: [['Trade pawns on e5 (dxe5) when you can, so your pieces get more room.', 'd6e5'], ['Push e6, bishop to e7, and castle.', 'e7e6 f8e7 e8g8'], ['White’s d4 pawn may end up all alone. Attack it with your knights!', '']], line: [
         ['e2e4', 'White pushes e4.'],
         ['c7c5', 'Play c5: the Sicilian.'],
@@ -44153,7 +44207,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         '<button type="button" class="chs-lbtn chs-lpos" data-learn="pos" id="chs-posBtn"><span class="chs-lic">📍</span><b>Positions</b><small>What do I do now? ' + CHESS_POS.filter(function (L) { return (S.learn['pos:' + L.id] || 0) >= 2; }).length + ' of ' + CHESS_POS.length + ' learned</small></button>' +
         '<button type="button" class="chs-lbtn chs-ldream" data-learn="dream" id="chs-dreamBtn"><span class="chs-lic">🧙</span><b>Dream Opening</b><small>Describe what you want, and find openings that match</small></button>' +
         '<button type="button" class="chs-lbtn chs-lfind" data-learn="find" id="chs-findBtn"><span class="chs-lic">🔎</span><b>Find an Opening</b><small>Search all ' + CHESS_OPENINGS.length + ' openings by name</small></button>';
-      learn.addEventListener('click', function (e) { var b = e.target.closest('[data-learn]'); if (!b) return; var dk = b.getAttribute('data-learn'); if (dk === 'openhub') { menuPage = 'openings'; showMenu(); } else if (dk === 'pros') { showLessons('op'); var pd = document.getElementById('chs-prorec'); if (pd) pd.open = true; } else if (dk === 'threat') { window.fvThreat.hub({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (b.getAttribute('data-learn') === 'after') showAfterList(); else if (b.getAttribute('data-learn') === 'sug') suggestCard(); else if (b.getAttribute('data-learn') === 'find') findCard(); else if (b.getAttribute('data-learn') === 'pos') posList(); else if (b.getAttribute('data-learn') === 'tips') tipsCard(); else if (b.getAttribute('data-learn') === 'pz') pzHub(); else if (b.getAttribute('data-learn') === 'train') trainStart(); else if (b.getAttribute('data-learn') === 'ahead') aheadList(); else if (b.getAttribute('data-learn') === 'mem') memMenu(); else if (b.getAttribute('data-learn') === 'dream') dreamCard(); else showLessons(b.getAttribute('data-learn')); });
+      learn.addEventListener('click', function (e) { var b = e.target.closest('[data-learn]'); if (!b) return; var dk = b.getAttribute('data-learn'); if (dk === 'openhub') { menuPage = 'openings'; showMenu(); } else if (dk === 'pros') { showLessons('op'); var pd = document.getElementById('chs-prorec'); if (pd) pd.open = true; } else if (dk === 'workout') { window.fvWork.hub({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (dk === 'threat') { window.fvThreat.hub({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (b.getAttribute('data-learn') === 'after') showAfterList(); else if (b.getAttribute('data-learn') === 'sug') suggestCard(); else if (b.getAttribute('data-learn') === 'find') findCard(); else if (b.getAttribute('data-learn') === 'pos') posList(); else if (b.getAttribute('data-learn') === 'tips') tipsCard(); else if (b.getAttribute('data-learn') === 'pz') pzHub(); else if (b.getAttribute('data-learn') === 'train') trainStart(); else if (b.getAttribute('data-learn') === 'ahead') aheadList(); else if (b.getAttribute('data-learn') === 'mem') memMenu(); else if (b.getAttribute('data-learn') === 'dream') dreamCard(); else showLessons(b.getAttribute('data-learn')); });
       m.appendChild(learn);
       var prh = mk('div', 'chs-tier'); prh.innerHTML = '<h3>🎯 Practice</h3><small>Fix your mistakes 🦉</small>'; m.appendChild(prh);
       var tcw = window.fvCoach.t(), tlv = window.fvCoach.lv(), tcb = mk('button', 'chs-friend chs-teach'); tcb.type = 'button'; tcb.id = 'chs-teachBtn';
@@ -44235,6 +44289,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         learn.insertBefore(tile('openhub', 'chs-lopen', '📖', 'Openings', 'ALL opening stuff in one place: lessons, gambits, counters, pros… · ' + learnedText('op')), learn.querySelector('[data-learn="mate"]'));
         var th = window.fvThreat ? tile('threat', 'chs-lthreat', '🎯', 'Threat Hunter', 'Spot the threats (yours AND the enemy’s), then find the best move. Tons of levels!') : null;
         if (th) learn.insertBefore(th, learn.querySelector('[data-learn="train"]'));
+        var wk = window.fvWork ? tile('workout', 'chs-lwork', '🏋️', 'Pro Workouts', 'Training that coaches love: Woodpecker sets, Visualize, Candidate moves. Earns XP!') : null;
+        if (wk) learn.insertBefore(wk, learn.querySelector('[data-learn="train"]'));
       }
       window.scrollTo(0, 0);
     }
@@ -46248,14 +46304,21 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function streak() {
     var n = 0, d = new Date(); var k = today(d);
     if (!(S.days[k] && sumSec(S.days[k]) >= 20) && !(S.days[k] && Object.keys(S.days[k].open).length)) d.setDate(d.getDate() - 1);
-    for (;;) { var dd = S.days[today(d)]; if (dd && (sumSec(dd) >= 20 || Object.keys(dd.open).length)) { n++; d.setDate(d.getDate() - 1); } else break; if (n > 400) break; }
+    var freezeUsed = 0, since = 0;
+    for (;;) {
+      var dd = S.days[today(d)];
+      if (dd && (sumSec(dd) >= 20 || Object.keys(dd.open).length)) { n++; since++; d.setDate(d.getDate() - 1); }
+      else if (has(4) && n > 0 && since >= 1 && !freezeUsed) { var d2 = new Date(d); d2.setDate(d2.getDate() - 1); var p2 = S.days[today(d2)]; if (p2 && (sumSec(p2) >= 20 || Object.keys(p2.open).length)) { freezeUsed = 1; since = 0; d.setDate(d.getDate() - 1); } else break; }
+      else break;
+      if (n > 400) break;
+    }
     return n;
   }
   function gotd() { var L = playable(); if (!L.length) return null; return L[hash('gotd' + today()) % L.length]; }
 
   // ---------- quests (3 a day, the same all day) ----------
   function quests() {
-    var k = today(), R = rnd(hash('q' + k)), L = playable(), g = gotd(), Q = [];
+    var k = today(), R = rnd(hash('q' + k + ((S.swap && S.swap[k]) || 0))), L = playable(), g = gotd(), Q = [];
     Q.push({ id: 'open3', ic: '🧭', t: 'Open 3 different games', xp: 30, need: 3, val: function (d) { return Object.keys(d.open).length; } });
     if (g) Q.push({ id: 'gotd', ic: '⭐', t: 'Play ' + g.name + ' for 5 minutes', xp: 50, need: 300, val: function (d) { return d.sec[g.id] || 0; }, fmt: 'sec', game: g.id });
     var pool = [
@@ -46276,6 +46339,31 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function lvlOf(xp) { return Math.floor(Math.sqrt(xp / 40)) + 1; }
   function lvlStart(l) { return (l - 1) * (l - 1) * 40; }
   function title(l) { return TITLES[Math.min(TITLES.length - 1, Math.floor((l - 1) / 2))]; }
+
+  // ---------- ⭐ what each level GIVES you ----------
+  var PERKS = [
+    [2, '🎨', 'Mint color', 'Pick a new color for the whole Vault'],
+    [3, '🔄', 'Swap a quest', 'Don\'t like today\'s 3rd quest? Swap it, once a day'],
+    [4, '🧊', 'Streak Freeze', 'Your streak survives 1 missed day (once a week)'],
+    [5, '⚡', '+10% XP', 'Bonus XP for everything you earn'],
+    [6, '🌸', 'Pink & Sky colors', 'Two more colors for the Vault'],
+    [7, '💎', 'Big quest rewards', 'Quests give +25% more XP'],
+    [8, '🟣', 'Purple & Lava colors', 'Two more colors for the Vault'],
+    [9, '⚡⚡', '+25% XP', 'Even more bonus XP (replaces the +10%)'],
+    [10, '🌈', 'Rainbow color', 'A color that changes all by itself, plus a golden name!']
+  ];
+  var COLORS = [['gold', 'Gold', null, 1], ['mint', 'Mint', '#22c08a', 2], ['pink', 'Pink', '#f0568f', 6], ['sky', 'Sky', '#3aa0f0', 6], ['purple', 'Purple', '#8b5cf6', 8], ['lava', 'Lava', '#ff5a36', 8], ['rainbow', 'Rainbow', 'rainbow', 10]];
+  function myLvl() { return lvlOf(S.xp); }
+  function has(minLvl) { return myLvl() >= minLvl; }
+  function xpMult() { var l = myLvl(); return l >= 9 ? 1.25 : l >= 5 ? 1.1 : 1; }
+  var rbT = null;
+  function applyColor() {
+    var c = S.color || 'gold', root = document.documentElement, def = COLORS.filter(function (x) { return x[0] === c; })[0];
+    if (rbT) { clearInterval(rbT); rbT = null; }
+    if (!def || def[3] > myLvl() || c === 'gold') { root.style.removeProperty('--accent'); return; }
+    if (def[2] === 'rainbow') { var h = 0; rbT = setInterval(function () { if (document.visibilityState !== 'visible') return; h = (h + 4) % 360; root.style.setProperty('--accent', 'hsl(' + h + ',85%,55%)'); }, calm() ? 1e9 : 250); root.style.setProperty('--accent', 'hsl(0,85%,55%)'); return; }
+    root.style.setProperty('--accent', def[2]);
+  }
 
   // ---------- trophies ----------
   function nTried() { return Object.keys(S.tot).filter(function (k) { return !NOPLAY[k] && S.tot[k] > 0; }).length; }
@@ -46320,14 +46408,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
 
   // ---------- giving XP and checking progress ----------
-  function addXp(n) {
-    var before = lvlOf(S.xp); S.xp += n; var after = lvlOf(S.xp);
-    if (after > before) { toast('⬆️ <b>LEVEL ' + after + '!</b><br><small>You are now a ' + title(after) + '</small>', 1); }
+  function addXp(n, raw) {
+    var before = lvlOf(S.xp); n = raw ? n : Math.max(1, Math.round(n * xpMult())); S.xp += n; var after = lvlOf(S.xp);
+    if (after > before) { var pk = PERKS.filter(function (x) { return x[0] === after; })[0]; toast('⬆️ <b>LEVEL ' + after + '!</b><br><small>You are now a ' + title(after) + '</small>' + (pk ? '<br>' + pk[1] + ' <b>New perk: ' + pk[2] + '</b>' : ''), 1); applyColor(); }
   }
   function check() {
     quests().forEach(function (q) {
       var k = today() + ':' + q.id; if (S.done[k]) return;
-      if (qprog(q).done) { S.done[k] = 1; S.qn++; addXp(q.xp); toast('✅ <b>Quest done!</b> ' + q.ic + ' ' + esc(q.t) + '<br><small>+' + q.xp + ' XP</small>', 1); }
+      if (qprog(q).done) { S.done[k] = 1; S.qn++; var qx = Math.round(q.xp * (has(7) ? 1.25 : 1)); addXp(qx); toast('✅ <b>Quest done!</b> ' + q.ic + ' ' + esc(q.t) + '<br><small>+' + qx + ' XP</small>', 1); }
     });
     TROPHIES.forEach(function (T) { if (!S.tro[T[0]] && T[4]()) { S.tro[T[0]] = today(); toast('🏆 <b>Trophy: ' + T[2] + '!</b><br><small>' + T[3] + '</small>', 1); } });
     save(); paintHome();
@@ -46374,6 +46462,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     '.fvp-stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fvp-st{border:2px dashed var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:.7rem;font-weight:700;background:var(--panel);color:var(--muted);position:relative;min-height:74px}' +
     '.fvp-st svg{width:26px;height:26px;display:block;margin:0 auto 4px;opacity:.35}.fvp-st.on{border-style:solid;border-color:var(--accent);color:var(--fg)}.fvp-st.on svg{opacity:1}.fvp-st.star::after{content:"⭐";position:absolute;top:-6px;right:-4px;font-size:1rem}' +
     '.fvp-tro{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fvp-t{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);opacity:.45;filter:grayscale(1)}.fvp-t.on{opacity:1;filter:none;border-color:var(--accent)}.fvp-t .ic{font-size:1.5rem}.fvp-t b{display:block;font-size:.85rem}.fvp-t small{color:var(--muted);font-size:.7rem;line-height:1.2;display:block}' +
+    '.fvp-cols{display:flex;flex-wrap:wrap;gap:8px}.fvp-col{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}.fvp-col i{width:16px;height:16px;border-radius:50%;background:var(--cc)}.fvp-col.sel{border-color:var(--accent)}.fvp-col:disabled{opacity:.45;cursor:not-allowed}' +
     '.fvp-toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,30px);opacity:0;z-index:10000;background:var(--panel);color:var(--fg);border:2px solid var(--accent);border-radius:16px;padding:10px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:all .3s;max-width:90vw;pointer-events:none}.fvp-toast.in{opacity:1;transform:translate(-50%,0)}.fvp-toast.big{font-size:1.05rem}' +
     '.fvp-conf{position:fixed;inset:0;pointer-events:none;z-index:10001;overflow:hidden}.fvp-conf span{position:absolute;top:-30px;animation:fvpfall 2.2s ease-in forwards}@keyframes fvpfall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}';
   document.head.appendChild(css);
@@ -46407,6 +46496,12 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         var p = qprog(q), v = q.fmt === 'sec' ? fmtT(p.v) + ' / ' + fmtT(q.need) : p.v + ' / ' + q.need;
         h += '<div class="fvp-q' + (p.done ? ' ok' : '') + '"><span class="ic">' + (p.done ? '✅' : q.ic) + '</span><span class="tx">' + esc(q.t) + '<small>' + v + ' · +' + q.xp + ' XP</small></span>' + (!p.done && q.game ? '<button class="fvp-go" data-go="' + q.game + '" type="button">Go</button>' : '') + '</div>';
       });
+      if (has(3)) { var k0 = today(), used = S.swap && S.swap[k0]; var q3 = Q[2], q3done = q3 && qprog(q3).done; h += '<p style="margin:4px 0">' + (used ? '🔄 You already swapped a quest today.' : q3done ? '🔄 Quest 3 is done already!' : '<button class="fvp-go" id="fvp-swap" type="button">🔄 Swap quest 3</button>') + '</p>'; }
+      h += '<h3>🎁 What your level gives you</h3>';
+      PERKS.forEach(function (x) { var on = l >= x[0]; h += '<div class="fvp-q' + (on ? ' ok' : '') + '" style="' + (on ? '' : 'opacity:.55') + '"><span class="ic">' + (on ? x[1] : '🔒') + '</span><span class="tx">' + esc(x[2]) + '<small>' + esc(x[3]) + ' · level ' + x[0] + '</small></span></div>'; });
+      h += '<h3>🎨 Vault color</h3><div class="fvp-cols">';
+      COLORS.forEach(function (c) { var on = l >= c[3], sel = (S.color || 'gold') === c[0]; h += '<button type="button" class="fvp-col' + (sel ? ' sel' : '') + '" data-col="' + c[0] + '"' + (on ? '' : ' disabled') + ' style="--cc:' + (c[2] === 'rainbow' ? 'linear-gradient(90deg,#f33,#fa3,#3c6,#39f,#a3f)' : c[2] || 'var(--accent)') + '"><i></i>' + (on ? c[1] : '🔒 Lv ' + c[3]) + '</button>'; });
+      h += '</div>';
       h += '<h3>📒 Stamp book <small style="color:var(--muted);font-weight:600">' + nTried() + ' / ' + P.length + ' · ⭐ = 10+ minutes</small></h3><div class="fvp-stamps">';
       P.forEach(function (x) { var t = S.tot[x.id] || 0; h += '<div class="fvp-st' + (t > 0 ? ' on' : '') + (t >= 600 ? ' star' : '') + '">' + (x.icon.charAt(0) === '<' ? x.icon : '<span style="font-size:22px">' + x.icon + '</span>') + esc(x.name) + '</div>'; });
       h += '</div><h3>🏆 Trophies <small style="color:var(--muted);font-weight:600">' + Object.keys(S.tro).length + ' / ' + TROPHIES.length + '</small></h3><div class="fvp-tro">';
@@ -46414,13 +46509,272 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       h += '</div>';
       s.innerHTML = h;
       s.querySelector('#fvp-close').addEventListener('click', function () { m.remove(); });
+      var sw = s.querySelector('#fvp-swap'); if (sw) sw.addEventListener('click', function () { S.swap = S.swap || {}; S.swap[today()] = (S.swap[today()] || 0) + 1; save(); draw(); paintHome(); });
+      Array.prototype.forEach.call(s.querySelectorAll('[data-col]'), function (b3) { b3.addEventListener('click', function () { S.color = b3.getAttribute('data-col'); save(); applyColor(); draw(); }); });
       Array.prototype.forEach.call(s.querySelectorAll('[data-go]'), function (b2) { b2.addEventListener('click', function () { var id = b2.getAttribute('data-go'); m.remove(); if (window.go) window.go(id); }); });
     }
     draw(); document.body.appendChild(m);
   }
 
+  applyColor();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); check(); }); else { mount(); check(); }
-  window.fvFun = { S: function () { return S; }, quests: quests, check: check, sheet: sheet, addXp: addXp, gotd: gotd, streak: streak, trophies: TROPHIES, today: today, lvlOf: lvlOf };
+  window.fvFun = { perks: PERKS, colors: COLORS, has: has, xpMult: xpMult, applyColor: applyColor, S: function () { return S; }, quests: quests, check: check, sheet: sheet, addXp: addXp, gotd: gotd, streak: streak, trophies: TROPHIES, today: today, lvlOf: lvlOf };
+})();
+
+</script>
+<script>
+/* workouts.js: 🏋️ Pro Workouts — 🐦 Woodpecker sets, 👁️ Visualize (see it in your head), 🧠 Candidate moves */
+(function () {
+  'use strict';
+  var KEY = 'funvault-work-v1', ST = null;
+  function ld() { if (ST) return ST; try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { ST = {}; } ST.wp = ST.wp || {}; ST.vis = ST.vis || { best: 0, played: 0 }; ST.cand = ST.cand || { done: 0, found: 0 }; return ST; }
+  function sv() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function xp(n) { try { if (window.fvFun && window.fvFun.addXp) { window.fvFun.addXp(n); window.fvFun.check(); } } catch (e) {} }
+  function fenPcs(f) { return window.fvThreat.fenPcs(f); }
+  function sqi(n) { return (8 - +n.charAt(1)) * 8 + (n.charCodeAt(0) - 97); }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h >>> 0; }
+  function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function cname(c) { return c === 'w' ? 'White' : 'Black'; }
+
+  // ---------- puzzles sorted into 3 bands: easy / medium / hard ----------
+  var POOL = null;
+  function pool(H) {
+    if (POOL) return POOL;
+    var all = (H.puzzles() || []).filter(function (p) { return p && p.f && p.m && p.m.length >= 2 && p.m.length <= 7; });
+    all.sort(function (a, b) { return (a.r || 1000) - (b.r || 1000) || hash(a.f) - hash(b.f); });
+    var t = Math.floor(all.length / 3);
+    POOL = { easy: all.slice(0, t), medium: all.slice(t, 2 * t), hard: all.slice(2 * t) };
+    return POOL;
+  }
+  var BAND = [['easy', '🌱 Easy'], ['medium', '🔥 Medium'], ['hard', '💀 Hard']];
+
+  // ---------- the hub ----------
+  function wrap(H) { if (H._w) return H; var o = Object.create(H); o.mk = function (tag, cls, html) { var e = H.mk(tag, cls); if (html != null) e.innerHTML = html; return e; }; o._w = 1; return o; }
+  function hub(H) {
+    H = wrap(H); var S = ld();
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      var t = H.mk('p', 'fvx-trn', '🏋️ Pro Workouts'); c.appendChild(t);
+      c.appendChild(H.mk('p', 'chs-sub', 'Training the way coaches and grandmasters recommend. Every workout gives you ⭐ Fun Pass XP!'));
+      var cards = [
+        ['wp-go', '🐦', 'Woodpecker Sets', 'Solve the SAME 10 puzzles again and again, faster each time. The Woodpecker Method (a famous training book) says the patterns get stuck in your brain.', function () { woodHub(H); }, Object.keys(S.wp).reduce(function (a, k) { return a + (S.wp[k].cycles || 0); }, 0) + ' rounds done'],
+        ['vi-go', '👁️', 'Visualize', 'See the moves IN YOUR HEAD. Study the board, then it disappears! Strong coaches say: “before you can think, you need to learn to see.”', function () { visHub(H); }, 'best level ' + (S.vis.best || 0)],
+        ['ca-go', '🧠', 'Candidate Moves', 'Before you move, list 2 or 3 good ideas. Look for checks, captures and threats first! Is the best move in your list?', function () { candStart(H); }, S.cand.found + ' of ' + S.cand.done + ' found']
+      ];
+      cards.forEach(function (x) {
+        var b = H.mk('button', 'chs-lbtn', '<span class="chs-lic">' + x[1] + '</span> <b>' + x[2] + '</b><small style="display:block;margin-top:3px">' + x[3] + '</small><small style="display:block;margin-top:3px;color:var(--accent);font-weight:800">' + x[5] + '</small>'); b.type = 'button'; b.id = x[0]; b.style.cssText = 'display:block;width:100%;margin:8px 0;text-align:left'; b.addEventListener('click', x[4]); c.appendChild(b);
+      });
+      var cl = H.mk('button', 'btn ghost', 'Close'); cl.type = 'button'; cl.id = 'wk-close'; cl.addEventListener('click', H.closeCard); c.appendChild(cl);
+    });
+  }
+
+  // ---------- one puzzle on a board (shared by Woodpecker) ----------
+  function puzzleRun(H, p, bw, out, done) {
+    var G = H.newEngine(); G.load(p.f); G.move(p.m[0]);
+    var me = G.turn(), idx = 1, mist = 0, sel = null, finished = false, last = null, hintOn = false;
+    function draw(extra) { extra = extra || {}; bw.innerHTML = H.miniBoard(G.pieces(), extra.arrows || [], me, last, { coords: true, marks: extra.marks || {} }); }
+    function legal() { return G.moves(); }
+    function accept(u) {
+      var want = p.m[idx]; if (u === want) return true;
+      var a = G.fen(); var m = G.move(u); if (!m) return false; var mate = G.status() === 'checkmate'; G.load(a); if (!mate) return false;
+      G.move(want); var wm = G.status() === 'checkmate'; G.load(a); return wm;
+    }
+    function step() {
+      if (idx >= p.m.length) { finished = true; draw({}); done(mist); return; }
+      draw({}); out.innerHTML = '<small>' + cname(me) + ' to move. Tap a piece, then where it goes.</small>';
+    }
+    function play(u) {
+      var m = G.move(u); last = [u.slice(0, 2), u.slice(2, 4)]; idx++;
+      if (G.status() === 'checkmate') idx = p.m.length;
+      if (idx < p.m.length) { var r = p.m[idx]; G.move(r); last = [r.slice(0, 2), r.slice(2, 4)]; idx++; }
+      step();
+    }
+    bw.addEventListener('click', function (e) {
+      if (finished) return; var s = e.target.closest('.chs-sq'); if (!s) return; var n = s.getAttribute('data-sq'), pc = G.pieces()[sqi(n)];
+      if (sel) {
+        var hit = legal().filter(function (x) { return x.from === sel && x.to === n; });
+        if (hit.length) {
+          var mv = hit.filter(function (x) { return !x.promo || /q/i.test(x.promo); })[0] || hit[0], u = mv.uci; sel = null;
+          if (accept(u)) { out.innerHTML = ''; play(u); return; }
+          mist++; var mk = {}; mk[u.slice(0, 2)] = 'bad'; mk[u.slice(2, 4)] = 'bad';
+          if (mist >= 3) { var w = p.m[idx]; draw({ arrows: [w], marks: (function () { var o = {}; o[w.slice(2, 4)] = 'ok'; return o; })() }); out.innerHTML = '<b>💡 It was this one.</b><small>You must find it yourself next round!</small>'; setTimeout(function () { play(w); }, 1300); return; }
+          draw({ marks: mk }); out.innerHTML = '<b>❌ Not that one.</b><small>' + (mist >= 2 ? 'Hint: look at the yellow piece.' : 'Try again!') + '</small>';
+          if (mist >= 2) { var w2 = p.m[idx], mk2 = {}; mk2[w2.slice(0, 2)] = 'gs'; draw({ marks: mk2 }); }
+          return;
+        }
+      }
+      if (pc && pc.charAt(0) === me) { sel = n; var mk3 = {}; mk3[n] = 'gs'; legal().forEach(function (x) { if (x.from === n) mk3[x.to] = 'gs'; }); draw({ marks: mk3 }); } else { sel = null; draw({}); }
+    });
+    window.fvWork.want = function () { return finished ? null : p.m[idx]; };
+    step();
+    return { mist: function () { return mist; } };
+  }
+
+  // ---------- 🐦 Woodpecker ----------
+  function woodHub(H) {
+    var S = ld(), P = pool(H), band = (S.wpBand || 'easy');
+    H.openCard(function (c) {
+      c.classList.add('chs-wide');
+      c.appendChild(H.mk('p', 'fvx-trn', '🐦 Woodpecker Sets'));
+      c.appendChild(H.mk('p', 'chs-sub', 'A set is 10 puzzles. Solve them all, then do the SAME set again and try to beat your time! Do each set about 3 times.'));
+      var row = H.mk('div', 'th-row'); BAND.forEach(function (b) { var x = H.mk('button', 'th-w' + (b[0] === band ? ' on' : ''), b[1]); x.type = 'button'; x.style.minWidth = '90px'; x.setAttribute('data-band', b[0]); x.addEventListener('click', function () { S.wpBand = b[0]; sv(); woodHub(H); }); row.appendChild(x); }); c.appendChild(row);
+      var n = Math.min(12, Math.floor(P[band].length / 10));
+      for (var k = 0; k < n; k++) (function (k) {
+        var key = band + '-' + (k + 1), d = S.wp[key] || {};
+        var b = H.mk('button', 'chs-lbtn', '<b>Set ' + (k + 1) + '</b> <small>' + (d.cycles ? d.cycles + ' round' + (d.cycles > 1 ? 's' : '') + ' · best ' + fmt(d.best) + (d.cycles >= 3 ? ' · ✅ mastered' : '') : 'not started') + '</small>'); b.type = 'button'; b.setAttribute('data-set', key); b.style.cssText = 'display:block;width:100%;margin:6px 0;text-align:left';
+        b.addEventListener('click', function () { woodRun(H, band, k, 0); }); c.appendChild(b);
+      })(k);
+      var back = H.mk('button', 'chs-link', '← Workouts'); back.type = 'button'; back.id = 'wk-back'; back.addEventListener('click', function () { hub(H); }); c.appendChild(back);
+    });
+  }
+  function woodRun(H, band, k, round) {
+    var S = ld(), P = pool(H)[band].slice(k * 10, k * 10 + 10), key = band + '-' + (k + 1), i = 0, t0 = Date.now(), mist = 0, tm = null;
+    function stop() { if (tm) { clearInterval(tm); tm = null; } }
+    function one() {
+      H.openCard(function (c) {
+        c.classList.add('chs-wide'); stop();
+        var title = H.mk('p', 'fvx-trn', '🐦 ' + key.replace('-', ' set ') + ' · puzzle ' + (i + 1) + ' of 10'); c.appendChild(title);
+        var timer = H.mk('p', 'chs-sub', '⏱️ <b id="wp-time">' + fmt((Date.now() - t0) / 1000) + '</b>'); c.appendChild(timer);
+        tm = setInterval(function () { var e = document.getElementById('wp-time'); if (!e) { stop(); return; } e.textContent = fmt((Date.now() - t0) / 1000); }, 500);
+        var bw = H.mk('div', 'th-bw'); bw.id = 'wp-board'; c.appendChild(bw); var out = H.mk('div', 'th-out'); out.id = 'wp-out'; c.appendChild(out);
+        var q = P[i]; var run = puzzleRun(H, q, bw, out, function (m) {
+          mist += m; i++;
+          if (i >= P.length) { stop(); finish(); return; }
+          out.innerHTML = '<b>✅ ' + (m ? 'Got it!' : 'Perfect!') + '</b>'; setTimeout(one, 650);
+        });
+        var q2 = H.mk('button', 'chs-link', '✕ Stop'); q2.type = 'button'; q2.id = 'wp-stop'; q2.addEventListener('click', function () { stop(); woodHub(H); }); c.appendChild(q2);
+      });
+    }
+    function finish() {
+      var secs = (Date.now() - t0) / 1000, d = S.wp[key] = S.wp[key] || { cycles: 0, best: 1e9 }, beat = secs < d.best, prev = d.best;
+      d.cycles++; if (beat) d.best = secs; sv();
+      var gain = 15 + (beat && prev < 1e9 ? 10 : 0) + (mist === 0 ? 10 : 0); xp(gain);
+      H.openCard(function (c) {
+        c.classList.add('chs-wide'); c.appendChild(H.mk('p', 'fvx-trn', '🐦 Set finished!'));
+        c.appendChild(H.mk('p', 'th-stars', beat && prev < 1e9 ? '🏆 NEW BEST!' : '✅ Done!'));
+        c.appendChild(H.mk('div', 'th-out', '<b>⏱️ ' + fmt(secs) + '</b><small>Mistakes: ' + mist + (prev < 1e9 ? ' · Your best before: ' + fmt(prev) : '') + '</small><small>' + (d.cycles >= 3 ? '🎉 You did this set 3 times: mastered!' : 'Do it again right away. The second time is MUCH faster!') + '</small><small>⭐ +' + gain + ' XP</small>'));
+        var row = H.mk('div', 'th-row'); c.appendChild(row);
+        var a = H.mk('button', 'btn', '🔁 Again!'); a.type = 'button'; a.id = 'wp-again'; a.addEventListener('click', function () { woodRun(H, band, k, round + 1); }); row.appendChild(a);
+        var b2 = H.mk('button', 'btn ghost', 'All sets'); b2.type = 'button'; b2.id = 'wp-sets'; b2.addEventListener('click', function () { woodHub(H); }); row.appendChild(b2);
+      });
+    }
+    one();
+  }
+
+  // ---------- 👁️ Visualize ----------
+  function visHub(H) {
+    var S = ld();
+    H.openCard(function (c) {
+      c.appendChild(H.mk('p', 'fvx-trn', '👁️ Visualize'));
+      c.appendChild(H.mk('p', 'chs-sub', 'You see a position and some moves. Then the pieces VANISH, and you answer questions about the board from memory. 5 questions per level. Get 4 right to go up! Higher levels have more moves.'));
+      var lv = Math.min(8, (S.vis.best || 0) + 1);
+      var go = H.mk('button', 'btn', '▶ Play level ' + lv); go.type = 'button'; go.id = 'vi-play'; go.addEventListener('click', function () { visLevel(H, lv); }); c.appendChild(go);
+      var row = H.mk('div', 'th-row'); for (var l = 1; l <= 8; l++) (function (l) { var b = H.mk('button', 'th-w' + (l <= (S.vis.best || 0) + 1 ? '' : ' lock'), l <= (S.vis.best || 0) + 1 ? String(l) : '🔒'); b.type = 'button'; b.setAttribute('data-vl', l); if (l <= (S.vis.best || 0) + 1) b.addEventListener('click', function () { visLevel(H, l); }); row.appendChild(b); })(l); c.appendChild(row);
+      var back = H.mk('button', 'chs-link', '← Workouts'); back.type = 'button'; back.id = 'wk-back'; back.addEventListener('click', function () { hub(H); }); c.appendChild(back);
+    });
+  }
+  function visLine(H, lvl, r) {
+    var plies = Math.min(8, lvl + 1), P = pool(H)[lvl <= 3 ? 'easy' : lvl <= 6 ? 'medium' : 'hard'], tries = 0;
+    while (tries++ < 40) {
+      var p = P[Math.floor(r() * P.length)], G = H.newEngine(); G.load(p.f); G.move(p.m[0]);
+      var moves = [], sans = [], ok = true;
+      for (var i = 1; i < p.m.length && moves.length < plies; i++) { var m = G.move(p.m[i]); if (!m) { ok = false; break; } moves.push(p.m[i]); sans.push(m.san); }
+      while (ok && moves.length < plies) { var th = G.think({ depth: 2, time: 80 }), u = th && (th.uci || th.move); if (!u) break; var m2 = G.move(u); if (!m2) break; moves.push(u); sans.push(m2.san); }
+      if (moves.length < plies) continue;
+      G.load(p.f); G.move(p.m[0]); var start = G.fen(), first = G.turn();
+      return { fen: start, moves: moves, sans: sans, first: first };
+    }
+    return null;
+  }
+  function visLevel(H, lvl) {
+    var S = ld(), r = rng(Date.now() ^ (lvl * 7919)), score = 0, q = 0, N = 5;
+    function round() {
+      var L = visLine(H, lvl, r); if (!L) { H.closeCard(); return; }
+      var G = H.newEngine(); G.load(L.fen); var startPcs = G.pieces();
+      var num = L.first === 'w' ? 1 : 1, txt = '', ply = 0;
+      L.sans.forEach(function (s, i) { var white = (L.first === 'w') === (i % 2 === 0); if (white) txt += (Math.floor((i + (L.first === 'w' ? 0 : 1)) / 2) + 1) + '. '; else if (i === 0) txt += '1... '; txt += s + ' '; });
+      H.openCard(function (c) {
+        c.classList.add('chs-wide'); c.appendChild(H.mk('p', 'fvx-trn', '👁️ Level ' + lvl + ' · question ' + (q + 1) + ' of ' + N));
+        c.appendChild(H.mk('p', 'chs-q th-q', 'Study the board, and imagine these moves:<br><b style="font-size:1.1em">' + esc(txt.trim()) + '</b>'));
+        var bw = H.mk('div', 'th-bw'); bw.id = 'vi-board'; bw.innerHTML = H.miniBoard(startPcs, [], L.first, null, { coords: true }); c.appendChild(bw);
+        var out = H.mk('div', 'th-out'); out.id = 'vi-out'; c.appendChild(out);
+        var row = H.mk('div', 'th-row'); c.appendChild(row);
+        var hide = H.mk('button', 'btn', '🙈 I\'m ready. Hide the pieces!'); hide.type = 'button'; hide.id = 'vi-hide'; row.appendChild(hide);
+        hide.addEventListener('click', function () { ask(c, bw, out, row, L, G); });
+      });
+    }
+    function ask(c, bw, out, row, L, G) {
+      L.moves.forEach(function (u) { G.move(u); });
+      var fin = G.pieces(), inChk = G.inCheck ? G.inCheck() : false, cnt = fin.filter(Boolean).length, type = Math.floor(r() * 3);
+      bw.innerHTML = H.miniBoard(new Array(64).fill(''), [], L.first, null, { coords: true }); row.innerHTML = '';
+      function answer(good, msg) { if (good) score++; q++; out.innerHTML = '<b>' + (good ? '✅ Yes!' : '❌ Not quite') + '</b><small>' + msg + '</small>'; row.innerHTML = ''; var nx = H.mk('button', 'btn', q >= N ? 'See my score' : 'Next ▶'); nx.type = 'button'; nx.id = 'vi-next'; nx.addEventListener('click', function () { if (q >= N) end(); else round(); }); row.appendChild(nx); xp(good ? 2 : 0); }
+      function reveal(marks) { bw.innerHTML = H.miniBoard(fin, [], L.first, [L.moves[L.moves.length - 1].slice(0, 2), L.moves[L.moves.length - 1].slice(2, 4)], { coords: true, marks: marks || {} }); }
+      // choose the question
+      var uniq = []; ['Q', 'K', 'R'].forEach(function (t) { ['w', 'b'].forEach(function (col) { var at = []; fin.forEach(function (p, i) { if (p === col + t) at.push(i); }); if (at.length === 1) uniq.push([col, t, at[0]]); }); });
+      var NMs = { Q: 'queen', K: 'king', R: 'rook' };
+      if (type === 0 && uniq.length) {
+        var u = uniq[Math.floor(r() * uniq.length)], sqn = String.fromCharCode(97 + (u[2] % 8)) + (8 - Math.floor(u[2] / 8));
+        out.innerHTML = '<b>Tap the square where the ' + cname(u[0]).toUpperCase() + ' ' + NMs[u[1]].toUpperCase() + ' is now.</b>';
+        bw.onclick = function (e) { var s = e.target.closest('.chs-sq'); if (!s) return; bw.onclick = null; var n = s.getAttribute('data-sq'), good = n === sqn; var m = {}; m[sqn] = 'ok'; if (!good) m[n] = 'bad'; reveal(m); answer(good, 'The ' + NMs[u[1]] + ' is on <b>' + sqn + '</b>.'); };
+      } else if (type === 1) {
+        var opts = [cnt]; while (opts.length < 4) { var o = cnt + Math.floor(r() * 7) - 3; if (o > 2 && opts.indexOf(o) < 0) opts.push(o); } opts.sort(function (a, b) { return a - b; });
+        out.innerHTML = '<b>How many pieces are on the board now? (both colors, pawns too)</b>';
+        opts.forEach(function (o) { var b = H.mk('button', 'btn ghost', String(o)); b.type = 'button'; b.setAttribute('data-opt', o); b.addEventListener('click', function () { reveal(); answer(o === cnt, 'There are <b>' + cnt + '</b> pieces.'); }); row.appendChild(b); });
+      } else {
+        out.innerHTML = '<b>Is a king in check now?</b>';
+        [['Yes', true], ['No', false]].forEach(function (x) { var b = H.mk('button', 'btn ghost', x[0]); b.type = 'button'; b.setAttribute('data-opt', x[0]); b.addEventListener('click', function () { reveal(); answer(x[1] === inChk, inChk ? 'Yes, a king is in check!' : 'No, nobody is in check.'); }); row.appendChild(b); });
+      }
+    }
+    function end() {
+      var up = score >= 4, S2 = ld(); S2.vis.played++; if (up && lvl > (S2.vis.best || 0)) S2.vis.best = lvl; sv(); xp(up ? 12 : 4);
+      H.openCard(function (c) {
+        c.appendChild(H.mk('p', 'fvx-trn', '👁️ Level ' + lvl + ' done')); c.appendChild(H.mk('p', 'th-stars', up ? '🎉 ' + score + ' / ' + N + ': LEVEL UP!' : score + ' / ' + N + ' — so close!'));
+        c.appendChild(H.mk('div', 'th-out', '<small>' + (up ? 'Your board-in-your-head is getting stronger!' : 'Get 4 right to move up. Try again!') + '</small>'));
+        var row = H.mk('div', 'th-row'); c.appendChild(row);
+        var a = H.mk('button', 'btn', up && lvl < 8 ? 'Level ' + (lvl + 1) + ' ▶' : '🔁 Again'); a.type = 'button'; a.id = 'vi-again'; a.addEventListener('click', function () { visLevel(H, up && lvl < 8 ? lvl + 1 : lvl); }); row.appendChild(a);
+        var b = H.mk('button', 'btn ghost', 'Levels'); b.type = 'button'; b.id = 'vi-levels'; b.addEventListener('click', function () { visHub(H); }); row.appendChild(b);
+      });
+    }
+    round();
+  }
+
+  // ---------- 🧠 Candidate moves ----------
+  function candStart(H) {
+    var S = ld(), r = rng(Date.now()), done = 0, found = 0, N = 6, P = pool(H).medium.concat(pool(H).easy);
+    function one() {
+      var p = P[Math.floor(r() * P.length)], G = H.newEngine(); G.load(p.f); G.move(p.m[0]); var me = G.turn(), best = p.m[1], list = [], sel = null;
+      H.openCard(function (c) {
+        c.classList.add('chs-wide'); c.appendChild(H.mk('p', 'fvx-trn', '🧠 Candidate moves · ' + (done + 1) + ' of ' + N));
+        c.appendChild(H.mk('p', 'chs-q th-q', cname(me) + ' to move. Pick <b>up to 3 ideas</b> (tap a piece, then where it goes). Look for ✅ checks, ⚔️ captures and 🎯 threats first! Then press <b>Done</b>.'));
+        var bw = H.mk('div', 'th-bw'); bw.id = 'ca-board'; c.appendChild(bw); var out = H.mk('div', 'th-out'); out.id = 'ca-out'; c.appendChild(out); var row = H.mk('div', 'th-row'); c.appendChild(row);
+        function draw(extra) { extra = extra || {}; bw.innerHTML = H.miniBoard(G.pieces(), list.map(function (u) { return '~' + u; }).concat(extra.arrows || []), me, null, { coords: true, marks: extra.marks || {} }); }
+        draw(); var fin = false;
+        bw.addEventListener('click', function (e) {
+          if (fin) return; var s = e.target.closest('.chs-sq'); if (!s) return; var n = s.getAttribute('data-sq'), pc = G.pieces()[sqi(n)];
+          if (sel) { var hit = G.moves().filter(function (x) { return x.from === sel && x.to === n; }); if (hit.length) { var mv = hit.filter(function (x) { return !x.promo || /q/i.test(x.promo); })[0] || hit[0]; sel = null; if (list.indexOf(mv.uci) < 0 && list.length < 3) list.push(mv.uci); out.innerHTML = '<small>Ideas: ' + list.length + ' / 3</small>'; draw(); return; } }
+          if (pc && pc.charAt(0) === me) { sel = n; var m = {}; m[n] = 'gs'; G.moves().forEach(function (x) { if (x.from === n) m[x.to] = 'gs'; }); draw({ marks: m }); } else { sel = null; draw(); }
+        });
+        var dn = H.mk('button', 'btn', '✅ Done'); dn.type = 'button'; dn.id = 'ca-done'; row.appendChild(dn);
+        var clr = H.mk('button', 'btn ghost', '↩️ Clear'); clr.type = 'button'; clr.id = 'ca-clear'; clr.addEventListener('click', function () { if (!fin) { list = []; sel = null; out.innerHTML = ''; draw(); } }); row.appendChild(clr);
+        dn.addEventListener('click', function () {
+          if (fin) return; if (!list.length) { out.innerHTML = '<b>Pick at least 1 idea first!</b>'; return; } fin = true;
+          var good = list.indexOf(best) >= 0; if (!good) { var a = G.fen(); list.forEach(function (u) { if (good) return; G.load(a); var m = G.move(u); if (m && G.status() === 'checkmate') { G.load(a); G.move(best); if (G.status() === 'checkmate') good = true; } }); G.load(a); }
+          done++; if (good) found++; S.cand.done++; if (good) S.cand.found++; sv(); xp(good ? 4 : 1);
+          var G2 = H.newEngine(); G2.load(p.f); G2.move(p.m[0]); var bs = G2.move(best); bs = bs ? bs.san : best;
+          var mk = {}; mk[best.slice(2, 4)] = 'ok'; draw({ arrows: [best], marks: mk });
+          out.innerHTML = '<b>' + (good ? '✅ Your list had the best move: ' + esc(bs) + '!' : '💡 The best move was ' + esc(bs) + '.') + '</b>' + (p.x && p.x.h ? '<small>' + esc(p.x.h) + '</small>' : '') + '<small>' + (good ? 'Great thinking!' : 'Next time look for checks, captures and threats.') + '</small>';
+          row.innerHTML = ''; var nx = H.mk('button', 'btn', done >= N ? 'See my score' : 'Next ▶'); nx.type = 'button'; nx.id = 'ca-next'; nx.addEventListener('click', function () { if (done >= N) end(); else one(); }); row.appendChild(nx);
+        });
+        var x = H.mk('button', 'chs-link', '✕ Stop'); x.type = 'button'; x.id = 'ca-stop'; x.addEventListener('click', function () { hub(H); }); c.appendChild(x);
+      });
+    }
+    function end() { xp(found >= 4 ? 10 : 3); H.openCard(function (c) { c.appendChild(H.mk('p', 'fvx-trn', '🧠 Done!')); c.appendChild(H.mk('p', 'th-stars', found + ' / ' + N + ' best moves in your lists')); var row = H.mk('div', 'th-row'); c.appendChild(row); var a = H.mk('button', 'btn', '🔁 Again'); a.type = 'button'; a.id = 'ca-again'; a.addEventListener('click', function () { candStart(H); }); row.appendChild(a); var b = H.mk('button', 'btn ghost', 'Workouts'); b.type = 'button'; b.id = 'ca-back'; b.addEventListener('click', function () { hub(H); }); row.appendChild(b); }); }
+    one();
+  }
+
+  window.fvWork = { hub: hub, pool: pool, want: function () { return null; } };
 })();
 
 </script>
