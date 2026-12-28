@@ -40148,6 +40148,24 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       if (nxt) { var nb = mk('button', 'btn chs-pnext', '🎯 Pros say: learn ' + nxt.L.e + ' ' + nxt.L.n + ' next!'); nb.type = 'button'; nb.id = 'chs-proNext'; nb.addEventListener('click', function () { startLesson('op', nxt.L.id); }); m.appendChild(nb); }
       if (!document.getElementById('chs-prorec-css')) { var st = document.createElement('style'); st.id = 'chs-prorec-css'; st.textContent = '.chs-prorec{margin:0 0 12px}.chs-prorec summary{cursor:pointer;font-weight:700;font-family:var(--font-display);font-size:1.05rem}.chs-prh{margin:14px 2px 8px;font-size:.95rem}.chs-pnext{width:100%;margin:0 0 12px}'; document.head.appendChild(st); }
     }
+    // 🎃 holidays: Halloween -> Halloween Gambit, Christmas -> gift gambits ... (fun.js knows the dates)
+    function holEv() { return window.fvFun && window.fvFun.season ? window.fvFun.season() : null; }
+    function holPick(id) { var e = window.fvFun && window.fvFun.pick ? window.fvFun.pick(id) : null; return e ? '<i class="chs-hol">' + e.ic + ' ' + esc(e.n) + ' pick!</i>' : ''; }
+    function holFirst(a) { var h = a.filter(function (L) { return window.fvFun && window.fvFun.pick && window.fvFun.pick(L.id); }); return h.concat(a.filter(function (L) { return h.indexOf(L) < 0; })); }
+    function holBanner(m) {
+      var e = holEv(); if (!e || !e.ops) return;
+      var bar = mk('div', 'chs-holbar'); bar.id = 'chs-holbar';
+      bar.innerHTML = '<div><b>' + e.ic + ' ' + esc(e.n) + ' picks!</b> <span style="color:var(--muted);font-size:.85rem">' + e.xpEff + 'x XP now</span></div><div style="font-size:.85rem;color:var(--muted);margin:2px 0 4px">' + esc(e.tip) + '</div>';
+      e.ops.forEach(function (id) {
+        ['op', 'dead', 'counter'].forEach(function (k) {
+          var L = lessonList(k).filter(function (x) { return x.id === id; })[0]; if (!L || bar.querySelector('[data-hol="' + id + '"]')) return;
+          var b = mk('button', '', L.e + ' ' + esc(L.n)); b.type = 'button'; b.setAttribute('data-hol', id);
+          b.addEventListener('click', function () { var lv = S.learn[keyOf(k) + ':' + L.id] || 0; if (lv) lessonChoice(keyOf(k), L); else startLesson(keyOf(k), L.id); });
+          bar.appendChild(b);
+        });
+      });
+      m.appendChild(bar);
+    }
     function showLessons(view) {
       var kind = keyOf(view);
       cancelThinking(); clearTimeout(lessonTm); dropGhost(); down = null; closeCard();
@@ -40163,7 +40181,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       m.appendChild(head);
       if (view === 'op') proPanel(m);
       var list = mk('div', 'chs-lessons'), grp = view === 'op' ? '' : null;
-      (view === 'op' ? lessonList(view).filter(function (L) { return L.sys; }).concat(lessonList(view).filter(function (L) { return !L.sys; })) : lessonList(view)).forEach(function (L) {
+      (view === 'op' ? holFirst(lessonList(view).filter(function (L) { return L.sys; })).concat(holFirst(lessonList(view).filter(function (L) { return !L.sys; }))) : holFirst(lessonList(view))).forEach(function (L) {
         if (grp !== null && grp !== (L.sys ? 's' : 'o')) {   // 📖 Openings: 🔁 the ones you can play in almost every game come first
           grp = L.sys ? 's' : 'o';
           if (list.children.length) m.appendChild(list), list = mk('div', 'chs-lessons');
@@ -40175,7 +40193,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         }
         var lv = S.learn[kind + ':' + L.id] || 0, b = mk('button', 'chs-lesson' + (lv >= 2 ? ' done' : lv ? ' half' : '')); b.type = 'button'; b.setAttribute('data-lesson', L.id);
         var sub = kind === 'op' ? (L.side === 'w' ? '⚪ You play White' : '⚫ You play Black') + (L.any ? ' · 🔀 Any order' : '') + (L.sys && kind === 'op' ? ' · 🔁 Every game' : '') + (L.mate ? ' · 💀 Ends in checkmate' : '') + (L.pro ? ' · 🏆 Pro favorite' : '') + (L.alts ? ' · 😮 ' + L.alts.length + (L.alts.length === 1 ? ' surprise' : ' surprises') + (lv && !S.seen['op:' + L.id] ? ' to play' : '') : '') : L.parts[0].drill ? '🤖 Practice vs the computer' : '🎯 Checkmate in ' + L.parts[0].n + (L.parts.length > 1 ? ' · ' + L.parts.length + ' puzzles' : '');
-        b.innerHTML = '<span class="chs-le">' + L.e + '</span><span class="chs-lt"><b>' + L.n + '</b><small>' + L.d + '</small><i>' + sub + '</i>' + (lv === 1 ? '<i class="chs-ltodo">🧪 Test left!</i>' : '') + '</span>' +
+        b.innerHTML = '<span class="chs-le">' + L.e + '</span><span class="chs-lt"><b>' + L.n + '</b><small>' + L.d + '</small>' + holPick(L.id) + '<i>' + sub + '</i>' + (lv === 1 ? '<i class="chs-ltodo">🧪 Test left!</i>' : '') + '</span>' +
           (lv >= 2 ? '<span class="chs-ldone" title="Learned!">⭐</span>' : lv ? '<span class="chs-ldone" title="Test left">🧪</span>' : '');
         b.addEventListener('click', function () { if (lv) lessonChoice(kind, L); else startLesson(kind, L.id); });
         list.appendChild(b);
@@ -44280,13 +44298,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         var obk = mk('button', 'chs-link', '← Back to chess'); obk.type = 'button'; obk.id = 'chs-openBack'; obk.addEventListener('click', function () { menuPage = 'main'; showMenu(); }); m.appendChild(obk);
         var oh = mk('div', 'panel chs-head'); oh.innerHTML = '<div class="chs-big">📖</div><h2>Openings</h2><p class="chs-sub">Everything about openings is in this one place · ' + learnedText('op') + '</p>'; m.appendChild(oh);
         revBanner(m);
+        holBanner(m);
         m.appendChild(learn);
         var sh = mk('div', 'chs-tier'); sh.innerHTML = '<h3>🧭 More opening help</h3><small>Scout the bots, trade well, and know what to do next</small>'; m.appendChild(sh);
         keep.forEach(function (e) { m.appendChild(e); });
       } else {
         MOVED.forEach(function (id) { var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); });
         OPK.forEach(function (k) { var t = learn.querySelector('[data-learn="' + k + '"]'); if (t) learn.removeChild(t); });
-        learn.insertBefore(tile('openhub', 'chs-lopen', '📖', 'Openings', 'ALL opening stuff in one place: lessons, gambits, counters, pros… · ' + learnedText('op')), learn.querySelector('[data-learn="mate"]'));
+        learn.insertBefore(tile('openhub', 'chs-lopen', '📖', 'Openings', 'ALL opening stuff in one place: lessons, gambits, counters, pros… · ' + learnedText('op') + (holEv() && holEv().ops ? ' · ' + holEv().ic + ' ' + holEv().n + ' picks!' : '')), learn.querySelector('[data-learn="mate"]'));
         var th = window.fvThreat ? tile('threat', 'chs-lthreat', '🎯', 'Threat Hunter', 'Spot the threats (yours AND the enemy’s), then find the best move. Tons of levels!') : null;
         if (th) learn.insertBefore(th, learn.querySelector('[data-learn="train"]'));
         var wk = window.fvWork ? tile('workout', 'chs-lwork', '🏋️', 'Pro Workouts', 'Training that coaches love: Woodpecker sets, Visualize, Candidate moves. Earns XP!') : null;
@@ -46304,11 +46323,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   function streak() {
     var n = 0, d = new Date(); var k = today(d);
     if (!(S.days[k] && sumSec(S.days[k]) >= 20) && !(S.days[k] && Object.keys(S.days[k].open).length)) d.setDate(d.getDate() - 1);
-    var freezeUsed = 0, since = 0;
+    var freezeUsed = 0, since = 0, maxF = has(17) ? 2 : 1;
     for (;;) {
       var dd = S.days[today(d)];
       if (dd && (sumSec(dd) >= 20 || Object.keys(dd.open).length)) { n++; since++; d.setDate(d.getDate() - 1); }
-      else if (has(4) && n > 0 && since >= 1 && !freezeUsed) { var d2 = new Date(d); d2.setDate(d2.getDate() - 1); var p2 = S.days[today(d2)]; if (p2 && (sumSec(p2) >= 20 || Object.keys(p2.open).length)) { freezeUsed = 1; since = 0; d.setDate(d.getDate() - 1); } else break; }
+      else if (has(4) && n > 0 && since >= 1 && freezeUsed < maxF) { var d2 = new Date(d); d2.setDate(d2.getDate() - 1); var p2 = S.days[today(d2)]; if (p2 && (sumSec(p2) >= 20 || Object.keys(p2.open).length)) { freezeUsed++; since = 0; d.setDate(d.getDate() - 1); } else break; }
       else break;
       if (n > 400) break;
     }
@@ -46330,6 +46349,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var untried = L.filter(function (x) { return !S.tot[x.id]; }).length;
     pool = pool.filter(function (q) { return q.id !== 'new' || untried > 0; });
     Q.push(pool[Math.floor(R() * pool.length)]);
+    if (has(14)) Q.push({ id: 'bonus', ic: '💪', t: 'Bonus: play 25 minutes in total', xp: 90, need: 1500, val: function (d) { return sumSec(d); }, fmt: 'sec' });
     return Q;
   }
   function qprog(q) { var d = day(), v = q.val(d); return { v: Math.min(v, q.need), done: !!S.done[today() + ':' + q.id] || v >= q.need }; }
@@ -46355,15 +46375,55 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     [12, '🥳', 'Royal confetti', 'Crowns and diamonds rain down when you win something'],
     [13, '⚡⚡⚡', '+35% XP', 'Even MORE bonus XP (replaces the +25%)'],
     [15, '🍀', 'Lucky chests', 'Chests are never “common” any more: Rare or better!'],
+    [14, '🎯', 'Bonus quest', 'A 4th quest every day, and it is worth lots of XP'],
     [16, '🧊', 'Ice & Lime colors', 'Two more colors for the Vault'],
+    [17, '🧊🧊', 'Double Freeze', 'Your streak survives TWO missed days'],
     [18, '🎟️', 'Extra swaps', 'You get 1 extra quest swap every day'],
-    [20, '👑', 'VAULT GOD', 'A crown on your card, the “Vault God” title and +50% XP!']
+    [19, '🔁', 'No duplicates', 'Chests give you stickers you do NOT have yet'],
+    [20, '👑', 'VAULT GOD', 'A crown on your card, the “Vault God” title and +50% XP!'],
+    [25, '🎆', 'Holiday Hero', 'Holiday XP bonuses get +50% bigger (a 2x holiday becomes 3x!)']
   ];
+  var MS = { 5: 'r', 10: 'e', 15: 'e', 20: 'l', 25: 'l' };   // ⭐ milestone levels: a bonus chest with a GUARANTEED rarity
   var COLORS = [['gold', 'Gold', null, 1], ['mint', 'Mint', '#22c08a', 2], ['pink', 'Pink', '#f0568f', 6], ['sky', 'Sky', '#3aa0f0', 6], ['purple', 'Purple', '#8b5cf6', 8], ['lava', 'Lava', '#ff5a36', 8], ['rainbow', 'Rainbow', 'rainbow', 10], ['ice', 'Ice', '#5ee0ff', 16], ['lime', 'Lime', '#8fe03a', 16]];
   function myLvl() { return lvlOf(S.xp); }
   function has(minLvl) { return myLvl() >= minLvl; }
   function boostOn() { return (S.boostUntil || 0) > Date.now(); }
-  function xpMult() { var l = myLvl(); return (l >= 20 ? 1.5 : l >= 13 ? 1.35 : l >= 9 ? 1.25 : l >= 5 ? 1.1 : 1) * (boostOn() ? 2 : 1); }
+
+  // ---------- 🎃 seasons & holidays: bonus XP, holiday stickers, and opening picks in Chess ----------
+  function nowD() { return window.__fvDate ? new Date(window.__fvDate) : new Date(); }
+  function easterOf(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), t = h + l - 7 * m + 114; return new Date(y, Math.floor(t / 31) - 1, (t % 31) + 1); }
+  function thanksOf(y) { var d = new Date(y, 10, 1); return new Date(y, 10, 1 + (4 - d.getDay() + 7) % 7 + 21); }
+  function shift(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  var EVENTS = [
+    { id: 'fri13', ic: '🐈‍⬛', n: 'Friday the 13th', xp: 1.5, ops: ['halloween', 'fishing', 'legal'], tip: 'Spooky day! Traps and tricks are the picks.', stk: [['🐈‍⬛', 'Black cat']], rng: function (y) { var o = []; for (var m = 0; m < 12; m++) { var d = new Date(y, m, 13); if (d.getDay() === 5) o.push([d, d]); } return o; } },
+    { id: 'halloween', ic: '🎃', n: 'Halloween', xp: 2, ops: ['halloween', 'vshalloween', 'stafford', 'fishing'], tip: 'Spooky season! Try the Halloween Gambit: a sneaky knight jump that scares your opponent.', stk: [['🎃', 'Pumpkin'], ['🦇', 'Bat'], ['👻', 'Ghost']], rng: function (y) { return [[new Date(y, 9, 17), new Date(y, 10, 1)]]; } },
+    { id: 'thanks', ic: '🦃', n: 'Thanksgiving', xp: 1.5, ops: ['friedliver', 'danish', 'kingsgambit'], tip: 'Feast time! Gambits are a feast of pawns, and Fried Liver is a hot dinner.', stk: [['🦃', 'Turkey'], ['🍂', 'Leaf']], rng: function (y) { var t = thanksOf(y); return [[shift(t, -3), shift(t, 3)]]; } },
+    { id: 'xmas', ic: '🎄', n: 'Christmas', xp: 2, ops: ['danish', 'evans', 'kingsgambit', 'vsdanish'], tip: 'Gambits are like presents: you GIVE a pawn to get a big attack!', stk: [['🎄', 'Tree'], ['🎅', 'Santa'], ['⛄', 'Snowman']], rng: function (y) { return [[new Date(y, 11, 15), new Date(y, 11, 26)]]; } },
+    { id: 'newyear', ic: '🎆', n: 'New Year', xp: 1.5, ops: ['italian', 'london', 'scotch'], tip: 'New year, new opening! Pick a fresh one and learn it.', stk: [['🎆', 'Fireworks'], ['🥳', 'Party']], rng: function (y) { return [[new Date(y, 11, 27), new Date(y + 1, 0, 3)]]; } },
+    { id: 'valentine', ic: '💝', n: 'Valentine’s Day', xp: 1.5, ops: ['qgambit', 'kingsgambit'], tip: 'The King and the Queen! Two royal gambits to love.', stk: [['💝', 'Heart gift'], ['💘', 'Cupid']], rng: function (y) { return [[new Date(y, 1, 10), new Date(y, 1, 15)]]; } },
+    { id: 'stpat', ic: '🍀', n: 'St. Patrick’s Day', xp: 1.5, ops: ['shilling', 'fishing', 'vsshilling'], tip: 'Lucky time! The Shilling coin trap and the Fishing Pole trap need luck from your opponent.', stk: [['🍀', 'Clover'], ['🌈', 'Rainbow']], rng: function (y) { return [[new Date(y, 2, 14), new Date(y, 2, 17)]]; } },
+    { id: 'easter', ic: '🐰', n: 'Easter', xp: 1.5, ops: ['hippoatk', 'hippo', 'legal'], tip: 'Egg hunt! Hide sneaky surprises: Hippo hops and the Légal trap.', stk: [['🐰', 'Bunny'], ['🥚', 'Egg']], rng: function (y) { var e = easterOf(y); return [[shift(e, -3), shift(e, 1)]]; } },
+    { id: 'space', ic: '🛸', n: 'Space Days', xp: 1.5, ops: ['alien', 'martian', 'vsalien'], tip: 'Blast off! The Alien and Martian gambits are out of this world.', stk: [['🌠', 'Shooting star'], ['🪐', 'Planet']], rng: function (y) { return [[new Date(y, 4, 3), new Date(y, 4, 5)]]; } },
+    { id: 'july4', ic: '🎇', n: '4th of July', xp: 1.5, ops: ['friedliver', 'vsfried', 'danish'], tip: 'Fireworks! Attack openings that explode.', stk: [['🎇', 'Sparkler'], ['🗽', 'Statue']], rng: function (y) { return [[new Date(y, 5, 30), new Date(y, 6, 5)]]; } },
+    { id: 'summer', ic: '☀️', n: 'Summer Break', xp: 1.25, ops: ['sicilian', 'dragon'], tip: 'Hot summer! Play the hot Sicilian and the Dragon.', stk: [['☀️', 'Sun'], ['🏖️', 'Beach']], rng: function (y) { return [[new Date(y, 5, 15), new Date(y, 7, 31)]]; } }
+  ];
+  function season(at) {
+    var n = at || nowD(), t = n.getTime(), i, j, k, best = null;
+    for (i = 0; i < EVENTS.length && !best; i++) for (k = -1; k <= 0 && !best; k++) {
+      var R = EVENTS[i].rng(n.getFullYear() + k);
+      for (j = 0; j < R.length; j++) { var a = R[j][0].getTime(), b = shift(R[j][1], 1).getTime(); if (t >= a && t < b) { best = Object.assign({}, EVENTS[i], { left: Math.max(1, Math.ceil((b - t) / 86400000)) }); break; } }
+    }
+    if (!best && (n.getDay() === 0 || n.getDay() === 6)) best = { id: 'weekend', ic: '🎮', n: 'Weekend Bonus', xp: 1.25, wk: 1, left: 1, tip: 'It is the weekend! Extra XP for everything.' };
+    if (best) best.xpEff = has(25) && !best.wk ? 1 + (best.xp - 1) * 1.5 : best.xp;
+    return best;
+  }
+  function pickFor(id) { var e = season(); return e && e.ops && e.ops.indexOf(id) >= 0 ? e : null; }
+  function giftReady() { var e = season(); return !!(e && !e.wk && !(S.gift || {})[e.id + today()]); }
+  function claimGift() { var e = season(); if (!giftReady()) return false; S.gift = S.gift || {}; S.gift[e.id + today()] = 1; S.chests = (S.chests || 0) + 1; save(); paintHome(); return true; }
+  function nextReward() {
+    var l = myLvl(); for (var i = l + 1; i <= 40; i++) { var pk = PERKS.filter(function (x) { return x[0] === i; })[0]; if (pk || MS[i]) return { lvl: i, perk: pk, ms: MS[i] }; } return null;
+  }
+  function xpMult() { var l = myLvl(); return (l >= 20 ? 1.5 : l >= 13 ? 1.35 : l >= 9 ? 1.25 : l >= 5 ? 1.1 : 1) * (boostOn() ? 2 : 1) * (function () { var e = season(); return e ? e.xpEff : 1; })(); }
   var rbT = null;
   function applyColor() {
     var c = S.color || 'gold', root = document.documentElement, def = COLORS.filter(function (x) { return x[0] === c; })[0];
@@ -46416,25 +46476,30 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
 
 
+  function opName(id) { var nm = { halloween: 'Halloween Gambit', vshalloween: 'Beat the Halloween Gambit', stafford: 'Stafford Gambit', fishing: 'Fishing Pole Trap', legal: 'Légal’s Trap', friedliver: 'Fried Liver Attack', vsfried: 'Stop the Fried Liver', danish: 'Danish Gambit', vsdanish: 'Beat the Danish Gambit', kingsgambit: 'King’s Gambit', evans: 'Evans Gambit', italian: 'Italian Game', london: 'London System', scotch: 'Scotch Game', qgambit: 'Queen’s Gambit', shilling: 'Blackburne Shilling', vsshilling: 'Beat the Blackburne Shilling', hippoatk: 'Hippo Attack', hippo: 'Hippo Defense', alien: 'Alien Gambit', martian: 'Martian Gambit', vsalien: 'Beat the Alien Gambit', sicilian: 'Sicilian Defense', dragon: 'Sicilian Dragon' }; return nm[id] || id; }
   // ---------- 🎁 chests, 🎟️ stickers, ⚡ boosts ----------
   var STK = [['🐶', 'Puppy', 'c'], ['🐱', 'Kitty', 'c'], ['🐸', 'Froggy', 'c'], ['🐵', 'Monkey', 'c'], ['🦊', 'Foxy', 'c'], ['🐼', 'Panda', 'c'], ['🐧', 'Penguin', 'c'], ['🐢', 'Turtle', 'c'], ['🍕', 'Pizza', 'c'], ['🍦', 'Ice cream', 'c'], ['🍩', 'Donut', 'c'], ['⚽', 'Goal!', 'c'], ['🎈', 'Balloon', 'c'], ['🌈', 'Rainbow', 'c'],
     ['🦄', 'Unicorn', 'r'], ['🐉', 'Dragon', 'r'], ['🚀', 'Rocket', 'r'], ['🛸', 'UFO', 'r'], ['🎮', 'Gamer', 'r'], ['🎸', 'Rocker', 'r'], ['🧙', 'Wizard', 'r'], ['🤖', 'Robot', 'r'], ['🏆', 'Champion', 'r'],
     ['👾', 'Space Invader', 'e'], ['🦖', 'T-Rex', 'e'], ['🥷', 'Ninja', 'e'], ['🔮', 'Crystal ball', 'e'], ['🧛', 'Vampire', 'e'],
     ['👑', 'Crown', 'l'], ['🌌', 'Galaxy', 'l']];
-  var RAR = { c: ['Common', '#9aa4b2'], r: ['Rare', '#3aa0f0'], e: ['Epic', '#a855f7'], l: ['LEGENDARY', '#ffb020'] };
+  var SEAS = []; EVENTS.forEach(function (E) { E.stk.forEach(function (z) { SEAS.push([z[0], z[1], 's', E.id, E.n]); }); });
+  var RAR = { s: ['Holiday', '#ff7a3d'], c: ['Common', '#9aa4b2'], r: ['Rare', '#3aa0f0'], e: ['Epic', '#a855f7'], l: ['LEGENDARY', '#ffb020'] };
   function awardChests() {
     var l = myLvl(), from = S.rw == null ? 1 : S.rw, n = 0;
     if (l > from) { for (var i = from + 1; i <= l; i++) n += i >= 11 ? 2 : 1; S.chests = (S.chests || 0) + n; }
-    S.rw = Math.max(from, l); return n;
+    S.rw = Math.max(from, l); S.ms = S.ms || [];
+    Object.keys(MS).map(Number).sort(function (x, y) { return x - y; }).forEach(function (m) { if (m <= l && m > (S.msg || 0)) { S.ms.push(MS[m]); S.chests = (S.chests || 0) + 1; n++; S.msg = m; } });
+    return n;
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function rollChest() {
-    var x = Math.random(), r = x < .02 ? 'l' : x < .12 ? 'e' : x < .4 ? 'r' : 'c'; if (has(15) && r === 'c') r = 'r';
+  function rollChest(forced) {
+    var ev = season(); if (!forced && ev && ev.stk && Math.random() < .3) { var un = ev.stk.filter(function (z) { return !(S.stk || {})[z[0]]; }); if (un.length) { var hz = pick(un); return { r: 's', t: 'stk', id: hz[0], ic: hz[0], txt: ev.n + ' sticker: ' + hz[1] + '!' }; } }
+    var x = Math.random(), r = forced || (x < .02 ? 'l' : x < .12 ? 'e' : x < .4 ? 'r' : 'c'); if (!forced && has(15) && r === 'c') r = 'r';
     var kinds = { c: ['xp', 'xp', 'stk', 'stk', 'swap'], r: ['xp', 'boost', 'stk', 'stk', 'swap2'], e: ['xp', 'boost', 'stk', 'stk', 'boost'], l: ['xp', 'boost', 'stk', 'stk', 'stk'] }[r], k = pick(kinds), P = { r: r };
     if (k === 'xp') { P.t = 'xp'; P.xp = { c: 15 + Math.floor(Math.random() * 16), r: 40 + Math.floor(Math.random() * 31), e: 100 + Math.floor(Math.random() * 51), l: 250 }[r]; P.ic = '⭐'; P.txt = '+' + P.xp + ' XP'; }
     else if (k === 'boost') { P.t = 'boost'; P.min = { r: 15, e: 30, l: 60 }[r] || 15; P.ic = '⚡'; P.txt = 'Double XP for ' + P.min + ' minutes!'; }
     else if (k === 'swap' || k === 'swap2') { P.t = 'swap'; P.n = k === 'swap' ? 1 : 2; P.ic = '🔄'; P.txt = P.n + ' extra quest swap' + (P.n > 1 ? 's' : ''); }
-    else { var pool = STK.filter(function (z) { return z[2] === r; }), z = pick(pool); P.t = 'stk'; P.id = z[0]; P.ic = z[0]; P.txt = 'Sticker: ' + z[1]; if ((S.stk || {})[z[0]]) { P.dup = { c: 20, r: 40, e: 80, l: 150 }[r]; P.txt += ' (you have it! +' + P.dup + ' XP instead)'; } }
+    else { var pool = STK.filter(function (z) { return z[2] === r; }); if (has(19)) { var nd = pool.filter(function (q) { return !(S.stk || {})[q[0]]; }); if (nd.length) pool = nd; } var z = pick(pool); P.t = 'stk'; P.id = z[0]; P.ic = z[0]; P.txt = 'Sticker: ' + z[1]; if ((S.stk || {})[z[0]]) { P.dup = { c: 20, r: 40, e: 80, l: 150 }[r]; P.txt += ' (you have it! +' + P.dup + ' XP instead)'; } }
     return P;
   }
   function applyPrize(P) {
@@ -46446,12 +46511,12 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     S.opened = (S.opened || 0) + 1; save(); paintHome();
   }
   function openChest(after) {
-    if (!(S.chests > 0)) return; S.chests--; var P = rollChest(), m = mk('div', 'fvp-modal'), R = RAR[P.r]; m.id = 'fvp-chest'; m.style.zIndex = 9999;
+    if (!(S.chests > 0)) return; S.chests--; var fz = S.ms && S.ms.length ? S.ms.shift() : null, P = rollChest(fz), m = mk('div', 'fvp-modal'), R = RAR[P.r]; m.id = 'fvp-chest'; m.style.zIndex = 9999;
     m.innerHTML = '<div class="fvp-sheet" style="text-align:center;padding:26px 16px"><div class="fvp-box" id="fvp-box">🎁</div><p id="fvp-tap" style="color:var(--muted)">Opening…</p></div>';
     document.body.appendChild(m);
     setTimeout(function () {
       var sh = m.firstChild; sh.style.borderColor = R[1]; sh.style.boxShadow = '0 0 40px ' + R[1] + '66';
-      sh.innerHTML = '<div style="font-size:.8rem;letter-spacing:.15em;font-weight:900;color:' + R[1] + '">' + R[0].toUpperCase() + '</div><div class="fvp-prize">' + P.ic + '</div><h3 style="margin:6px 0">' + esc(P.txt) + '</h3>' +
+      sh.innerHTML = '<div style="font-size:.8rem;letter-spacing:.15em;font-weight:900;color:' + R[1] + '">' + (fz ? '⭐ MILESTONE · ' : '') + R[0].toUpperCase() + '</div><div class="fvp-prize">' + P.ic + '</div><h3 style="margin:6px 0">' + esc(P.txt) + '</h3>' +
         '<p style="color:var(--muted);margin:0 0 12px">' + (S.chests > 0 ? S.chests + ' more chest' + (S.chests > 1 ? 's' : '') + ' waiting!' : 'Level up to earn more chests!') + '</p>' +
         '<button class="fvp-go" id="fvp-chestnext" type="button">' + (S.chests > 0 ? 'Open next 🎁' : 'Awesome!') + '</button>';
       applyPrize(P); if (P.r !== 'c') confetti();
@@ -46462,7 +46527,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   // ---------- giving XP and checking progress ----------
   function addXp(n, raw) {
     var before = lvlOf(S.xp); n = raw ? n : Math.max(1, Math.round(n * xpMult())); S.xp += n; var after = lvlOf(S.xp);
-    if (after > before) { var pk = PERKS.filter(function (x) { return x[0] === after; })[0]; toast('⬆️ <b>LEVEL ' + after + '!</b><br><small>You are now a ' + title(after) + '</small>' + (pk ? '<br>' + pk[1] + ' <b>New perk: ' + pk[2] + '</b>' : '') + '<br>🎁 <b>You earned a chest!</b>', 1); awardChests(); applyColor(); }
+    if (after > before) { var pk = PERKS.filter(function (x) { return x[0] === after; })[0]; toast('⬆️ <b>LEVEL ' + after + '!</b><br><small>You are now a ' + title(after) + '</small>' + (pk ? '<br>' + pk[1] + ' <b>New perk: ' + pk[2] + '</b>' : '') + '<br>🎁 <b>You earned a chest!</b>' + (MS[after] ? '<br>⭐ <b>Milestone: a ' + RAR[MS[after]][0] + ' chest is coming!</b>' : '') + (function () { var nx = nextReward(); return nx ? '<br><small>Next reward: level ' + nx.lvl + ' · ' + (nx.perk ? nx.perk[1] + ' ' + nx.perk[2] : '⭐ ' + RAR[nx.ms][0] + ' chest') + '</small>' : ''; })(), 1); awardChests(); applyColor(); }
   }
   function check() {
     var retro = awardChests(); if (retro > 0) toast('🎁 <b>You have ' + (S.chests || 0) + ' chest' + (S.chests > 1 ? 's' : '') + ' to open!</b><br><small>Open the Fun Pass on the home screen</small>', 1);
@@ -46516,6 +46581,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     '.fvp-st svg{width:26px;height:26px;display:block;margin:0 auto 4px;opacity:.35}.fvp-st.on{border-style:solid;border-color:var(--accent);color:var(--fg)}.fvp-st.on svg{opacity:1}.fvp-st.star::after{content:"⭐";position:absolute;top:-6px;right:-4px;font-size:1rem}' +
     '.fvp-tro{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fvp-t{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);opacity:.45;filter:grayscale(1)}.fvp-t.on{opacity:1;filter:none;border-color:var(--accent)}.fvp-t .ic{font-size:1.5rem}.fvp-t b{display:block;font-size:.85rem}.fvp-t small{color:var(--muted);font-size:.7rem;line-height:1.2;display:block}' +
     '.fvp-cols{display:flex;flex-wrap:wrap;gap:8px}.fvp-col{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}.fvp-col i{width:16px;height:16px;border-radius:50%;background:var(--cc)}.fvp-col.sel{border-color:var(--accent)}.fvp-col:disabled{opacity:.45;cursor:not-allowed}' +
+    '.fvp-ev{margin-top:6px;padding:6px 10px;border-radius:10px;background:linear-gradient(90deg,#ff7a3d33,#ffb02033);border:1px dashed #ff7a3d;font-size:.85rem;text-align:left}.fvp-evbox{margin:10px 0;padding:12px;border-radius:14px;border:2px solid #ff7a3d;background:linear-gradient(135deg,#ff7a3d22,#ffb02011)}.fvp-evx{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#ff7a3d;color:#fff;font-weight:900;font-size:.85rem}.fvp-road summary{cursor:pointer;font-weight:800;padding:8px 0}.chs-hol{display:inline-block;margin:2px 0;padding:1px 8px;border-radius:99px;background:#ff7a3d;color:#fff!important;font-style:normal;font-weight:800;font-size:.72rem}.chs-holbar{margin:10px 0;padding:12px;border-radius:14px;border:2px solid #ff7a3d;background:linear-gradient(135deg,#ff7a3d22,#ffb02011)}.chs-holbar button{margin:4px 4px 0 0;padding:6px 12px;border-radius:99px;border:1px solid #ff7a3d;background:var(--panel);color:var(--fg);font-weight:700;cursor:pointer}' +
     '.fvp-stk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.fvp-sk{aspect-ratio:1;border:2px solid var(--rc);border-radius:12px;background:var(--panel);font-size:1.5rem;cursor:pointer;color:var(--fg)}.fvp-sk:disabled{opacity:.35;border-style:dashed;cursor:default;filter:grayscale(1)}.fvp-sk.sel{background:color-mix(in srgb,var(--rc) 25%,var(--panel));box-shadow:0 0 10px var(--rc)}' +
     '.fvp-box{font-size:5rem;animation:fvpshake .5s ease-in-out infinite}.fvp-prize{font-size:4.5rem;animation:fvppop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes fvpshake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.1)}}@keyframes fvppop{from{transform:scale(0)}to{transform:scale(1)}}.fvp-pulse{animation:fvppul 1s ease-in-out infinite}@keyframes fvppul{50%{transform:scale(1.25)}}' +
     '.fvp-toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,30px);opacity:0;z-index:10000;background:var(--panel);color:var(--fg);border:2px solid var(--accent);border-radius:16px;padding:10px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:all .3s;max-width:90vw;pointer-events:none}.fvp-toast.in{opacity:1;transform:translate(-50%,0)}.fvp-toast.big{font-size:1.05rem}' +
@@ -46529,7 +46595,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var l = lvlOf(S.xp), a = lvlStart(l), b = lvlStart(l + 1), st = streak(), Q = quests(), dn = Q.filter(function (q) { return qprog(q).done; }).length;
     var bd = S.badge ? '<span style="font-size:1.3em">' + S.badge + '</span>' : '', bm = boostOn() ? Math.ceil((S.boostUntil - Date.now()) / 60000) : 0;
     c.innerHTML = '<div class="r1">' + (l >= 20 ? '<span>👑</span>' : '') + bd + '<span class="lv">LV ' + l + '</span><span>' + title(l) + '</span><span class="sp"></span>' + (bm ? '<span title="Double XP">⚡2x ' + bm + 'm</span>' : '') + (S.chests > 0 ? '<span class="fvp-pulse">🎁 ' + S.chests + '</span>' : '') + '<span>🔥 ' + st + '</span><span>' + (dn === Q.length ? '✅' : '📜') + ' ' + dn + '/' + Q.length + '</span></div>' +
-      '<div class="bar"><i style="width:' + Math.round((S.xp - a) / (b - a) * 100) + '%"></i></div><small>' + (S.chests > 0 ? '🎁 Tap to open your chest' + (S.chests > 1 ? 's' : '') + '! · ' : '') + (S.xp - a) + ' / ' + (b - a) + ' XP to level ' + (l + 1) + '</small>';
+      '<div class="bar"><i style="width:' + Math.round((S.xp - a) / (b - a) * 100) + '%"></i></div><small>' + (S.chests > 0 ? '🎁 Tap to open your chest' + (S.chests > 1 ? 's' : '') + '! · ' : '') + (S.xp - a) + ' / ' + (b - a) + ' XP to level ' + (l + 1) + '</small>' + (function () { var ev = season(); if (!ev) return ''; return '<div class="fvp-ev"><b>' + ev.ic + ' ' + ev.n + '!</b> ' + (ev.xpEff % 1 ? ev.xpEff.toFixed(2).replace(/0$/, '') : ev.xpEff) + 'x XP' + (ev.ops ? ' · ⭐ Holiday picks in Chess Openings' : '') + (giftReady() ? ' · 🎁 FREE gift!' : '') + '</div>'; })();
   }
   function mount() {
     if ($('fvp-card')) return; var bar = document.querySelector('#home .vs-bar'); if (!bar) return;
@@ -46548,6 +46614,14 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         '<p style="margin:4px 0">🔥 <b>' + st + '-day streak</b> · ⏱️ ' + fmtT(totalSec()) + ' played · 📜 ' + S.qn + ' quests done</p>';
       h += '<div class="fvp-q' + (S.chests > 0 ? ' ok' : '') + '"><span class="ic">🎁</span><span class="tx">' + (S.chests > 0 ? S.chests + ' chest' + (S.chests > 1 ? 's' : '') + ' ready!' : 'No chests yet') + '<small>' + (S.chests > 0 ? 'Prizes: XP, double-XP boosts, quest swaps, stickers!' : 'Every level you reach gives you a chest (2 from level 11)') + '</small></span>' + (S.chests > 0 ? '<button class="fvp-go" id="fvp-openchest" type="button">Open!</button>' : '') + '</div>';
       if (boostOn()) h += '<p style="margin:4px 0">⚡ <b>DOUBLE XP</b> for ' + Math.ceil((S.boostUntil - Date.now()) / 60000) + ' more minutes!</p>';
+      var EV = season();
+      if (EV) {
+        h += '<div class="fvp-evbox"><div style="font-size:1.1rem"><b>' + EV.ic + ' ' + esc(EV.n) + ' is on!</b> <span class="fvp-evx">' + (EV.xpEff % 1 ? EV.xpEff.toFixed(2).replace(/0$/, '') : EV.xpEff) + 'x XP</span></div><div style="color:var(--muted);font-size:.85rem;margin:4px 0">' + esc(EV.tip) + (EV.wk ? '' : ' · ' + EV.left + ' day' + (EV.left > 1 ? 's' : '') + ' left') + '</div>';
+        if (EV.ops) h += '<div style="font-size:.85rem">⭐ Chess picks: ' + EV.ops.map(function (id) { return '<b>' + esc(opName(id)) + '</b>'; }).join(', ') + '</div>';
+        if (EV.stk) h += '<div style="font-size:.8rem;color:var(--muted);margin-top:4px">🎟️ Chests can have ' + esc(EV.n) + ' stickers now: ' + EV.stk.map(function (z) { return z[0]; }).join(' ') + '</div>';
+        if (!EV.wk) h += giftReady() ? '<button class="fvp-go" id="fvp-gift" type="button" style="margin-top:8px">🎁 Claim today\'s free holiday gift</button>' : '<div style="font-size:.8rem;margin-top:6px">✅ You got today\'s holiday gift. Come back tomorrow!</div>';
+        h += '</div>';
+      }
       if (g) h += '<p style="margin:8px 0">⭐ <b>Game of the day: ' + esc(g.name) + '</b> — double XP while you play it! <button class="fvp-go" data-go="' + g.id + '" type="button">Play</button></p>';
       h += '<h3>📜 Today\'s quests</h3>';
       Q.forEach(function (q) {
@@ -46556,14 +46630,25 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       });
       if (has(3)) { var k0 = today(), extra = (has(18) ? 1 : 0), left = (S.swapTok || 0), q3 = Q[2], q3done = q3 && qprog(q3).done, usedN = (S.swap && S.swap[k0]) || 0, freeLeft = 1 + extra - usedN;
         h += '<p style="margin:4px 0">' + (q3done ? '🔄 Quest 3 is done already!' : freeLeft > 0 ? '<button class="fvp-go" id="fvp-swap" type="button">🔄 Swap quest 3</button>' + (extra ? ' <small>(' + freeLeft + ' free today)</small>' : '') : left > 0 ? '<button class="fvp-go" id="fvp-swap" data-tok="1" type="button">🔄 Swap again (uses 1 token)</button> <small>' + left + ' token' + (left > 1 ? 's' : '') + ' left</small>' : '🔄 You already swapped a quest today.') + '</p>'; }
-      h += '<h3>🎁 What your level gives you</h3>';
-      PERKS.forEach(function (x) { var on = l >= x[0]; h += '<div class="fvp-q' + (on ? ' ok' : '') + '" style="' + (on ? '' : 'opacity:.55') + '"><span class="ic">' + (on ? x[1] : '🔒') + '</span><span class="tx">' + esc(x[2]) + '<small>' + esc(x[3]) + ' · level ' + x[0] + '</small></span></div>'; });
+      var NX = nextReward();
+      h += '<h3>🛣️ Reward road</h3>';
+      if (NX) h += '<div class="fvp-q" style="border-color:var(--accent)"><span class="ic">' + (NX.perk ? NX.perk[1] : '⭐') + '</span><span class="tx">Next reward · level ' + NX.lvl + '<small>' + (NX.perk ? esc(NX.perk[2]) + ': ' + esc(NX.perk[3]) : '⭐ A guaranteed ' + RAR[NX.ms][0] + ' chest') + ' · ' + Math.max(0, lvlStart(NX.lvl) - S.xp) + ' XP to go</small></span></div>';
+      h += '<details class="fvp-road"><summary>See every level (2 to 25)</summary>';
+      for (var lv = 2; lv <= 25; lv++) {
+        var pk2 = PERKS.filter(function (x) { return x[0] === lv; })[0], on = l >= lv, ch = lv >= 11 ? 2 : 1;
+        h += '<div class="fvp-q' + (on ? ' ok' : '') + '" style="' + (on ? '' : 'opacity:.6') + '"><span class="ic">' + (on ? '✅' : '🔒') + '</span><span class="tx">Level ' + lv + (MS[lv] ? ' ⭐' : '') + '<small>🎁 ' + ch + ' chest' + (ch > 1 ? 's' : '') + (MS[lv] ? ' + a guaranteed ' + RAR[MS[lv]][0] + ' chest' : '') + (pk2 ? ' · ' + pk2[1] + ' <b>' + esc(pk2[2]) + '</b>: ' + esc(pk2[3]) : '') + '</small></span></div>';
+      }
+      h += '<div style="font-size:.8rem;color:var(--muted);margin:6px 0">After level 25 you keep getting 2 chests every level!</div></details>';
       h += '<h3>🎨 Vault color</h3><div class="fvp-cols">';
       COLORS.forEach(function (c) { var on = l >= c[3], sel = (S.color || 'gold') === c[0]; h += '<button type="button" class="fvp-col' + (sel ? ' sel' : '') + '" data-col="' + c[0] + '"' + (on ? '' : ' disabled') + ' style="--cc:' + (c[2] === 'rainbow' ? 'linear-gradient(90deg,#f33,#fa3,#3c6,#39f,#a3f)' : c[2] || 'var(--accent)') + '"><i></i>' + (on ? c[1] : '🔒 Lv ' + c[3]) + '</button>'; });
       h += '</div>';
       var have = STK.filter(function (z) { return (S.stk || {})[z[0]]; }).length;
       h += '<h3>🎟️ Sticker album <small style="color:var(--muted);font-weight:600">' + have + ' / ' + STK.length + ' · tap one to wear it</small></h3><div class="fvp-stk">';
       STK.forEach(function (z) { var on = (S.stk || {})[z[0]]; h += '<button type="button" class="fvp-sk' + (on ? ' on' : '') + (S.badge === z[0] ? ' sel' : '') + '"' + (on ? ' data-stk="' + z[0] + '"' : ' disabled') + ' style="--rc:' + RAR[z[2]][1] + '" title="' + (on ? z[1] + ' (' + RAR[z[2]][0] + ')' : 'Find it in a chest!') + '">' + (on ? z[0] : '❔') + '</button>'; });
+      h += '</div>';
+      var sHave = SEAS.filter(function (z) { return (S.stk || {})[z[0]]; }).length;
+      h += '<h3>🎪 Holiday stickers <small style="color:var(--muted);font-weight:600">' + sHave + ' / ' + SEAS.length + ' · only in holiday chests</small></h3><div class="fvp-stk">';
+      SEAS.forEach(function (z) { var on = (S.stk || {})[z[0]]; h += '<button type="button" class="fvp-sk' + (on ? ' on' : '') + (S.badge === z[0] ? ' sel' : '') + '"' + (on ? ' data-stk="' + z[0] + '"' : ' disabled') + ' style="--rc:#ff7a3d" title="' + (on ? z[1] : 'Comes in a ' + z[4] + ' chest') + '">' + (on ? z[0] : '❔') + '</button>'; });
       h += '</div>';
       h += '<h3>📒 Stamp book <small style="color:var(--muted);font-weight:600">' + nTried() + ' / ' + P.length + ' · ⭐ = 10+ minutes</small></h3><div class="fvp-stamps">';
       P.forEach(function (x) { var t = S.tot[x.id] || 0; h += '<div class="fvp-st' + (t > 0 ? ' on' : '') + (t >= 600 ? ' star' : '') + '">' + (x.icon.charAt(0) === '<' ? x.icon : '<span style="font-size:22px">' + x.icon + '</span>') + esc(x.name) + '</div>'; });
@@ -46573,6 +46658,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       s.innerHTML = h;
       s.querySelector('#fvp-close').addEventListener('click', function () { m.remove(); });
       var sw = s.querySelector('#fvp-swap'); if (sw) sw.addEventListener('click', function () { if (sw.getAttribute('data-tok')) { if ((S.swapTok || 0) < 1) return; S.swapTok--; } S.swap = S.swap || {}; S.swap[today()] = (S.swap[today()] || 0) + 1; save(); draw(); paintHome(); });
+      var gf = s.querySelector('#fvp-gift'); if (gf) gf.addEventListener('click', function () { claimGift(); toast('🎁 <b>Holiday gift!</b><br><small>You got a free chest</small>', 1); draw(); });
       var oc = s.querySelector('#fvp-openchest'); if (oc) oc.addEventListener('click', function () { openChest(function () { draw(); }); });
       Array.prototype.forEach.call(s.querySelectorAll('[data-stk]'), function (b4) { b4.addEventListener('click', function () { S.badge = b4.getAttribute('data-stk'); save(); paintHome(); draw(); }); });
       Array.prototype.forEach.call(s.querySelectorAll('[data-col]'), function (b3) { b3.addEventListener('click', function () { S.color = b3.getAttribute('data-col'); save(); applyColor(); draw(); }); });
@@ -46583,7 +46669,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
 
   applyColor(); setInterval(function () { paintHome(); }, 20000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); check(); }); else { mount(); check(); }
-  window.fvFun = { openChest: openChest, rollChest: rollChest, applyPrize: applyPrize, awardChests: awardChests, stickers: STK, boostOn: boostOn, perks: PERKS, colors: COLORS, has: has, xpMult: xpMult, applyColor: applyColor, S: function () { return S; }, quests: quests, check: check, sheet: sheet, addXp: addXp, gotd: gotd, streak: streak, trophies: TROPHIES, today: today, lvlOf: lvlOf };
+  window.fvFun = { season: season, pick: pickFor, giftReady: giftReady, claimGift: claimGift, nextReward: nextReward, milestones: MS, grantChest: function (n) { S.chests = (S.chests || 0) + n; save(); paintHome(); }, seasonal: SEAS, openChest: openChest, rollChest: rollChest, applyPrize: applyPrize, awardChests: awardChests, stickers: STK, boostOn: boostOn, perks: PERKS, colors: COLORS, has: has, xpMult: xpMult, applyColor: applyColor, S: function () { return S; }, quests: quests, check: check, sheet: sheet, addXp: addXp, gotd: gotd, streak: streak, trophies: TROPHIES, today: today, lvlOf: lvlOf };
 })();
 
 </script>
@@ -46840,6 +46926,258 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   }
 
   window.fvWork = { hub: hub, pool: pool, want: function () { return null; } };
+})();
+
+</script>
+<script>
+// 🚀 Game Boost (v167): upgrades that EVERY game gets: 🏅 mastery medals (+ chests), 📊 info sheet with tips, ⛶ full screen,
+// ⏱️ "nice session" recap, 😴 screen stays awake, smoother/snappier UI, ▶️ continue playing, and 🎃 holiday sparkles
+(function () {
+  var KEY = 'funvault-up-v1', U = {};
+  try { U = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { U = {}; }
+  U.m = U.m || {}; U.rec = U.rec || {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(U)); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var NOMEDAL = { home: 1, calc: 1, steam: 1 };
+  var MEDALS = [[300, '🥉', 'Bronze', 1], [1800, '🥈', 'Silver', 1], [3600, '🥇', 'Gold', 2], [10800, '💎', 'Diamond', 3]];
+  var TIPS = {
+    orbit: ['Tap the left side to go closer to the planet and the right side to go farther out. You only pick the orbit, so stay calm and choose the safe one.', 'Arrow keys work on a computer.'],
+    gems: ['Match 4 fruits to make a striped gem. It clears a whole line!', 'Combos score more, so look for moves that make fruit fall into more matches.'],
+    cave: ['Your lantern shoots the closest monster by itself, so you can focus on running.', 'Grab blue gems to level up, then pick a new power (keys 1, 2, 3 work).'],
+    gadget: ['Build gadgets on the grass, then tap one to upgrade or sell it.', 'Stop all 20 waves to win.'],
+    squad: ['Shoot the gates to pump up the number BEFORE you walk through them.', 'Slide left and right to aim your squad.'],
+    beat: ['Hit each arrow right as it reaches the line.', 'If it feels too fast, try the Tutorial first.'],
+    quiz: ['Not sure? Go with your first gut feeling, then learn from the answer.'],
+    honest: ['Not sure? Go with your first gut feeling, then learn from the answer.'],
+    fact: ['Amazing facts are even better when you tell a friend!'],
+    calc: ['AC clears everything and ⌫ deletes just the last digit.'],
+    wpm: ['Look at the NEXT word while you type the current one. That is how fast typists do it.'],
+    cheat: ['Cheat only while the teacher’s back is turned.', 'Every trick makes her more suspicious, so mix them up.'],
+    boss: ['Catch your target slacking 3 times in 30 seconds.', 'Read what is on their screen first, then accuse only when they are really slacking.'],
+    trick: ['Read “what you know about them” first. The best arguments match what they care about.'],
+    deals: ['Check what an item is really worth before you pay.', 'Watch your cash: the rent is due every night.'],
+    race: ['Ziggy must cross the finish line before all 3 rivals.', 'Slamming into rivals slows them down.'],
+    states: ['Start with big yes-or-no questions (where is it? is it big?).', 'Stuck? Trade 3 questions to see the outline.'],
+    whois: ['Start broad: man or woman? Which century? Then narrow it down.', 'Stuck? You can trade questions for a hint.'],
+    words: ['Start with a word that uses lots of different vowels.', 'Green = right letter, right spot. Gold = in the word, wrong spot.'],
+    define: ['Cross out the meanings that are clearly wrong first.', 'Words you miss get explained at the end.'],
+    emoji: ['Every word you guess fills in everywhere it appears.', 'A wrong guess or a hint costs a heart, so think first.'],
+    parry: ['Watch for the ✦ glint, then tap PARRY right as the hit lands.', 'Parry every hit in a combo to counterattack!'],
+    confuse: ['Paradoxes and impossible questions work best.', 'Fill the confusion meter to 100% to win.'],
+    life: ['There are no wrong stories. Try a different world next time for a brand-new life.'],
+    rig: ['Keep your computer cool: fans and coolers let you crank the clock higher.', 'Dust makes it hotter, so clean it.'],
+    foul: ['Get close to someone on the red team, then tap a foul.', 'Riskier fouls are worth more points.'],
+    chess: ['New? Start with ⚡ Quick Play or 🎓 Learn.', 'The 🎯 Threat Hunter and 🏋️ Workouts make you stronger fast.'],
+    rare: ['The rarer your answer, the more points you get.', 'If everybody says it, it is only 10 points!'],
+    steam: ['Add games to your watchlist, then check back for deals.']
+  };
+  function F() { return window.fvFun || null; }
+  function S() { var f = F(); return f ? f.S() : { tot: {}, xp: 0 }; }
+  function gameName(id) { var c = document.querySelector('#vault-grid .card[data-goto="' + id + '"] h2'); return c ? c.textContent.trim() : id; }
+  function activeId() { var s = document.querySelector('.screen.active'); return s ? s.id : 'home'; }
+  function secOf(id) { return (S().tot || {})[id] || 0; }
+  function medalLvl(sec) { var n = 0; MEDALS.forEach(function (m, i) { if (sec >= m[0]) n = i + 1; }); return n; }
+  function fmtM(sec) { var m = Math.floor(sec / 60); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm'; }
+  var calm = function () { return document.documentElement.classList.contains('fvq-calm'); };
+
+  // ---------- toast ----------
+  var tq = [], tbusy = false;
+  function toast(html) { tq.push(html); if (!tbusy) nt(); }
+  function nt() { var h = tq.shift(); if (!h) { tbusy = false; return; } tbusy = true; var e = mk('div', 'fvu-toast', h); document.body.appendChild(e); requestAnimationFrame(function () { e.classList.add('in'); }); setTimeout(function () { e.classList.remove('in'); setTimeout(function () { e.remove(); nt(); }, 300); }, 3200); }
+
+  // ---------- 🏅 medals ----------
+  var firstRun = !U.init;
+  function checkMedals() {
+    var f = F(); if (!f) return; var t = S().tot || {}, newOnes = [], chests = 0;
+    Object.keys(t).forEach(function (id) {
+      if (NOMEDAL[id]) return; var lv = medalLvl(t[id]), had = U.m[id] || 0;
+      if (lv > had) { for (var i = had; i < lv; i++) { newOnes.push([id, MEDALS[i]]); chests += MEDALS[i][3]; } U.m[id] = lv; }
+    });
+    if (!newOnes.length) return;
+    var retro = firstRun; firstRun = false; U.init = 1;
+    if (retro && chests > 5) chests = 5;   // (a welcome-back gift: at most 5 chests for medals you already earned)
+    save(); if (chests > 0 && f.grantChest) f.grantChest(chests);
+    if (retro && newOnes.length > 1) toast('🏅 <b>Game medals are here!</b><br><small>You already earned ' + newOnes.length + ' medals · ' + chests + ' chest' + (chests > 1 ? 's' : '') + '!</small>');
+    else newOnes.forEach(function (n) { toast(n[1][1] + ' <b>' + n[1][2] + ' medal!</b><br><small>' + esc(gameName(n[0])) + ' · +' + n[1][3] + ' 🎁 chest' + (n[1][3] > 1 ? 's' : '') + '</small>'); });
+    if (retro) { U.init = 1; save(); }
+    paintCards(); paintTools();
+  }
+  U.init = U.init || 0;
+
+  // ---------- home cards: medal + minutes ----------
+  function paintCards() {
+    Array.prototype.forEach.call(document.querySelectorAll('#vault-grid .card[data-goto]'), function (c) {
+      var id = c.getAttribute('data-goto'); if (NOMEDAL[id]) return; var sec = secOf(id), lv = medalLvl(sec), ch = c.querySelector('.fvu-cm');
+      if (!sec) { if (ch) ch.remove(); return; }
+      if (!ch) { ch = mk('span', 'fvu-cm'); c.appendChild(ch); }
+      ch.textContent = (lv ? MEDALS[lv - 1][1] + ' ' : '') + fmtM(sec); ch.title = lv ? MEDALS[lv - 1][2] + ' medal' : 'Time played';
+    });
+  }
+
+  // ---------- tools in every game's top bar ----------
+  var sess = { id: null, t0: 0, xp0: 0 };
+  function canFs() { var d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen); }
+  function addTools() {
+    Array.prototype.forEach.call(document.querySelectorAll('.screen'), function (s) {
+      if (s.id === 'home' || s.querySelector('.fvu-tools')) return; var tb = s.querySelector('.topbar'); if (!tb) return;
+      var w = mk('span', 'fvu-tools'), id = s.id;
+      var b = mk('button', 'fvu-tb', '🏅'); b.type = 'button'; b.setAttribute('data-fvu', 'info'); b.title = 'Medals, tips and bonuses'; b.addEventListener('click', function () { info(id); }); w.appendChild(b);
+      if (id !== 'chess' && canFs()) { var fb = mk('button', 'fvu-tb', '⛶'); fb.type = 'button'; fb.setAttribute('data-fvu', 'fs'); fb.title = 'Full screen'; fb.addEventListener('click', function () { toggleFs(s); }); w.appendChild(fb); }
+      tb.appendChild(w);
+    });
+    paintTools();
+  }
+  function paintTools() {
+    var id = activeId(), s = document.querySelector('.screen.active'); if (!s) return; var b = s.querySelector('[data-fvu="info"]'); if (!b) return;
+    var sec = secOf(id), lv = medalLvl(sec); b.textContent = lv ? MEDALS[lv - 1][1] : '🏅'; b.title = fmtM(sec) + ' played · tap for medals and tips';
+  }
+  function toggleFs(el) { try { if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } } catch (e) {} }
+
+  // ---------- 📊 info sheet ----------
+  function info(id) {
+    var old = $('fvu-info'); if (old) old.remove();
+    var sec = secOf(id), lv = medalLvl(sec), nx = MEDALS[lv], f = F(), ev = f && f.season ? f.season() : null, tips = TIPS[id] || [], vis = sess.id === id ? Math.floor((Date.now() - sess.t0) / 1000) : 0, gx = sess.id === id ? Math.max(0, S().xp - sess.xp0) : 0;
+    var m = mk('div', 'fvu-modal'); m.id = 'fvu-info'; m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+    var h = '<div class="fvu-sheet"><button class="fvu-x" type="button" aria-label="Close">✕</button><h3 style="margin:0">' + esc(gameName(id)) + '</h3>';
+    h += '<div class="fvu-row"><span class="ic">' + (lv ? MEDALS[lv - 1][1] : '🏅') + '</span><span>' + (lv ? '<b>' + MEDALS[lv - 1][2] + ' medal</b>' : '<b>No medal yet</b>') + '<small>' + fmtM(sec) + ' played in total' + (nx ? ' · ' + fmtM(nx[0] - sec) + ' more to ' + nx[1] + ' ' + nx[2] + ' (+' + nx[3] + ' 🎁)' : ' · you got every medal!') + '</small></span></div>';
+    var pr = nx ? Math.round(100 * (sec - (lv ? MEDALS[lv - 1][0] : 0)) / (nx[0] - (lv ? MEDALS[lv - 1][0] : 0))) : 100;
+    h += '<div class="fvu-bar2"><i style="width:' + pr + '%"></i></div><div class="fvu-meds">' + MEDALS.map(function (x, i) { return '<span class="' + (lv > i ? 'on' : '') + '" title="' + x[2] + ' at ' + fmtM(x[0]) + '">' + x[1] + '<small>' + fmtM(x[0]) + '</small></span>'; }).join('') + '</div>';
+    h += '<div class="fvu-row"><span class="ic">⏱️</span><span><b>This visit: ' + fmtM(vis) + '</b><small>+' + gx + ' XP earned here so far</small></span></div>';
+    if (ev) h += '<div class="fvu-row fvu-ev"><span class="ic">' + ev.ic + '</span><span><b>' + esc(ev.n) + ': ' + (ev.xpEff % 1 ? ev.xpEff.toFixed(2).replace(/0$/, '') : ev.xpEff) + 'x XP right now!</b><small>' + esc(ev.tip) + '</small></span></div>';
+    if (tips.length) h += '<div class="fvu-row"><span class="ic">💡</span><span><b>Tips</b>' + tips.map(function (x) { return '<small style="display:block;margin-top:3px">• ' + esc(x) + '</small>'; }).join('') + '</span></div>';
+    h += '<div style="display:flex;gap:8px;margin-top:10px"><button class="fvu-btn" type="button" data-fvu="rand">🎲 Random game</button><button class="fvu-btn" type="button" data-fvu="frm">🖼️ Frame: ' + (U.frames === 0 ? 'OFF' : 'ON') + '</button>' + (id !== 'chess' && canFs() ? '<button class="fvu-btn" type="button" data-fvu="fs2">⛶ Full screen</button>' : '') + '</div></div>';
+    m.innerHTML = h; document.body.appendChild(m);
+    m.querySelector('.fvu-x').addEventListener('click', function () { m.remove(); });
+    var r = m.querySelector('[data-fvu="rand"]'); if (r) r.addEventListener('click', function () { m.remove(); randomGame(id); });
+    var fr = m.querySelector('[data-fvu="frm"]'); if (fr) fr.addEventListener('click', function () { U.frames = U.frames === 0 ? 1 : 0; save(); applyFrame(); fr.textContent = '🖼️ Frame: ' + (U.frames === 0 ? 'OFF' : 'ON'); });
+    var fs = m.querySelector('[data-fvu="fs2"]'); if (fs) fs.addEventListener('click', function () { m.remove(); toggleFs(document.querySelector('.screen.active')); });
+  }
+  function randomGame(not) {
+    var ids = Array.prototype.map.call(document.querySelectorAll('#vault-grid .card[data-goto]'), function (c) { return c.getAttribute('data-goto'); }).filter(function (x) { return x !== not && !NOMEDAL[x] && x !== 'chess'; });
+    if (ids.length && window.go) window.go(ids[Math.floor(Math.random() * ids.length)]);
+  }
+
+  // ---------- 😴 stay awake ----------
+  var lock = null;
+  function wake(on) {
+    try {
+      if (on && !lock && navigator.wakeLock && document.visibilityState === 'visible') { navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }, function () {}); }
+      else if (!on && lock) { lock.release(); lock = null; }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { wake(sess.id && sess.id !== 'home'); });
+
+  // ---------- 🎃 holiday sparkles ----------
+  function sparkle() {
+    var old = $('fvu-sp'), f = F(), ev = f && f.season ? f.season() : null;
+    if (!ev || ev.wk || calm()) { if (old) old.remove(); return; }
+    if (old && old.getAttribute('data-ev') === ev.id) return; if (old) old.remove();
+    var box = mk('div', 'fvu-sp'); box.id = 'fvu-sp'; box.setAttribute('data-ev', ev.id); box.setAttribute('aria-hidden', 'true');
+    var E = [ev.ic].concat((ev.stk || []).map(function (z) { return z[0]; }));
+    for (var i = 0; i < 7; i++) { var s = mk('span', '', E[i % E.length]); s.style.left = (6 + i * 14) + '%'; s.style.animationDuration = (14 + (i * 5) % 9) + 's'; s.style.animationDelay = (-i * 2.3) + 's'; s.style.fontSize = (16 + (i * 7) % 12) + 'px'; box.appendChild(s); }
+    document.body.appendChild(box);
+  }
+
+
+  // ---------- 🖼️ a themed FRAME around every game (chess = the edge of a chessboard!) ----------
+  function emo(list, bg, w) {   // a row of little emoji tiles, repeated all the way round
+    var n = list.length, t = list.map(function (e, i) { return "<text x='" + (w / 2 + w * i) + "' y='" + Math.round(w * .76) + "' font-size='" + Math.round(w * .72) + "' text-anchor='middle'>" + e + '</text>'; }).join('');
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + (w * n) + "' height='" + w + "'>" + t + '</svg>';
+    return { w: w, bg: 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 0 0/' + (w * n) + 'px ' + w + 'px, ' + bg };
+  }
+  function chk(a, b, z) { return { w: z, bg: 'conic-gradient(' + a + ' 25%,' + b + ' 0 50%,' + a + ' 0 75%,' + b + ' 0) 0 0/' + (z * 2) + 'px ' + (z * 2) + 'px' }; }
+  function stripes(deg, a, b, z) { return { w: 14, bg: 'repeating-linear-gradient(' + deg + 'deg,' + a + ' 0 ' + z + 'px,' + b + ' ' + z + 'px ' + (z * 2) + 'px)' }; }
+  var FR = {
+    home: { w: 10, bg: 'linear-gradient(90deg,#ffb020,#ff5a8a,#8b5cf6,#3aa0f0,#22c08a,#ffb020)' },
+    chess: chk('#1f1f24', '#efe5d0', 11),
+    race: chk('#111', '#fff', 8),
+    orbit: { w: 14, bg: 'radial-gradient(circle at 30% 40%,#fff 1px,transparent 1.6px) 0 0/17px 17px,radial-gradient(circle at 70% 70%,#9cf 1px,transparent 1.5px) 0 0/23px 23px,linear-gradient(135deg,#0d1240,#3b1b7a)' },
+    gems: emo(['🍓', '🍇', '🍋', '🍏'], '#ffd9ea', 20),
+    cave: { w: 14, bg: 'repeating-linear-gradient(0deg,#0000 0 6px,#2a2118 6px 7px),repeating-linear-gradient(90deg,#6b5b4b 0 20px,#4a3d31 20px 21px),#5a4a3b' },
+    gadget: stripes(45, '#ffcf1f', '#222', 9),
+    squad: stripes(90, '#2d7dff', '#18449e', 12),
+    beat: emo(['⬅️', '⬇️', '⬆️', '➡️'], '#e6d4ff', 20),
+    quiz: emo(['❓', '💡'], '#fff0a8', 20),
+    honest: emo(['🧠', '❓'], '#ffd1e8', 20),
+    fact: emo(['✨', '🌟'], '#fff3c4', 20),
+    calc: emo(['1', '2', '3', '+', '=', '÷'], '#cfd6e0', 20),
+    wpm: emo(['⌨️', '💨'], '#d5dde8', 20),
+    cheat: emo(['📝', '🤫'], '#ffe0e0', 20),
+    boss: { w: 14, bg: 'repeating-linear-gradient(90deg,#ff7aa8 0 10px,#fff 10px 14px)' },
+    trick: emo(['💬', '😏'], '#e4f0ff', 20),
+    deals: emo(['💰', '🏷️'], '#cdeed2', 20),
+    states: emo(['🗺️', '🧭'], '#cfe8ff', 20),
+    whois: emo(['🏛️', '📜'], '#ead9b8', 20),
+    words: emo(['🟩', '🟨', '⬜', '🟩'], '#e9ecef', 18),
+    define: emo(['📚', '🔤'], '#e3e0ff', 20),
+    emoji: emo(['😀', '🤔', '😎'], '#fff0b3', 20),
+    parry: emo(['⚔️', '🛡️'], '#ffd0cc', 20),
+    confuse: emo(['🤖', '🌀'], '#e0d0ff', 20),
+    life: emo(['🌱', '🧬', '🌃'], '#d7f2de', 20),
+    rig: { w: 14, bg: 'linear-gradient(90deg,#0f3d2a 1px,transparent 1px) 0 0/14px 14px,linear-gradient(0deg,#0f3d2a 1px,transparent 1px) 0 0/14px 14px,#06190f' },
+    foul: { w: 14, bg: 'repeating-linear-gradient(90deg,#d9822b 0 24px,#fff 24px 26px)' },
+    rare: emo(['🦐', '🌊'], '#ffd9d2', 20),
+    steam: emo(['🎮', '💸'], '#cfe0f5', 20),
+    cavefallback: null
+  };
+  function frameEl() {
+    var f = $('fvu-frame'); if (f) return f;
+    f = mk('div', 'fvu-frame'); f.id = 'fvu-frame'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); return f;
+  }
+  function framesOn() { return U.frames !== 0 && !calm(); }
+  function applyFrame() {
+    var id = activeId(), f = frameEl(), d = FR[id];
+    if (!d || !framesOn() || document.querySelector('.chs-fs')) { f.style.display = 'none'; return; }
+    f.style.display = 'block'; f.style.padding = d.w + 'px'; f.style.background = d.bg; f.setAttribute('data-game', id);
+  }
+
+  // ---------- watching the screen ----------
+  function tick() {
+    var id = activeId();
+    if (id !== sess.id) {
+      var prev = sess.id;
+      if (prev && prev !== 'home' && !NOMEDAL[prev]) {
+        var sec = Math.floor((Date.now() - sess.t0) / 1000), gained = Math.max(0, S().xp - sess.xp0);
+        if (sec >= 45) { toast('⏱️ <b>' + fmtM(sec) + ' in ' + esc(gameName(prev)) + '</b><br><small>+' + gained + ' XP · nice playing!</small>'); U.last = prev; save(); }
+      }
+      sess = { id: id, t0: Date.now(), xp0: S().xp };
+      if (id !== 'home' && !NOMEDAL[id]) { U.last = id; save(); }
+      wake(id !== 'home'); applyFrame(); paintTools(); if (id === 'home') paintCards();
+    }
+  }
+  function init() {
+    addTools(); applyFrame(); paintCards(); sparkle(); sess = { id: activeId(), t0: Date.now(), xp0: S().xp };
+    setInterval(function () { tick(); }, 800);
+    setInterval(function () { checkMedals(); paintTools(); paintCards(); sparkle(); applyFrame(); }, 3000);
+    setTimeout(checkMedals, 1500);
+  }
+  var css = mk('style'); css.textContent =
+    // 🎨 polish for everything
+    '*{-webkit-tap-highlight-color:transparent}button,.card,.back,select,input{touch-action:manipulation}' +
+    '.screen.active{animation:fvuIn .28s ease both}@keyframes fvuIn{from{opacity:0}to{opacity:1}}' +
+    '#vault-grid .card{transition:transform .15s ease,box-shadow .2s ease}#vault-grid .card:hover{transform:translateY(-2px)}#vault-grid .card:active{transform:scale(.98)}' +
+    'button:not(:disabled):active{filter:brightness(.95)}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}' +
+    '.topbar .back{white-space:nowrap;flex:none}.topbar .screen-title{min-width:0;line-height:1.15}' +
+    '.fvu-tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}' +
+    '.fvu-tb{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:0;width:34px;height:34px;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}' +
+    '.fvu-cm{position:absolute;right:12px;bottom:12px;padding:2px 9px;border-radius:99px;background:var(--panel-2,var(--panel));border:1px solid var(--line);font-size:.72rem;font-weight:800;color:var(--muted)}' +
+    '.fvu-modal{position:fixed;inset:0;z-index:9500;background:#0008;display:flex;align-items:flex-end;justify-content:center}' +
+    '.fvu-sheet{position:relative;width:min(520px,100%);max-height:85dvh;overflow:auto;background:var(--bg);color:var(--fg);border-radius:20px 20px 0 0;padding:18px 16px 22px;border:1px solid var(--line)}' +
+    '.fvu-x{position:absolute;right:10px;top:10px;border:0;background:var(--panel);color:var(--fg);border-radius:99px;width:32px;height:32px;cursor:pointer}' +
+    '.fvu-row{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:8px 0}.fvu-row .ic{font-size:1.5rem}.fvu-row b{display:block}.fvu-row small{display:block;color:var(--muted)}' +
+    '.fvu-ev{border-color:#ff7a3d;background:linear-gradient(135deg,#ff7a3d22,#ffb02011)}' +
+    '.fvu-bar2{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0}.fvu-bar2 i{display:block;height:100%;background:var(--accent);border-radius:99px}' +
+    '.fvu-meds{display:flex;justify-content:space-between;margin-bottom:6px}.fvu-meds span{text-align:center;font-size:1.4rem;filter:grayscale(1);opacity:.4}.fvu-meds span.on{filter:none;opacity:1}.fvu-meds small{display:block;font-size:.65rem;color:var(--muted)}' +
+    '.fvu-btn{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}' +
+    '.fvu-toast{position:fixed;left:50%;bottom:78px;transform:translate(-50%,20px);opacity:0;z-index:9600;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:10px 16px;text-align:center;box-shadow:0 8px 24px #0004;transition:all .3s;max-width:90vw}.fvu-toast.in{opacity:1;transform:translate(-50%,0)}' +
+    '.fvu-frame{position:fixed;inset:0;pointer-events:none;z-index:6;box-sizing:border-box;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;display:none}' +
+    '.fvu-sp{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.fvu-sp span{position:absolute;top:-8%;opacity:.22;animation:fvuFall linear infinite}@keyframes fvuFall{to{transform:translateY(115vh) rotate(40deg)}}' +
+    '@media (prefers-reduced-motion:reduce){.screen.active{animation:none}.fvu-sp{display:none}}.fvq-calm .fvu-sp{display:none}.fvq-calm .screen.active{animation:none}';
+  document.head.appendChild(css);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 300); }); else setTimeout(init, 300);
+  window.fvUp = { pending: function () { return tq.slice(); }, backdate: function (sec) { sess.t0 -= sec * 1000; }, frames: FR, applyFrame: applyFrame, medals: MEDALS, tips: TIPS, medalLvl: medalLvl, checkMedals: checkMedals, info: info, tick: tick, tools: addTools, sparkle: sparkle, U: function () { return U; } };
 })();
 
 </script>
