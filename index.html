@@ -47009,7 +47009,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   // ---------- home cards: medal + minutes ----------
   function paintCards() {
     Array.prototype.forEach.call(document.querySelectorAll('#vault-grid .card[data-goto]'), function (c) {
-      var id = c.getAttribute('data-goto'); if (NOMEDAL[id]) return; var sec = secOf(id), lv = medalLvl(sec), ch = c.querySelector('.fvu-cm');
+      var id = c.getAttribute('data-goto'), fe = c.querySelector('.fvu-cf'), fd = FRC[id];
+      if (fd && framesOn()) { if (!fe) { fe = mk('span', 'fvu-cf'); fe.setAttribute('aria-hidden', 'true'); c.appendChild(fe); } if (fe.getAttribute('data-g') !== id) { fe.setAttribute('data-g', id); fe.style.padding = fd.w + 'px'; fe.style.background = fd.bg; } } else if (fe) fe.remove();
+      if (NOMEDAL[id]) return; var sec = secOf(id), lv = medalLvl(sec), ch = c.querySelector('.fvu-cm');
       if (!sec) { if (ch) ch.remove(); return; }
       if (!ch) { ch = mk('span', 'fvu-cm'); c.appendChild(ch); }
       ch.textContent = (lv ? MEDALS[lv - 1][1] + ' ' : '') + fmtM(sec); ch.title = lv ? MEDALS[lv - 1][2] + ' medal' : 'Time played';
@@ -47051,7 +47053,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     m.innerHTML = h; document.body.appendChild(m);
     m.querySelector('.fvu-x').addEventListener('click', function () { m.remove(); });
     var r = m.querySelector('[data-fvu="rand"]'); if (r) r.addEventListener('click', function () { m.remove(); randomGame(id); });
-    var fr = m.querySelector('[data-fvu="frm"]'); if (fr) fr.addEventListener('click', function () { U.frames = U.frames === 0 ? 1 : 0; save(); applyFrame(); fr.textContent = '🖼️ Frame: ' + (U.frames === 0 ? 'OFF' : 'ON'); });
+    var fr = m.querySelector('[data-fvu="frm"]'); if (fr) fr.addEventListener('click', function () { setFrames(U.frames === 0); fr.textContent = '🖼️ Frame: ' + (U.frames === 0 ? 'OFF' : 'ON'); });
     var fs = m.querySelector('[data-fvu="fs2"]'); if (fs) fs.addEventListener('click', function () { m.remove(); toggleFs(document.querySelector('.screen.active')); });
   }
   function randomGame(not) {
@@ -47082,20 +47084,22 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
 
 
   // ---------- 🖼️ a themed FRAME around every game (chess = the edge of a chessboard!) ----------
-  function emo(list, bg, w) {   // a row of little emoji tiles, repeated all the way round
+  var SM = false;   // true while building the thinner frames used on the home cards
+  function emo(list, bg, w) {
+    if (SM) w = Math.round(w * .72);   // a row of little emoji tiles, repeated all the way round
     var n = list.length, t = list.map(function (e, i) { return "<text x='" + (w / 2 + w * i) + "' y='" + Math.round(w * .76) + "' font-size='" + Math.round(w * .72) + "' text-anchor='middle'>" + e + '</text>'; }).join('');
     var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + (w * n) + "' height='" + w + "'>" + t + '</svg>';
     return { w: w, bg: 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 0 0/' + (w * n) + 'px ' + w + 'px, ' + bg };
   }
-  function chk(a, b, z) { return { w: z, bg: 'conic-gradient(' + a + ' 25%,' + b + ' 0 50%,' + a + ' 0 75%,' + b + ' 0) 0 0/' + (z * 2) + 'px ' + (z * 2) + 'px' }; }
-  function stripes(deg, a, b, z) { return { w: 14, bg: 'repeating-linear-gradient(' + deg + 'deg,' + a + ' 0 ' + z + 'px,' + b + ' ' + z + 'px ' + (z * 2) + 'px)' }; }
-  var FR = {
-    home: { w: 10, bg: 'linear-gradient(90deg,#ffb020,#ff5a8a,#8b5cf6,#3aa0f0,#22c08a,#ffb020)' },
+  function chk(a, b, z) { if (SM) z = Math.round(z * .65); return { w: z, bg: 'conic-gradient(' + a + ' 25%,' + b + ' 0 50%,' + a + ' 0 75%,' + b + ' 0) 0 0/' + (z * 2) + 'px ' + (z * 2) + 'px' }; }
+  function stripes(deg, a, b, z) { if (SM) z = Math.round(z * .7); return { w: SM ? 10 : 14, bg: 'repeating-linear-gradient(' + deg + 'deg,' + a + ' 0 ' + z + 'px,' + b + ' ' + z + 'px ' + (z * 2) + 'px)' }; }
+  function buildFR() { return {
+    home: { w: SM ? 7 : 10, bg: 'linear-gradient(90deg,#ffb020,#ff5a8a,#8b5cf6,#3aa0f0,#22c08a,#ffb020)' },
     chess: chk('#1f1f24', '#efe5d0', 11),
     race: chk('#111', '#fff', 8),
-    orbit: { w: 14, bg: 'radial-gradient(circle at 30% 40%,#fff 1px,transparent 1.6px) 0 0/17px 17px,radial-gradient(circle at 70% 70%,#9cf 1px,transparent 1.5px) 0 0/23px 23px,linear-gradient(135deg,#0d1240,#3b1b7a)' },
+    orbit: { w: SM ? 10 : 14, bg: 'radial-gradient(circle at 30% 40%,#fff 1px,transparent 1.6px) 0 0/17px 17px,radial-gradient(circle at 70% 70%,#9cf 1px,transparent 1.5px) 0 0/23px 23px,linear-gradient(135deg,#0d1240,#3b1b7a)' },
     gems: emo(['🍓', '🍇', '🍋', '🍏'], '#ffd9ea', 20),
-    cave: { w: 14, bg: 'repeating-linear-gradient(0deg,#0000 0 6px,#2a2118 6px 7px),repeating-linear-gradient(90deg,#6b5b4b 0 20px,#4a3d31 20px 21px),#5a4a3b' },
+    cave: { w: SM ? 10 : 14, bg: 'repeating-linear-gradient(0deg,#0000 0 6px,#2a2118 6px 7px),repeating-linear-gradient(90deg,#6b5b4b 0 20px,#4a3d31 20px 21px),#5a4a3b' },
     gadget: stripes(45, '#ffcf1f', '#222', 9),
     squad: stripes(90, '#2d7dff', '#18449e', 12),
     beat: emo(['⬅️', '⬇️', '⬆️', '➡️'], '#e6d4ff', 20),
@@ -47105,7 +47109,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     calc: emo(['1', '2', '3', '+', '=', '÷'], '#cfd6e0', 20),
     wpm: emo(['⌨️', '💨'], '#d5dde8', 20),
     cheat: emo(['📝', '🤫'], '#ffe0e0', 20),
-    boss: { w: 14, bg: 'repeating-linear-gradient(90deg,#ff7aa8 0 10px,#fff 10px 14px)' },
+    boss: { w: SM ? 10 : 14, bg: 'repeating-linear-gradient(90deg,#ff7aa8 0 10px,#fff 10px 14px)' },
     trick: emo(['💬', '😏'], '#e4f0ff', 20),
     deals: emo(['💰', '🏷️'], '#cdeed2', 20),
     states: emo(['🗺️', '🧭'], '#cfe8ff', 20),
@@ -47116,17 +47120,25 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     parry: emo(['⚔️', '🛡️'], '#ffd0cc', 20),
     confuse: emo(['🤖', '🌀'], '#e0d0ff', 20),
     life: emo(['🌱', '🧬', '🌃'], '#d7f2de', 20),
-    rig: { w: 14, bg: 'linear-gradient(90deg,#0f3d2a 1px,transparent 1px) 0 0/14px 14px,linear-gradient(0deg,#0f3d2a 1px,transparent 1px) 0 0/14px 14px,#06190f' },
-    foul: { w: 14, bg: 'repeating-linear-gradient(90deg,#d9822b 0 24px,#fff 24px 26px)' },
+    rig: { w: SM ? 10 : 14, bg: 'linear-gradient(90deg,#0f3d2a 1px,transparent 1px) 0 0/14px 14px,linear-gradient(0deg,#0f3d2a 1px,transparent 1px) 0 0/14px 14px,#06190f' },
+    foul: { w: SM ? 10 : 14, bg: 'repeating-linear-gradient(90deg,#d9822b 0 24px,#fff 24px 26px)' },
     rare: emo(['🦐', '🌊'], '#ffd9d2', 20),
     steam: emo(['🎮', '💸'], '#cfe0f5', 20),
     cavefallback: null
-  };
+  }; }
+  var FR = buildFR(); SM = true; var FRC = buildFR(); SM = false;
   function frameEl() {
     var f = $('fvu-frame'); if (f) return f;
     f = mk('div', 'fvu-frame'); f.id = 'fvu-frame'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); return f;
   }
   function framesOn() { return U.frames !== 0 && !calm(); }
+  function setFrames(on) { U.frames = on ? 1 : 0; save(); applyFrame(); paintCards(); paintFrmBtn(); }
+  function paintFrmBtn() { var b = $('fvu-frmBtn'); if (b) b.innerHTML = '🖼️ Frames <small>' + (U.frames === 0 ? 'off · tap to turn on' : 'on · tap to turn off') + '</small>'; }
+  function mountFrmBtn() {
+    if ($('fvu-frmBtn')) return; var hero = document.querySelector('#home .hero'); if (!hero) return;
+    var b = mk('button'); b.type = 'button'; b.id = 'fvu-frmBtn'; b.addEventListener('click', function () { setFrames(U.frames === 0); });
+    var m = $('fv-modeBtn'); if (m && m.parentNode === hero) hero.insertBefore(b, m.nextSibling); else hero.appendChild(b); paintFrmBtn();
+  }
   function applyFrame() {
     var id = activeId(), f = frameEl(), d = FR[id];
     if (!d || !framesOn() || document.querySelector('.chs-fs')) { f.style.display = 'none'; return; }
@@ -47148,9 +47160,9 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
   }
   function init() {
-    addTools(); applyFrame(); paintCards(); sparkle(); sess = { id: activeId(), t0: Date.now(), xp0: S().xp };
+    addTools(); applyFrame(); paintCards(); mountFrmBtn(); sparkle(); sess = { id: activeId(), t0: Date.now(), xp0: S().xp };
     setInterval(function () { tick(); }, 800);
-    setInterval(function () { checkMedals(); paintTools(); paintCards(); sparkle(); applyFrame(); }, 3000);
+    setInterval(function () { checkMedals(); paintTools(); paintCards(); sparkle(); applyFrame(); mountFrmBtn(); }, 3000);
     setTimeout(checkMedals, 1500);
   }
   var css = mk('style'); css.textContent =
@@ -47162,6 +47174,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     '.topbar .back{white-space:nowrap;flex:none}.topbar .screen-title{min-width:0;line-height:1.15}' +
     '.fvu-tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}' +
     '.fvu-tb{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:0;width:34px;height:34px;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}' +
+    '.fvu-cf{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-sizing:border-box;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}#vault-grid .card{overflow:hidden}' +
+    '#fvu-frmBtn{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0 8px;border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}#fvu-frmBtn small{font-weight:600;color:var(--muted);font-size:.75em}#fvu-frmBtn:hover{border-color:var(--accent)}' +
     '.fvu-cm{position:absolute;right:12px;bottom:12px;padding:2px 9px;border-radius:99px;background:var(--panel-2,var(--panel));border:1px solid var(--line);font-size:.72rem;font-weight:800;color:var(--muted)}' +
     '.fvu-modal{position:fixed;inset:0;z-index:9500;background:#0008;display:flex;align-items:flex-end;justify-content:center}' +
     '.fvu-sheet{position:relative;width:min(520px,100%);max-height:85dvh;overflow:auto;background:var(--bg);color:var(--fg);border-radius:20px 20px 0 0;padding:18px 16px 22px;border:1px solid var(--line)}' +
@@ -47177,7 +47191,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     '@media (prefers-reduced-motion:reduce){.screen.active{animation:none}.fvu-sp{display:none}}.fvq-calm .fvu-sp{display:none}.fvq-calm .screen.active{animation:none}';
   document.head.appendChild(css);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 300); }); else setTimeout(init, 300);
-  window.fvUp = { pending: function () { return tq.slice(); }, backdate: function (sec) { sess.t0 -= sec * 1000; }, frames: FR, applyFrame: applyFrame, medals: MEDALS, tips: TIPS, medalLvl: medalLvl, checkMedals: checkMedals, info: info, tick: tick, tools: addTools, sparkle: sparkle, U: function () { return U; } };
+  window.fvUp = { setFrames: setFrames, cardFrames: FRC, pending: function () { return tq.slice(); }, backdate: function (sec) { sess.t0 -= sec * 1000; }, frames: FR, applyFrame: applyFrame, medals: MEDALS, tips: TIPS, medalLvl: medalLvl, checkMedals: checkMedals, info: info, tick: tick, tools: addTools, sparkle: sparkle, U: function () { return U; } };
 })();
 
 </script>
