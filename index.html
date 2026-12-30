@@ -39871,7 +39871,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function lineNow() { return routeOf(OPEN[game.lesson], game.route || 0); }
     function altNow() { var L = OPEN[game.lesson]; return game.route && L.alts ? L.alts[game.route - 1] : null; }
     function lessonProgress() {
-      var L = lessonOf(), tr = game.attempt > 1 ? ' · try #' + game.attempt : '';
+      var L = lessonOf(), tr = game.kind === 'op' && game.phase === 'test' ? ' · try ' + game.attempt + ' of ' + TRIES : game.attempt > 1 ? ' · try #' + game.attempt : '';
       if (game.kind === 'op') {
         var ln = lineNow(), total = yourMoves(L, null, ln).length, done = yourMoves(L, game.step, ln).length;
         if (game.phase === 'test') {   // 🧪 round 2 of 3 ✅⬜⬜ · move 3 of 6
@@ -40152,6 +40152,15 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     function holEv() { return window.fvFun && window.fvFun.season ? window.fvFun.season() : null; }
     function holPick(id) { var e = window.fvFun && window.fvFun.pick ? window.fvFun.pick(id) : null; return e ? '<i class="chs-hol">' + e.ic + ' ' + esc(e.n) + ' pick!</i>' : ''; }
     function holFirst(a) { var h = a.filter(function (L) { return window.fvFun && window.fvFun.pick && window.fvFun.pick(L.id); }); return h.concat(a.filter(function (L) { return h.indexOf(L) < 0; })); }
+    function memBar(m) {   // 🧠 how many openings you memorized / are rusty / forgot
+      var mem = 0, rus = 0, fg = 0, lrn = 0;
+      CHESS_OPENINGS.forEach(function (L) { var lv = S.learn['op:' + L.id] || 0; if (memorized(L.id)) mem++; else if (isForgot(L.id)) fg++; else if (lv >= 2) { lrn++; if (rusty(L.id)) rus++; } });
+      if (!mem && !fg && !lrn) return;
+      var b = mk('div', 'panel chs-membar'); b.id = 'chs-membar';
+      b.innerHTML = '<b>🧠 Your memory</b><span>🧠 ' + mem + ' memorized</span><span>⭐ ' + lrn + ' learned' + (rus ? ' (💭 ' + rus + ' rusty)' : '') + '</span><span>🌫️ ' + fg + ' forgotten</span><small>Review on ' + MEM_N + ' different days in a row to memorize an opening. After 3 days with no review you forget it!</small>';
+      m.appendChild(b);
+      if (!document.getElementById('chs-mem-css')) { var st = document.createElement('style'); st.id = 'chs-mem-css'; st.textContent = '.chs-membar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px}.chs-membar small{flex-basis:100%;color:var(--muted)}.chs-memline{background:var(--panel-2,var(--panel));border-radius:12px;padding:8px 12px}'; document.head.appendChild(st); }
+    }
     function holBanner(m) {
       var e = holEv(); if (!e || !e.ops) return;
       var bar = mk('div', 'chs-holbar'); bar.id = 'chs-holbar';
@@ -40193,8 +40202,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         }
         var lv = S.learn[kind + ':' + L.id] || 0, b = mk('button', 'chs-lesson' + (lv >= 2 ? ' done' : lv ? ' half' : '')); b.type = 'button'; b.setAttribute('data-lesson', L.id);
         var sub = kind === 'op' ? (L.side === 'w' ? '⚪ You play White' : '⚫ You play Black') + (L.any ? ' · 🔀 Any order' : '') + (L.sys && kind === 'op' ? ' · 🔁 Every game' : '') + (L.mate ? ' · 💀 Ends in checkmate' : '') + (L.pro ? ' · 🏆 Pro favorite' : '') + (L.alts ? ' · 😮 ' + L.alts.length + (L.alts.length === 1 ? ' surprise' : ' surprises') + (lv && !S.seen['op:' + L.id] ? ' to play' : '') : '') : L.parts[0].drill ? '🤖 Practice vs the computer' : '🎯 Checkmate in ' + L.parts[0].n + (L.parts.length > 1 ? ' · ' + L.parts.length + ' puzzles' : '');
-        b.innerHTML = '<span class="chs-le">' + L.e + '</span><span class="chs-lt"><b>' + L.n + '</b><small>' + L.d + '</small>' + holPick(L.id) + '<i>' + sub + '</i>' + (lv === 1 ? '<i class="chs-ltodo">🧪 Test left!</i>' : '') + '</span>' +
-          (lv >= 2 ? '<span class="chs-ldone" title="Learned!">⭐</span>' : lv ? '<span class="chs-ldone" title="Test left">🧪</span>' : '');
+        b.innerHTML = '<span class="chs-le">' + L.e + '</span><span class="chs-lt"><b>' + L.n + '</b><small>' + L.d + '</small>' + holPick(L.id) + '<i>' + sub + '</i>' + memTag(L.id, lv, kind) + '</span>' +
+          (lv >= 2 ? '<span class="chs-ldone" title="Learned!">' + (kind === 'op' && memorized(L.id) ? '🧠' : '⭐') + '</span>' : lv ? '<span class="chs-ldone" title="Test left">' + (kind === 'op' && isForgot(L.id) ? '🌫️' : '🧪') + '</span>' : '');
         b.addEventListener('click', function () { if (lv) lessonChoice(kind, L); else startLesson(kind, L.id); });
         list.appendChild(b);
       });
@@ -40577,35 +40586,73 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       game.busy = true; game.failed = '❌ Not quite! Get ready to try again…';
       if (!quiet) sound('wrong');
       if (answer) { hint = { from: answer.slice(0, 2), to: answer.slice(2, 4) }; sel = null; targets = []; }
-      coachSays(msg + '\n🔁 Let’s try the test again' + (kind === 'mate' ? ', with a new position!' : ', from round 1!'));
+      var outT = kind === 'op' && at >= TRIES;
+      coachSays(msg + (outT ? '\n😓 That was your last try!' : '\n🔁 Let’s try the test again' + (kind === 'mate' ? ', with a new position!' : ', from round 1!') + (kind === 'op' ? ' (try ' + (at + 1) + ' of ' + TRIES + ')' : '')));
       render();
       var my = token;
-      lessonTm = setTimeout(function () { if (my !== token || !isTest()) return; startTest(kind, id, at + 1, ver + 1); }, answer ? 4500 : 3800);
+      lessonTm = setTimeout(function () { if (my !== token || !isTest()) return; if (outT) outOfTries(kind, id); else startTest(kind, id, at + 1, ver + 1); }, answer ? 4500 : 3800);
     }
     // ---- 🔁 Time to remember! Learned openings come back for a quick test after 1, 3, 7, 14, then 30 days (you can skip it) ----
     // S.rev['op:italian'] = { at: when you last passed, n: how many reviews in a row, snooze: skipped until }
-    var REV_DAYS = [1, 3, 7, 14, 30], revId = null;
+    // 🧠 MEMORY: not practicing an opening for 3 days = you FORGET it (back to 🧪). Each test gives you 3 tries.
+    // Pass reviews on 4 DIFFERENT days in a row (without running out of tries) = 🧠 MEMORIZED!
+    // S.rev['op:italian'] = { at: when you last passed, s: reviews passed in a row, snooze: skipped until, forgot: 1 }   S.mem['op:italian'] = 1
+    var REV_DAYS = [1, 2, 2, 2], FORGET_DAYS = 3, MEM_N = 4, TRIES = 3, revId = null, lastRev = null;
+    function dayKey(t) { var d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+    function memorized(id) { return !!(S.mem && S.mem['op:' + id]); }
+    function isForgot(id) { var r = S.rev && S.rev['op:' + id]; return !!(r && r.forgot); }
+    function rusty(id) { var r = S.rev && S.rev['op:' + id]; return !!(r && !r.forgot && !memorized(id) && (S.learn['op:' + id] || 0) >= 2 && Date.now() > r.at + 2 * 864e5); }
     function revDue() {
-      var now = Date.now(), out = [], ch = false; S.rev = S.rev || {};
+      var now = Date.now(), out = [], ch = false; S.rev = S.rev || {}; S.mem = S.mem || {};
       CHESS_OPENINGS.forEach(function (L) {
-        if ((S.learn['op:' + L.id] || 0) < 2) return;
-        var r = S.rev['op:' + L.id]; if (!r) { r = S.rev['op:' + L.id] = { at: now, n: 0 }; ch = true; }   // (learned before this update: the first review comes in 1 day)
-        var due = r.at + REV_DAYS[Math.min(r.n || 0, REV_DAYS.length - 1)] * 864e5;
+        var key = 'op:' + L.id, lv = S.learn[key] || 0, r = S.rev[key];
+        if (S.mem[key] || lv < 1) return;
+        if (lv < 2 && !(r && r.forgot)) return;   // (not learned yet)
+        if (!r) { r = S.rev[key] = { at: now, s: 0 }; ch = true; }   // (learned before this update: the first review comes in 1 day)
+        if (r.s == null) { r.s = 0; ch = true; }
+        if (lv >= 2 && now > r.at + FORGET_DAYS * 864e5) { S.learn[key] = 1; r.forgot = 1; r.s = 0; ch = true; }   // 🌫️ you forgot it!
+        var due = r.forgot ? 0 : r.at + REV_DAYS[Math.min(r.s, REV_DAYS.length - 1)] * 864e5;
         if (now >= due && now >= (r.snooze || 0)) out.push({ L: L, over: now - due });
       });
       if (ch) save();
       out.sort(function (a, b) { return b.over - a.over; });
       return out.map(function (x) { return x.L; });
     }
-    function revDone(id, attempt) {   // you passed the test of an opening you had learned
-      S.rev = S.rev || {}; var r = S.rev['op:' + id], was = revId === id;
-      S.rev['op:' + id] = { at: Date.now(), n: was && attempt === 1 ? Math.min(((r && r.n) || 0) + 1, REV_DAYS.length - 1) : was ? ((r && r.n) || 0) : 0 };
-      if (was) revId = null;
+    function revDone(id, attempt) {   // you passed the test of an opening
+      S.rev = S.rev || {}; S.mem = S.mem || {}; var key = 'op:' + id, r = S.rev[key], now = Date.now(), was = (S.learn[key] || 0) >= 2 && r && !r.forgot;
+      lastRev = { s: 0, mem: false, review: false, again: false, forgot: !!(r && r.forgot) };
+      if (was) {   // a review: counts once per day
+        var s = r.s || 0; if (dayKey(r.at) !== dayKey(now)) s++; else lastRev.again = true;
+        S.rev[key] = { at: now, s: s }; lastRev.s = s; lastRev.review = true;
+        if (s >= MEM_N) { S.mem[key] = 1; lastRev.mem = true; }
+      } else S.rev[key] = { at: now, s: 0 };   // learned (or got it back after forgetting): the streak starts now
+      if (revId === id) revId = null;
+    }
+    function memTag(id, lv, kind) {
+      if (kind !== 'op') return lv === 1 ? '<i class="chs-ltodo">🧪 Test left!</i>' : '';
+      if (memorized(id)) return '<i class="chs-ltodo" style="background:#7c3aed">🧠 Memorized!</i>';
+      if (isForgot(id)) return '<i class="chs-ltodo" style="background:#64748b">🌫️ You forgot it! Retake the test</i>';
+      if (lv === 1) return '<i class="chs-ltodo">🧪 Test left!</i>';
+      if (lv >= 2) { var r = S.rev && S.rev['op:' + id]; return '<i class="chs-ltodo" style="background:' + (rusty(id) ? '#f59e0b' : '#0ea5e9') + '">' + (rusty(id) ? '💭 Getting rusty: review it!' : '🧠 ' + ((r && r.s) || 0) + ' of ' + MEM_N + ' reviews') + '</i>'; }
+      return '';
+    }
+    function outOfTries(kind, id) {   // 😓 3 tries used up
+      var L = OPEN[id], key = 'op:' + id, wasLearned = (S.learn[key] || 0) >= 2; revId = null; S.rev = S.rev || {};
+      if (wasLearned || (S.rev[key] && S.rev[key].forgot)) { S.learn[key] = 1; S.rev[key] = { at: Date.now(), s: 0, forgot: 1 }; }
+      save();
+      openCard(function (c) {
+        c.appendChild(mk('div', 'chs-big', '😓'));
+        c.appendChild(mk('h3', null, 'Out of tries!'));
+        c.appendChild(mk('p', null, 'You used all ' + TRIES + ' tries on ' + nameOf(L) + '. ' + (wasLearned ? 'Your memory streak starts over, and the opening is 🌫️ forgotten until you pass the test again. ' : '') + 'Look at the lesson once more, then take the test again. You can do it! 💪'));
+        var lb = mk('button', 'btn', '📖 Learn it again'); lb.type = 'button'; lb.id = 'chs-triesLearn'; lb.addEventListener('click', function () { startLesson(kind, id); }); c.appendChild(lb);
+        var tb = mk('button', 'btn ghost', '🧪 New test (3 new tries)'); tb.type = 'button'; tb.id = 'chs-triesAgain'; tb.addEventListener('click', function () { startTest(kind, id, 1); }); c.appendChild(tb);
+        var no = mk('button', 'btn ghost', '📚 Lessons'); no.type = 'button'; no.addEventListener('click', function () { closeCard(); showLessons(viewOf(kind, L)); }); c.appendChild(no);
+      });
     }
     function revBanner(m) {
       var due = revDue(); if (!due.length) return;
       var box = mk('div', 'panel chs-rev'); box.id = 'chs-rev';
-      box.innerHTML = '<div class="chs-big">🔁</div><div><b>Time to remember!</b><p>' + (due.length === 1 ? 'You learned ' + esc(due[0].n) + ' a while ago.' : 'You learned ' + due.length + ' openings a while ago, like ' + esc(due[0].n) + '.') + ' A quick test helps your brain keep them for good! 🧠 (You can skip it.)</p></div>';
+      box.innerHTML = '<div class="chs-big">' + (isForgot(due[0].id) ? '🌫️' : '🔁') + '</div><div><b>' + (isForgot(due[0].id) ? 'You forgot something!' : 'Time to remember!') + '</b><p>' + (isForgot(due[0].id) ? 'You did not practice ' + esc(due[0].n) + ' for 3 days, so it faded away. Pass the test to get it back! ' : '') + (isForgot(due[0].id) ? '' : due.length === 1 ? 'You learned ' + esc(due[0].n) + ' a while ago.' : 'You learned ' + due.length + ' openings a while ago, like ' + esc(due[0].n) + '.') + ' A quick test helps your brain keep them for good! 🧠 (You can skip it.)</p></div>';
       var row = mk('div', 'chs-revrow');
       var go = mk('button', 'btn', '▶ Remember ' + due[0].e + ' ' + due[0].n); go.type = 'button'; go.id = 'chs-revGo';
       go.addEventListener('click', function () { revId = due[0].id; startTest('op', due[0].id); });
@@ -40636,6 +40683,13 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
           c.appendChild(mk('h3', null, 'Test passed! You ' + (kind === 'op' ? 'learned ' + nameOf(L) : 'mastered the ' + L.n) + '!'));
           c.appendChild(mk('p', 'chs-quote', '🤖 “' + pick(['Beep boop… you beat me fair and square!', 'My circuits are fried. Great job!', 'Bzzzt! You’re too good for me!']) + '”'));
           c.appendChild(mk('p', null, (at === 1 ? '🎯 First try! ' : '💪 You kept trying and passed! ') + (op && n > 1 ? (won === n ? '🌟 All ' + n + ' rounds right! ' : won + ' of ' + n + ' rounds right. ') : '') + learned(view) + ' of ' + list.length + (view === 'mate' ? ' checkmates' : view === 'dead' ? ' deadly openings' : view === 'counter' ? ' counters' : ' openings') + ' learned.'));
+          if (op && lastRev) {   // 🧠 memory streak
+            var mm = mk('p', 'chs-memline');
+            if (lastRev.mem) { mm.innerHTML = '🧠 <b>MEMORIZED!</b> You passed ' + MEM_N + ' reviews in a row on different days. You really know it now! (+80 XP, +1 🎁)'; try { if (window.fvFun) { window.fvFun.addXp(80, 1); window.fvFun.grantChest(1); } } catch (e) {} }
+            else if (lastRev.review) mm.innerHTML = lastRev.again ? '🧠 You already reviewed it today. Come back tomorrow to keep your streak!' : '🧠 <b>Memory streak: ' + lastRev.s + ' of ' + MEM_N + '</b>. Review again tomorrow or the day after! (Wait 3 days and you forget it.)';
+            else mm.innerHTML = '🧠 Now practice it on ' + MEM_N + ' different days in a row to <b>memorize</b> it. Do not wait more than 3 days or you will forget it!';
+            c.appendChild(mm);
+          }
           if (op && n > 1) c.appendChild(mk('p', 'chs-rounds', rounds));
           if (keep && !keep.over) {   // keep playing from your last right round (not after a trap that ended in checkmate)
             var gm = goodMatch(), kp = mk('button', 'btn', '♟️ Keep playing vs ' + gm.e + ' ' + gm.n + ' (' + gm.elo + ')'); kp.type = 'button'; kp.id = 'chs-keepPlaying';
@@ -44189,6 +44243,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     }
     var menuPage = 'main';   // 'main' | 'openings' (everything about openings lives on one page)
     function showMenu() {
+      revDue();   // (forgetting happens here)
       cancelThinking(); dropGhost(); down = null; pauseClock(); clearTimeout(flipTm);
       $('game').hidden = true; $('menu').hidden = false;
       var m = $('menu'), gm = goodMatch(); m.innerHTML = '';
@@ -44225,7 +44280,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         '<button type="button" class="chs-lbtn chs-lpos" data-learn="pos" id="chs-posBtn"><span class="chs-lic">📍</span><b>Positions</b><small>What do I do now? ' + CHESS_POS.filter(function (L) { return (S.learn['pos:' + L.id] || 0) >= 2; }).length + ' of ' + CHESS_POS.length + ' learned</small></button>' +
         '<button type="button" class="chs-lbtn chs-ldream" data-learn="dream" id="chs-dreamBtn"><span class="chs-lic">🧙</span><b>Dream Opening</b><small>Describe what you want, and find openings that match</small></button>' +
         '<button type="button" class="chs-lbtn chs-lfind" data-learn="find" id="chs-findBtn"><span class="chs-lic">🔎</span><b>Find an Opening</b><small>Search all ' + CHESS_OPENINGS.length + ' openings by name</small></button>';
-      learn.addEventListener('click', function (e) { var b = e.target.closest('[data-learn]'); if (!b) return; var dk = b.getAttribute('data-learn'); if (dk === 'openhub') { menuPage = 'openings'; showMenu(); } else if (dk === 'pros') { showLessons('op'); var pd = document.getElementById('chs-prorec'); if (pd) pd.open = true; } else if (dk === 'workout') { window.fvWork.hub({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (dk === 'threat') { window.fvThreat.hub({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (b.getAttribute('data-learn') === 'after') showAfterList(); else if (b.getAttribute('data-learn') === 'sug') suggestCard(); else if (b.getAttribute('data-learn') === 'find') findCard(); else if (b.getAttribute('data-learn') === 'pos') posList(); else if (b.getAttribute('data-learn') === 'tips') tipsCard(); else if (b.getAttribute('data-learn') === 'pz') pzHub(); else if (b.getAttribute('data-learn') === 'train') trainStart(); else if (b.getAttribute('data-learn') === 'ahead') aheadList(); else if (b.getAttribute('data-learn') === 'mem') memMenu(); else if (b.getAttribute('data-learn') === 'dream') dreamCard(); else showLessons(b.getAttribute('data-learn')); });
+      learn.addEventListener('click', function (e) { var b = e.target.closest('[data-learn]'); if (!b) return; var dk = b.getAttribute('data-learn'); if (dk === 'openhub') { menuPage = 'openings'; showMenu(); } else if (dk === 'pros') { showLessons('op'); var pd = document.getElementById('chs-prorec'); if (pd) pd.open = true; } else if (dk === 'typechess') { window.fvType.open({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (dk === 'workout') { window.fvWork.hub({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (dk === 'threat') { window.fvThreat.hub({ openCard: openCard, mk: mk, closeCard: closeCard, miniBoard: miniBoard, newEngine: function () { return FVChessEngine(4); }, puzzles: function () { return CHESS_PUZ; } }); } else if (b.getAttribute('data-learn') === 'after') showAfterList(); else if (b.getAttribute('data-learn') === 'sug') suggestCard(); else if (b.getAttribute('data-learn') === 'find') findCard(); else if (b.getAttribute('data-learn') === 'pos') posList(); else if (b.getAttribute('data-learn') === 'tips') tipsCard(); else if (b.getAttribute('data-learn') === 'pz') pzHub(); else if (b.getAttribute('data-learn') === 'train') trainStart(); else if (b.getAttribute('data-learn') === 'ahead') aheadList(); else if (b.getAttribute('data-learn') === 'mem') memMenu(); else if (b.getAttribute('data-learn') === 'dream') dreamCard(); else showLessons(b.getAttribute('data-learn')); });
       m.appendChild(learn);
       var prh = mk('div', 'chs-tier'); prh.innerHTML = '<h3>🎯 Practice</h3><small>Fix your mistakes 🦉</small>'; m.appendChild(prh);
       var tcw = window.fvCoach.t(), tlv = window.fvCoach.lv(), tcb = mk('button', 'chs-friend chs-teach'); tcb.type = 'button'; tcb.id = 'chs-teachBtn';
@@ -44299,6 +44354,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         var oh = mk('div', 'panel chs-head'); oh.innerHTML = '<div class="chs-big">📖</div><h2>Openings</h2><p class="chs-sub">Everything about openings is in this one place · ' + learnedText('op') + '</p>'; m.appendChild(oh);
         revBanner(m);
         holBanner(m);
+        memBar(m);
         m.appendChild(learn);
         var sh = mk('div', 'chs-tier'); sh.innerHTML = '<h3>🧭 More opening help</h3><small>Scout the bots, trade well, and know what to do next</small>'; m.appendChild(sh);
         keep.forEach(function (e) { m.appendChild(e); });
@@ -44310,6 +44366,8 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
         if (th) learn.insertBefore(th, learn.querySelector('[data-learn="train"]'));
         var wk = window.fvWork ? tile('workout', 'chs-lwork', '🏋️', 'Pro Workouts', 'Training that coaches love: Woodpecker sets, Visualize, Candidate moves. Earns XP!') : null;
         if (wk) learn.insertBefore(wk, learn.querySelector('[data-learn="train"]'));
+        var tcb = window.fvType ? tile('typechess', 'chs-ltype', '⌨️', 'Type Chess', 'No dragging! Type your moves like Nf3 or Kc3 and the bot types back. Learn chess notation!') : null;
+        if (tcb) learn.insertBefore(tcb, learn.querySelector('[data-learn="train"]'));
       }
       window.scrollTo(0, 0);
     }
@@ -44411,7 +44469,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
       think: function (opts) { return new Promise(function (res) { ask(opts, res); }); },
       after: function (id, botId, r) { startAfter(id, botId, r); }, afterList: function () { showAfterList(); }, posWhy: function (b, m, x, y) { return posWhy(b, null, m, x, y); }, habits: function (moves, you, fen) { var V = viewAt([], fen || null), sans = []; moves.forEach(function (u) { sans.push(V.sanOf(u)); V.move(u); }); return habitsOf({ moves: moves, sans: sans, fen: fen || null, over: null }, you).map(function (h) { return h.k; }); }, pos: CHESS_POS, posStart: function (id) { CHESS_POS.forEach(function (L) { if (L.id === id) startPos(L); }); }, suggest: function () { return suggestOpenings(); }, dream: function (t) { var r = dreamRead(t); return dreamFind(r.want, r.vs, r.first, r.words).map(function (x) { return x.L.id; }); }, openAfter: function () { openAfter(); }, planMoves: function () { return game && game.planQ ? (game.planNeed ? [game.planNeed.best] : planNow().map(function (p) { return p.u[p.k]; })) : null; }, planInfo: function () { return game && game.planQ ? { need: game.planNeed || null, safe: game.planSafe || null, n: game.planN, tac: game.planTac } : null; }, want: function () { var st = game && game.mode === 'lesson' ? lineNow()[game.step] : null; return st ? st[0] : null; }, botPlays: function (u) { cancelThinking(); playMove(u, true); }, practice: function (botId, you, moves, fen) { newGame('bot', botId, you || 'w', true, fen || null, moves || []); }, drill: function (ids) { startDrill(ids); },
       openHub: function (on) { menuPage = on ? 'openings' : 'main'; showMenu(); },
-      revDone: function (id, at) { return revDone(id, at); }, revDue: function () { return revDue().map(function (L) { return L.id; }); }, revSet: function (id) { revId = id; },
+      revDone: function (id, at) { return revDone(id, at); }, testPassNow: function () { testPass(); }, lastRev: function () { return lastRev; }, revDue: function () { return revDue().map(function (L) { return L.id; }); }, revSet: function (id) { revId = id; },
       review: function (list) { return new Promise(function (res) { askAt(game.moves.slice(), { review: list, time: 700 }, res); }); }
     };
   })();
@@ -47198,6 +47256,168 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
   document.head.appendChild(css);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 300); }); else setTimeout(init, 300);
   window.fvUp = { setFrames: setFrames, setMode: setMode, mode: fMode, cardFrames: FRC, pending: function () { return tq.slice(); }, backdate: function (sec) { sess.t0 -= sec * 1000; }, frames: FR, applyFrame: applyFrame, medals: MEDALS, tips: TIPS, medalLvl: medalLvl, checkMedals: checkMedals, info: info, tick: tick, tools: addTools, sparkle: sparkle, U: function () { return U; } };
+})();
+
+</script>
+<script>
+/* typechess.js: ⌨️ Type Chess — type your moves (like Nf3, e4, Kc3, O-O) and the bot types its move back! */
+(function () {
+  'use strict';
+  var KEY = 'funvault-type-v1', ST = null, API = null;
+  function ld() { if (ST) return ST; try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { ST = {}; } ST.g = ST.g || 0; ST.w = ST.w || 0; ST.d = ST.d || 0; ST.blind = ST.blind || 0; ST.best = ST.best || {}; return ST; }
+  function sv() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function xp(n) { try { if (window.fvFun && window.fvFun.addXp) { window.fvFun.addXp(n); window.fvFun.check(); } } catch (e) {} }
+  function wrap(H) { if (H._w) return H; var o = Object.create(H); o.mk = function (tag, cls, html) { var e = H.mk(tag, cls); if (html != null) e.innerHTML = html; return e; }; o._w = 1; return o; }
+  var LEVELS = {
+    easy: { n: '🌱 Easy', o: { depth: 1, random: .3, noise: 60 }, xp: 25 },
+    medium: { n: '🔥 Medium', o: { depth: 2, noise: 20 }, xp: 50 },
+    hard: { n: '💀 Hard', o: { depth: 4, time: 600 }, xp: 90 },
+    master: { n: '👑 Master', o: { depth: 6, time: 1500 }, xp: 150 }
+  };
+  var PN = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight' };
+
+  // ---------- 🔎 understand what the kid typed ----------
+  function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/x/g, ''); }
+  function stripSan(s) { return s.replace(/[+#!?]/g, ''); }
+  function parse(G, text) {
+    var raw = String(text || '').trim(); if (!raw) return { err: 'empty', msg: 'Type a move first! Like e4 or Nf3.' };
+    var lm = G.moves(), list = lm.map(function (m) { var san = G.sanOf(m.uci) || ''; return { m: m, uci: m.uci, san: san, plain: stripSan(san) }; });
+    var one = function (x) { return { ok: true, uci: x.uci, san: x.san }; };
+    var t = raw.replace(/[\s]+/g, '').replace(/[+#!?]+$/, '').replace(/0/g, 'O'), i, hit;
+    // 1) castling words
+    if (/^(o-?o-?o|castle(long|queenside)|longcastle)$/i.test(t)) { hit = list.filter(function (x) { return x.plain === 'O-O-O'; }); return hit.length ? one(hit[0]) : { err: 'illegal', msg: 'You cannot castle long right now. (The king and rook must not have moved, nothing in between, and no checks.)' }; }
+    if (/^(o-?o|castle(short|kingside)?|shortcastle)$/i.test(t)) { hit = list.filter(function (x) { return x.plain === 'O-O'; }); return hit.length ? one(hit[0]) : { err: 'illegal', msg: 'You cannot castle short right now. (The king and rook must not have moved, nothing in between, and no checks.)' }; }
+    // 2) "e2e4" / "e2-e4" / "e7e8q"
+    var mu = /^([a-h][1-8])[-x]?([a-h][1-8])=?([qrbn])?$/i.exec(t);
+    if (mu) {
+      hit = list.filter(function (x) { return x.m.from === mu[1].toLowerCase() && x.m.to === mu[2].toLowerCase(); });
+      if (hit.length > 1 && !mu[3]) return { err: 'promo', msg: 'Promote to what? Add a letter: ' + mu[1].toLowerCase() + mu[2].toLowerCase() + 'q (queen), r, b or n.' };
+      if (mu[3]) hit = hit.filter(function (x) { return String(x.m.promo || '').toLowerCase() === mu[3].toLowerCase(); });
+      if (hit.length) return one(hit[0]);
+    }
+    // 3) exact SAN (capital letters matter: Bc3 is a bishop, bxc3 a pawn)
+    var ts = t.replace(/^([a-hA-H])x/, function (a, f) { return f.toLowerCase() + 'x'; });
+    hit = list.filter(function (x) { return x.plain === t || x.plain === ts; }); if (hit.length === 1) return one(hit[0]);
+    // 4) loose: any capitals, no x, no =
+    var k = norm(t);
+    hit = list.filter(function (x) { return norm(x.plain) === k; });
+    if (hit.length === 1) return one(hit[0]);
+    if (hit.length > 1) return { err: 'ambig', msg: 'I am not sure which one you mean: ' + hit.map(function (x) { return '<b>' + esc(x.san) + '</b>'; }).join(' or ') + '. Type it exactly like that.', options: hit.map(function (x) { return x.san; }) };
+    // 5) no disambiguation / no promotion letter typed: "Nd2" when two knights can go, "e8" when you can promote
+    hit = list.filter(function (x) { var s = norm(x.plain); var core = norm(x.plain.replace(/^([KQRBN])[a-h]?[1-8]?(x?[a-h][1-8])/, '$1$2')); return core === k; });
+    hit = hit.length ? hit : list.filter(function (x) { return norm(x.plain.replace(/=[QRBN]$/, '')) === k; });
+    if (hit.length === 1) return one(hit[0]);
+    if (hit.length > 1) {
+      if (hit.every(function (x) { return /=/.test(x.plain); })) return { err: 'promo', msg: 'Promote to what? Type ' + hit.map(function (x) { return '<b>' + esc(x.plain) + '</b>'; }).join(', ') + '.', options: hit.map(function (x) { return x.san; }) };
+      return { err: 'ambig', msg: 'Two of your pieces can do that! Which one? ' + hit.map(function (x) { return '<b>' + esc(x.san) + '</b>'; }).join(' or ') + '.', options: hit.map(function (x) { return x.san; }) };
+    }
+    // 6) why not?
+    var piece = /^[KQRBNkqrbn]/.test(t) && /^[KQRBN]/i.test(t) ? t.charAt(0).toUpperCase() : '', dest = (/[a-h][1-8]/i.exec(t) || [''])[0].toLowerCase();
+    if (!/[a-h][1-8]/i.test(t)) return { err: 'nosq', msg: 'I need a square like <b>e4</b> in your move. Try <b>Nf3</b> (knight to f3) or <b>e4</b> (pawn to e4).' };
+    if (piece && !G.pieces().some(function (p) { return p && String(p.p || p.t || '').toUpperCase() === piece; })) { /* (no helpful piece check: board format may differ) */ }
+    return { err: 'illegal', msg: 'Hmm, <b>' + esc(raw) + '</b> is not a legal move right now. 🤔 Tap <b>📋 Moves</b> to see every move you can make.' };
+  }
+
+  // ---------- the game ----------
+  var CSS = '.tc-wrap{display:flex;flex-direction:column;gap:8px}.tc-board{width:min(100%,360px);margin:0 auto}.tc-chat{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel-2,var(--panel));font-size:.9rem}.tc-chat div{margin:3px 0}.tc-chat .me{text-align:right}.tc-chat .me span{background:var(--accent);color:#fff}.tc-chat span{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.tc-in{display:flex;gap:6px}.tc-in input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--fg)}.tc-in input:focus{border-color:var(--accent);outline:none}.tc-msg{min-height:1.4em;font-size:.9rem}.tc-row{display:flex;flex-wrap:wrap;gap:6px}.tc-row button{flex:1;min-width:84px}.tc-cheat{font-size:.82rem;color:var(--muted);line-height:1.5}.tc-cheat b{color:var(--fg)}.tc-moves{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.tc-moves span{padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:.85rem;cursor:pointer}.tc-hide{border:2px dashed var(--line);border-radius:14px;padding:26px 10px;text-align:center;color:var(--muted)}';
+  function open(H0) {
+    var H = wrap(H0), S = ld(), G = H.newEngine();
+    if (!document.getElementById('tc-css')) { var st = document.createElement('style'); st.id = 'tc-css'; st.textContent = CSS; document.head.appendChild(st); }
+    H.openCard(function (c) {
+      c.classList.add('chs-wide'); c.innerHTML = ''; var cfg = { color: 'w', lvl: 'easy', show: true };
+      function setup() {
+        c.innerHTML = ''; c.appendChild(H.mk('p', 'fvx-trn', '⌨️ Type Chess'));
+        c.appendChild(H.mk('p', 'chs-sub', 'No dragging! <b>Type</b> your move like <b>e4</b>, <b>Nf3</b> or <b>Kc3</b>, and the bot types its move back. A great way to learn chess notation, the secret language of chess books!'));
+        c.appendChild(H.mk('p', 'tc-cheat', '🎮 Games ' + S.g + ' · 🏆 Wins ' + S.w + ' · 🙈 Blind wins ' + S.blind));
+        function pick(label, key, opts) {
+          c.appendChild(H.mk('p', 'chs-sub', '<b>' + label + '</b>')); var row = H.mk('div', 'tc-row');
+          opts.forEach(function (o) { var b = H.mk('button', 'btn' + (cfg[key] === o[0] ? '' : ' ghost'), o[1]); b.type = 'button'; b.setAttribute('data-tc', key + ':' + o[0]); b.addEventListener('click', function () { cfg[key] = o[0]; setup(); }); row.appendChild(b); });
+          c.appendChild(row);
+        }
+        pick('You play', 'color', [['w', '⚪ White'], ['b', '⚫ Black'], ['r', '🎲 Random']]);
+        pick('Bot level', 'lvl', Object.keys(LEVELS).map(function (k) { return [k, LEVELS[k].n]; }));
+        pick('Board', 'show', [[true, '👁️ Show the board'], [false, '🙈 Hide it (blindfold, +50% XP)']]);
+        var go = H.mk('button', 'btn', '▶ Start!'); go.type = 'button'; go.id = 'tc-start'; go.addEventListener('click', function () { play(); }); c.appendChild(go);
+        var cl = H.mk('button', 'btn ghost', 'Close'); cl.type = 'button'; cl.addEventListener('click', H.closeCard); c.appendChild(cl);
+      }
+      function play() {
+        var you = cfg.color === 'r' ? (Math.random() < .5 ? 'w' : 'b') : cfg.color, L = LEVELS[cfg.lvl], show = cfg.show, hints = 0, typos = 0, over = false, last = null, log = [], undone = 0, hintLvl = 0;
+        G.load('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+        api.G = G; api.you = you; api.cfg = cfg;
+        c.innerHTML = '';
+        var wrapEl = H.mk('div', 'tc-wrap'); c.appendChild(wrapEl);
+        wrapEl.appendChild(H.mk('p', 'fvx-trn', '⌨️ Type Chess · ' + L.n + ' · you are ' + (you === 'w' ? '⚪ White' : '⚫ Black')));
+        var bw = H.mk('div', 'tc-board'); wrapEl.appendChild(bw);
+        var chat = H.mk('div', 'tc-chat'); chat.id = 'tc-chat'; wrapEl.appendChild(chat);
+        var msg = H.mk('div', 'tc-msg'); msg.id = 'tc-msg'; wrapEl.appendChild(msg);
+        var inRow = H.mk('div', 'tc-in'); var inp = document.createElement('input'); inp.type = 'text'; inp.id = 'tc-in'; inp.placeholder = 'Type your move: e4, Nf3, Kc3, O-O…'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('enterkeyhint', 'send');
+        var sb = H.mk('button', 'btn', 'Send'); sb.type = 'button'; sb.id = 'tc-send'; inRow.appendChild(inp); inRow.appendChild(sb); wrapEl.appendChild(inRow);
+        var row = H.mk('div', 'tc-row'); wrapEl.appendChild(row);
+        function btn(id, t, fn) { var b = H.mk('button', 'btn ghost', t); b.type = 'button'; b.id = id; b.addEventListener('click', fn); row.appendChild(b); return b; }
+        var extra = H.mk('div', ''); wrapEl.appendChild(extra);
+        var cheat = H.mk('details', 'tc-cheat', '<summary><b>📖 How to type moves</b></summary><div>Pieces: <b>K</b> king · <b>Q</b> queen · <b>R</b> rook · <b>B</b> bishop · <b>N</b> knight. Pawns have NO letter.<br>Then the square: <b>Nf3</b> = knight to f3 · <b>e4</b> = pawn to e4 · <b>Kc3</b> = king to c3.<br>Capture? <b>Bxc6</b> or just <b>Bc6</b> (the x is optional). Pawn capture: <b>exd5</b>.<br>Castle: <b>O-O</b> (short) or <b>O-O-O</b> (long). Promote: <b>e8=Q</b>.<br>Capital letters do not matter: <b>nf3</b> works too. Two pieces can go there? Say which: <b>Nbd2</b>.</div>'); wrapEl.appendChild(cheat);
+        function draw() {
+          if (!show) { bw.innerHTML = '<div class="tc-hide">🙈 Blindfold mode!<br>The board is hidden. Picture it in your head.' + (over ? '' : '<br><small>Tap “👁️ Peek” if you need to look.</small>') + '</div>'; return; }
+          bw.innerHTML = H.miniBoard(G.pieces(), [], you, last, { coords: true });
+        }
+        function say(who, text) { var d = document.createElement('div'); d.className = who; d.innerHTML = '<span>' + text + '</span>'; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; }
+        function num(sanList) { return Math.floor(sanList / 2) + 1; }
+        function addLog(san) { var n = log.length; log.push(san); return (n % 2 === 0 ? (Math.floor(n / 2) + 1) + '. ' : (Math.floor(n / 2) + 1) + '… ') + san; }
+        function status() {
+          var s = G.status();
+          if (s === 'checkmate') { finish(G.turn() === you ? 'lose' : 'win', 'Checkmate!'); return true; }
+          if (s) { finish('draw', s === 'stalemate' ? 'Stalemate: a draw.' : 'A draw.'); return true; }
+          return false;
+        }
+        function finish(res, why) {
+          over = true; S.g++; var gain = 0;
+          if (res === 'win') { S.w++; gain = L.xp; if (!show) { S.blind++; gain = Math.round(gain * 1.5); } gain = Math.max(8, gain - hints * 4); }
+          else if (res === 'draw') { S.d++; gain = Math.round(L.xp / 3); } else gain = 6;
+          sv(); xp(gain); draw();
+          msg.innerHTML = (res === 'win' ? '🎉 <b>You win!</b> ' : res === 'lose' ? '😅 <b>The bot wins.</b> ' : '🤝 <b>Draw.</b> ') + why + ' +' + gain + ' XP' + (res === 'win' && !show ? ' (blindfold bonus!)' : '');
+          say('bot', '🤖 ' + (res === 'win' ? 'Good game! You beat me!' : res === 'lose' ? 'Good game! Want a rematch?' : 'Good game!'));
+          row.innerHTML = ''; inRow.style.display = 'none';
+          btn('tc-again', '🔄 Play again', play); btn('tc-menu', '⚙️ Change settings', setup); btn('tc-close', 'Close', H.closeCard);
+          if (!show) { show = true; draw(); }
+        }
+        function botMove() {
+          if (over || G.turn() === you) return;
+          inp.disabled = true; msg.innerHTML = '🤖 thinking…';
+          setTimeout(function () {
+            if (over) return; var t = G.think(L.o), u = t && (t.uci || t.move); if (!u) { status(); return; }
+            var x = G.move(u); last = [x.from, x.to]; var tag = addLog(x.san);
+            say('bot', '🤖 I play <b>' + esc(x.san) + '</b>' + (G.inCheck() ? ' — check! ⚠️' : '')); inp.disabled = false; draw(); hintLvl = 0;
+            if (!status()) { msg.innerHTML = G.inCheck() ? '⚠️ You are in check! Get your king safe.' : 'Your move! Type it below.'; inp.focus && !('ontouchstart' in window) && inp.focus(); }
+          }, 450);
+        }
+        function submit(text) {
+          if (over || G.turn() !== you) return; var r = parse(G, text);
+          if (!r.ok) { typos++; msg.innerHTML = '❌ ' + r.msg; if (api) api.lastErr = r; return; }
+          var x = G.move(r.uci); last = [x.from, x.to]; addLog(x.san); say('me', 'You: <b>' + esc(x.san) + '</b>'); inp.value = ''; draw(); hintLvl = 0;
+          msg.innerHTML = '✅ ' + esc(x.san) + (G.inCheck() ? ' — check!' : '');
+          if (!status()) botMove();
+        }
+        sb.addEventListener('click', function () { submit(inp.value); });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(inp.value); } });
+        btn('tc-moves', '📋 Moves', function () { extra.innerHTML = ''; var l = G.moves().map(function (m) { return G.sanOf(m.uci); }).sort(); var d = H.mk('div', 'tc-moves'); l.forEach(function (s) { var sp = H.mk('span', '', esc(s)); sp.addEventListener('click', function () { inp.value = s; inp.focus(); }); d.appendChild(sp); }); extra.appendChild(H.mk('p', 'tc-cheat', '📋 Every move you can make right now (tap one to put it in the box):')); extra.appendChild(d); });
+        btn('tc-hint', '💡 Hint', function () {
+          if (over || G.turn() !== you) return; hints++; hintLvl++; var t = G.think({ depth: 3, time: 300 }), s = t && t.san ? t.san.replace(/[+#]/g, '') : '';
+          if (!s) return; var ch = s.charAt(0), p = PN[ch] || 'pawn', sq = (/[a-h][1-8]/.exec(s) || [''])[0];
+          msg.innerHTML = hintLvl === 1 ? '💡 Think about moving your <b>' + p + '</b>.' : hintLvl === 2 ? '💡 Move your <b>' + p + '</b> to <b>' + sq + '</b>.' : '💡 Type: <b>' + esc(t.san) + '</b>';
+        });
+        btn('tc-peek', '👁️ Peek', function () { var was = show; show = true; draw(); if (!was) setTimeout(function () { show = cfg.show; if (!over) draw(); }, 2500); });
+        btn('tc-undo', '↩️ Undo', function () { if (over || log.length < 2 && G.turn() === you && log.length === 0) return; if (G.turn() !== you) return; var n = Math.min(2, log.length); if (!n) return; for (var i = 0; i < n; i++) { G.undo(); log.pop(); } undone++; last = null; say('me', '↩️ takeback'); draw(); msg.innerHTML = 'Moves taken back. Your move!'; });
+        btn('tc-resign', '🏳️ Resign', function () { if (!over) finish('lose', 'You resigned.'); });
+        api.submit = submit; api.state = function () { return { over: over, log: log.slice(), turn: G.turn(), you: you, fen: G.fen(), hints: hints, typos: typos }; };
+        draw(); say('bot', '🤖 Hi! ' + (you === 'w' ? 'You are White, so you move first. Type your move!' : 'I am White, so I go first…'));
+        msg.innerHTML = you === 'w' ? 'Type your first move, like <b>e4</b>!' : '';
+        if (you === 'b') botMove(); else if (!('ontouchstart' in window)) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+      }
+      setup();
+    });
+  }
+  var api = window.fvType = { open: open, parse: parse, levels: LEVELS, stats: function () { return ld(); } };
 })();
 
 </script>
