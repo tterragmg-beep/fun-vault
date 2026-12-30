@@ -47049,11 +47049,11 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     h += '<div class="fvu-row"><span class="ic">⏱️</span><span><b>This visit: ' + fmtM(vis) + '</b><small>+' + gx + ' XP earned here so far</small></span></div>';
     if (ev) h += '<div class="fvu-row fvu-ev"><span class="ic">' + ev.ic + '</span><span><b>' + esc(ev.n) + ': ' + (ev.xpEff % 1 ? ev.xpEff.toFixed(2).replace(/0$/, '') : ev.xpEff) + 'x XP right now!</b><small>' + esc(ev.tip) + '</small></span></div>';
     if (tips.length) h += '<div class="fvu-row"><span class="ic">💡</span><span><b>Tips</b>' + tips.map(function (x) { return '<small style="display:block;margin-top:3px">• ' + esc(x) + '</small>'; }).join('') + '</span></div>';
-    h += '<div style="display:flex;gap:8px;margin-top:10px"><button class="fvu-btn" type="button" data-fvu="rand">🎲 Random game</button><button class="fvu-btn" type="button" data-fvu="frm">🖼️ Frame: ' + (U.frames === 0 ? 'OFF' : 'ON') + '</button>' + (id !== 'chess' && canFs() ? '<button class="fvu-btn" type="button" data-fvu="fs2">⛶ Full screen</button>' : '') + '</div></div>';
+    h += '<div style="display:flex;gap:8px;margin-top:10px"><button class="fvu-btn" type="button" data-fvu="rand">🎲 Random game</button><button class="fvu-btn" type="button" data-fvu="frm">🖼️ Frames: ' + FMN[fMode()][0] + '</button>' + (id !== 'chess' && canFs() ? '<button class="fvu-btn" type="button" data-fvu="fs2">⛶ Full screen</button>' : '') + '</div></div>';
     m.innerHTML = h; document.body.appendChild(m);
     m.querySelector('.fvu-x').addEventListener('click', function () { m.remove(); });
     var r = m.querySelector('[data-fvu="rand"]'); if (r) r.addEventListener('click', function () { m.remove(); randomGame(id); });
-    var fr = m.querySelector('[data-fvu="frm"]'); if (fr) fr.addEventListener('click', function () { setFrames(U.frames === 0); fr.textContent = '🖼️ Frame: ' + (U.frames === 0 ? 'OFF' : 'ON'); });
+    var fr = m.querySelector('[data-fvu="frm"]'); if (fr) fr.addEventListener('click', function () { setMode(nextMode()); fr.textContent = '🖼️ Frames: ' + FMN[fMode()][0]; });
     var fs = m.querySelector('[data-fvu="fs2"]'); if (fs) fs.addEventListener('click', function () { m.remove(); toggleFs(document.querySelector('.screen.active')); });
   }
   function randomGame(not) {
@@ -47131,17 +47131,23 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     var f = $('fvu-frame'); if (f) return f;
     f = mk('div', 'fvu-frame'); f.id = 'fvu-frame'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); return f;
   }
-  function framesOn() { return U.frames !== 0 && !calm(); }
-  function setFrames(on) { U.frames = on ? 1 : 0; save(); applyFrame(); paintCards(); paintFrmBtn(); }
-  function paintFrmBtn() { var b = $('fvu-frmBtn'); if (b) b.innerHTML = '🖼️ Frames <small>' + (U.frames === 0 ? 'off · tap to turn on' : 'on · tap to turn off') + '</small>'; }
+  // 3 modes: 'all' (edge of the screen + cards), 'cards' (only the game cards), 'off'. On phones the screen-edge frame starts OFF.
+  function fMode() { if (U.fm) return U.fm; if (U.frames === 0) return 'off'; var phone = false; try { phone = window.innerWidth < 700 || (window.matchMedia && matchMedia('(pointer:coarse)').matches); } catch (e) {} return phone ? 'cards' : 'all'; }
+  var FMN = { all: ['everything', 'frame on the screen edge + cards'], cards: ['cards only', 'no frame on the screen edge'], off: ['off', 'no frames at all'] };
+  function framesOn() { return fMode() !== 'off' && !calm(); }
+  function edgeOn() { return fMode() === 'all' && !calm(); }
+  function setMode(m) { U.fm = m; U.frames = m === 'off' ? 0 : 1; save(); applyFrame(); paintCards(); paintFrmBtn(); }
+  function nextMode() { var m = fMode(); return m === 'all' ? 'cards' : m === 'cards' ? 'off' : 'all'; }
+  function setFrames(on) { setMode(on ? 'all' : 'off'); }
+  function paintFrmBtn() { var b = $('fvu-frmBtn'); if (b) b.innerHTML = '🖼️ Frames: ' + FMN[fMode()][0] + ' <small>tap to change</small>'; }
   function mountFrmBtn() {
     if ($('fvu-frmBtn')) return; var hero = document.querySelector('#home .hero'); if (!hero) return;
-    var b = mk('button'); b.type = 'button'; b.id = 'fvu-frmBtn'; b.addEventListener('click', function () { setFrames(U.frames === 0); });
+    var b = mk('button'); b.type = 'button'; b.id = 'fvu-frmBtn'; b.addEventListener('click', function () { setMode(nextMode()); });
     var m = $('fv-modeBtn'); if (m && m.parentNode === hero) hero.insertBefore(b, m.nextSibling); else hero.appendChild(b); paintFrmBtn();
   }
   function applyFrame() {
     var id = activeId(), f = frameEl(), d = FR[id];
-    if (!d || !framesOn() || document.querySelector('.chs-fs')) { f.style.display = 'none'; return; }
+    if (!d || !edgeOn() || document.querySelector('.chs-fs')) { f.style.display = 'none'; return; }
     f.style.display = 'block'; f.style.padding = d.w + 'px'; f.style.background = d.bg; f.setAttribute('data-game', id);
   }
 
@@ -47191,7 +47197,7 @@ window.fvInClaude = function () { try { return window.top !== window.self; } cat
     '@media (prefers-reduced-motion:reduce){.screen.active{animation:none}.fvu-sp{display:none}}.fvq-calm .fvu-sp{display:none}.fvq-calm .screen.active{animation:none}';
   document.head.appendChild(css);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 300); }); else setTimeout(init, 300);
-  window.fvUp = { setFrames: setFrames, cardFrames: FRC, pending: function () { return tq.slice(); }, backdate: function (sec) { sess.t0 -= sec * 1000; }, frames: FR, applyFrame: applyFrame, medals: MEDALS, tips: TIPS, medalLvl: medalLvl, checkMedals: checkMedals, info: info, tick: tick, tools: addTools, sparkle: sparkle, U: function () { return U; } };
+  window.fvUp = { setFrames: setFrames, setMode: setMode, mode: fMode, cardFrames: FRC, pending: function () { return tq.slice(); }, backdate: function (sec) { sess.t0 -= sec * 1000; }, frames: FR, applyFrame: applyFrame, medals: MEDALS, tips: TIPS, medalLvl: medalLvl, checkMedals: checkMedals, info: info, tick: tick, tools: addTools, sparkle: sparkle, U: function () { return U; } };
 })();
 
 </script>
